@@ -42,6 +42,11 @@ class User extends Authenticatable
         return $this->role === self::ROLE_ADMIN || $this->username === self::ROLE_ADMIN;
     }
 
+    public function isStaff(): bool
+    {
+        return ! $this->isAdmin() && ($this->role === self::ROLE_STAFF || $this->username === self::ROLE_STAFF);
+    }
+
     public function roleLabel(): string
     {
         $resolvedRole = $this->isAdmin()

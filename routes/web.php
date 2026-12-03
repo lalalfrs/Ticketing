@@ -8,7 +8,14 @@ use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Staff\AccountController as StaffAccountController;
+use App\Http\Controllers\Staff\HelpCenterController as StaffHelpCenterController;
+use App\Http\Controllers\Staff\NotificationController as StaffNotificationController;
+use App\Http\Controllers\Staff\ServiceCatalogController as StaffServiceCatalogController;
+use App\Http\Controllers\Staff\TicketController as StaffTicketController;
+use App\Http\Controllers\Staff\TicketHistoryController as StaffTicketHistoryController;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\EnsureUserIsStaff;
 use Illuminate\Support\Facades\Route;
 
 // Index website (/) langsung menampilkan halaman login untuk pengunjung yang belum masuk,
@@ -48,6 +55,22 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/manajemen-pengguna', [UserManagementController::class, 'index'])->name('users.index');
         Route::post('/manajemen-pengguna', [UserManagementController::class, 'store'])->name('users.store');
         Route::delete('/manajemen-pengguna/{user}', [UserManagementController::class, 'destroy'])->name('users.destroy');
+    });
+
+    Route::prefix('staff')->name('staff.')->middleware(EnsureUserIsStaff::class)->group(function () {
+        Route::get('/membuat-tiket', [StaffTicketController::class, 'create'])->name('tickets.create');
+        Route::post('/membuat-tiket', [StaffTicketController::class, 'store'])->name('tickets.store');
+
+        Route::get('/service-katalog', [StaffServiceCatalogController::class, 'index'])->name('service-catalog.index');
+
+        Route::get('/history-ticket', [StaffTicketHistoryController::class, 'index'])->name('tickets.history');
+        Route::delete('/history-ticket/{ticket}', [StaffTicketHistoryController::class, 'destroy'])->name('tickets.history.destroy');
+
+        Route::get('/pusat-bantuan', [StaffHelpCenterController::class, 'index'])->name('help-center.index');
+
+        Route::get('/akun', [StaffAccountController::class, 'index'])->name('account.index');
+
+        Route::get('/notifikasi', [StaffNotificationController::class, 'index'])->name('notifications.index');
     });
 });
 

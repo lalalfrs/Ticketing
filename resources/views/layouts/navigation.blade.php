@@ -194,6 +194,100 @@
                 </span>
                 <span x-show="sidebarOpen" class="flex-1 truncate">Manajemen Pengguna</span>
             </a>
+        @elseif (Auth::user()?->isStaff())
+            {{-- Staff / Karyawan Ticketing features --}}
+            <a
+                href="{{ route('staff.tickets.create') }}"
+                aria-label="Membuat Tiket"
+                title="Membuat Tiket"
+                @if (request()->routeIs('staff.tickets.create')) aria-current="page" @endif
+                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('staff.tickets.create') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
+            >
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-sky-50 text-sky-800 dark:bg-slate-800 dark:text-sky-300">
+                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                </span>
+                <span x-show="sidebarOpen" class="flex-1 truncate">Membuat Tiket</span>
+            </a>
+
+            <a
+                href="{{ route('staff.service-catalog.index') }}"
+                aria-label="Service Katalog"
+                title="Service Katalog"
+                @if (request()->routeIs('staff.service-catalog.*')) aria-current="page" @endif
+                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('staff.service-catalog.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
+            >
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-purple-50 text-purple-800 dark:bg-slate-800 dark:text-purple-300">
+                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+                    </svg>
+                </span>
+                <span x-show="sidebarOpen" class="flex-1 truncate">Service Katalog</span>
+            </a>
+
+            <a
+                href="{{ route('staff.tickets.history') }}"
+                aria-label="History Ticket"
+                title="History Ticket"
+                @if (request()->routeIs('staff.tickets.history*')) aria-current="page" @endif
+                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('staff.tickets.history*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
+            >
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-teal-50 text-teal-800 dark:bg-slate-800 dark:text-teal-300">
+                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 2" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.05 11a9 9 0 111.45 5.45M3 16v-5h5" />
+                    </svg>
+                </span>
+                <span x-show="sidebarOpen" class="flex-1 truncate">History Ticket</span>
+            </a>
+
+            <a
+                href="{{ route('staff.help-center.index') }}"
+                aria-label="Pusat Bantuan"
+                title="Pusat Bantuan"
+                @if (request()->routeIs('staff.help-center.*')) aria-current="page" @endif
+                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('staff.help-center.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
+            >
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-blue-50 text-blue-800 dark:bg-slate-800 dark:text-blue-300">
+                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="9" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 9a2.5 2.5 0 014.9.8c0 1.6-2.4 2-2.4 3.4M12 17h.01" />
+                    </svg>
+                </span>
+                <span x-show="sidebarOpen" class="flex-1 truncate">Pusat Bantuan</span>
+            </a>
+
+            <a
+                href="{{ route('staff.account.index') }}"
+                aria-label="Akun"
+                title="Akun"
+                @if (request()->routeIs('staff.account.*')) aria-current="page" @endif
+                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('staff.account.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
+            >
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-emerald-50 text-emerald-800 dark:bg-slate-800 dark:text-emerald-300">
+                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="4" y="11" width="16" height="9" rx="2" />
+                        <path stroke-linecap="round" d="M8 11V7a4 4 0 118 0v4" />
+                    </svg>
+                </span>
+                <span x-show="sidebarOpen" class="flex-1 truncate">Akun</span>
+            </a>
+
+            <a
+                href="{{ route('staff.notifications.index') }}"
+                aria-label="Manajemen Notifikasi"
+                title="Manajemen Notifikasi"
+                @if (request()->routeIs('staff.notifications.*')) aria-current="page" @endif
+                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('staff.notifications.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
+            >
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-orange-50 text-orange-800 dark:bg-slate-800 dark:text-orange-300">
+                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                </span>
+                <span x-show="sidebarOpen" class="flex-1 truncate">Manajemen Notifikasi</span>
+            </a>
         @else
             {{-- 2. Jadwal Perkuliahan (// TODO: connect to academic schedule module) --}}
         <button
