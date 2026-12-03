@@ -17,6 +17,8 @@ Route::post('/', [AuthenticatedSessionController::class, 'store'])
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
 
+    Route::get('/profile/detail', [ProfileController::class, 'show'])->name('profile.show');
+    Route::get('/profile/sessions', [ProfileController::class, 'sessions'])->name('profile.sessions');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

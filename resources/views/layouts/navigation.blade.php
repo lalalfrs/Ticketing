@@ -90,7 +90,7 @@
     </div>
 
     {{-- Feature navigation buttons per spesifikasi-desain-ui.md section 5.4 & 5.5 --}}
-    <nav aria-label="Daftar fitur ERP" class="flex-1 space-y-1 overflow-y-auto py-4">
+    <nav aria-label="Daftar fitur ERP" class="scrollbar-none flex-1 space-y-1 overflow-y-auto py-4">
         {{-- 1. Dashboard --}}
         <button
             type="button"

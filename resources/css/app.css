@@ -3,6 +3,14 @@
 @tailwind utilities;
 
 @layer base {
+    html {
+        color-scheme: light;
+    }
+
+    html.dark {
+        color-scheme: dark;
+    }
+
     [x-cloak] {
         display: none !important;
     }
@@ -99,6 +107,16 @@
         .dark .auth-glass {
             background-color: rgba(15, 23, 42, 0.97);
         }
+    }
+
+    /* Hide native scrollbar track in sidebar navigation while keeping wheel, touch, and keyboard scroll active. */
+    .scrollbar-none {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    .scrollbar-none::-webkit-scrollbar {
+        display: none;
     }
 
     /* Interactive button transition utility with tactile hover and active press feedback. */

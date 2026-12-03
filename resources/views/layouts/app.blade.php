@@ -25,14 +25,37 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
+    @php
+        $moduleLabels = [
+            'dashboard' => 'Dashboard Utama',
+            'jadwal' => 'Jadwal Perkuliahan',
+            'input-rps' => 'Input RPS',
+            'kelola-materi' => 'Kelola Materi & Presensi',
+            'input-nilai' => 'Input Nilai',
+            'forum-perkuliahan' => 'Forum Perkuliahan',
+            'laporan-bkd' => 'Generate Laporan BKD',
+            'review-krs' => 'Review & Approve KRS',
+            'tiket-layanan' => 'Tiket Layanan Mahasiswa',
+            'transkrip' => 'Lihat Transkrip Mahasiswa',
+            'data-mahasiswa' => 'Data Mahasiswa',
+            'pengumuman' => 'Pengumuman & Informasi Akademik',
+        ];
+        $requestedModule = request()->query('modul', 'dashboard');
+        $initialActiveMenu = request()->routeIs('dashboard')
+            ? (array_key_exists($requestedModule, $moduleLabels) ? $requestedModule : 'dashboard')
+            : '';
+        $initialActiveLabel = $moduleLabels[$initialActiveMenu] ?? 'Dashboard Utama';
+    @endphp
     <body
         class="font-sans text-ink antialiased bg-subtle dark:bg-slate-950 dark:text-slate-100"
         x-data="{
             sidebarOpen: true,
             mobileDrawerOpen: false,
             userMenuOpen: false,
-            activeMenu: 'dashboard',
-            activeFeatureLabel: 'Dashboard Utama',
+            isDashboardPage: @js(request()->routeIs('dashboard')),
+            dashboardBaseUrl: @js(route('dashboard')),
+            activeMenu: @js($initialActiveMenu),
+            activeFeatureLabel: @js($initialActiveLabel),
             scheduleState: 'empty',
             openGroups: { perkuliahan: true, layanan: false, beasiswa: false, skripsi: false },
             dark: document.documentElement.classList.contains('dark'),
@@ -52,6 +75,12 @@
                 }
             },
             selectFeature(key, label) {
+                if (!this.isDashboardPage) {
+                    window.location.href = key === 'dashboard'
+                        ? this.dashboardBaseUrl
+                        : this.dashboardBaseUrl + '?modul=' + encodeURIComponent(key);
+                    return;
+                }
                 this.activeMenu = key;
                 this.activeFeatureLabel = label;
                 if (window.innerWidth < 1024) {
@@ -148,15 +177,26 @@
 
                                     <div class="py-1">
                                         <a
-                                            href="{{ route('profile.edit') }}"
+                                            href="{{ route('profile.show') }}"
                                             role="menuitem"
-                                            class="btn-interactive flex h-11 items-center gap-3 px-4 text-sm text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800"
+                                            class="btn-interactive flex h-11 items-center gap-3 px-4 text-sm {{ request()->routeIs('profile.show') ? 'bg-[#EEF2FF] font-semibold text-primary dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800' }}"
                                         >
-                                            <svg aria-hidden="true" class="h-4 w-4 text-ink-secondary dark:text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                            <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-ink-secondary dark:text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                                 <circle cx="12" cy="8" r="4" />
                                                 <path stroke-linecap="round" d="M4 20c1.8-3.5 5-5 8-5s6.2 1.5 8 5" />
                                             </svg>
-                                            <span>Profil Saya</span>
+                                            <span>Detail Profil</span>
+                                        </a>
+
+                                        <a
+                                            href="{{ route('profile.edit') }}"
+                                            role="menuitem"
+                                            class="btn-interactive flex h-11 items-center gap-3 px-4 text-sm {{ request()->routeIs('profile.edit') ? 'bg-[#EEF2FF] font-semibold text-primary dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800' }}"
+                                        >
+                                            <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-ink-secondary dark:text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                            </svg>
+                                            <span>Edit Profil</span>
                                         </a>
 
                                         <a
@@ -164,11 +204,11 @@
                                             role="menuitem"
                                             class="btn-interactive flex h-11 items-center gap-3 px-4 text-sm text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800"
                                         >
-                                            <svg aria-hidden="true" class="h-4 w-4 text-ink-secondary dark:text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                            <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-ink-secondary dark:text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                                 <rect x="4" y="11" width="16" height="9" rx="2" />
                                                 <path stroke-linecap="round" d="M8 11V7a4 4 0 1 1 8 0v4" />
                                             </svg>
-                                            <span>Ubah Password</span>
+                                            <span>Ubah Kata Sandi</span>
                                         </a>
                                     </div>
 

@@ -10,6 +10,57 @@ class ProfileTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_profile_detail_page_displays_authenticated_user_data(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'Staff Ticketing',
+            'username' => 'staff',
+            'email' => 'staff@ticketing.test',
+        ]);
+
+        $this->get('/profile/detail')->assertRedirect('/login');
+
+        $response = $this
+            ->actingAs($user)
+            ->get('/profile/detail');
+
+        $response
+            ->assertOk()
+            ->assertSee('Detail Profil Pengguna')
+            ->assertSee('Staff Ticketing')
+            ->assertSee('staff@ticketing.test')
+            ->assertSee('Staf Ticketing & Akademik')
+            ->assertSee('ID-STAFF');
+    }
+
+    public function test_profile_sessions_endpoint_returns_active_sessions_json(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this
+            ->actingAs($user)
+            ->getJson('/profile/sessions');
+
+        $response
+            ->assertOk()
+            ->assertJsonStructure(['sessions']);
+    }
+
+    public function test_top_right_dropdown_links_to_profile_detail_and_sidebar_hides_scrollbar(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this
+            ->actingAs($user)
+            ->get('/dashboard');
+
+        $response
+            ->assertOk()
+            ->assertSee(route('profile.show'), false)
+            ->assertSee('Detail Profil')
+            ->assertSee('scrollbar-none', false);
+    }
+
     public function test_profile_page_is_displayed(): void
     {
         $user = User::factory()->create();
@@ -41,6 +92,30 @@ class ProfileTest extends TestCase
         $this->assertSame('Test User', $user->name);
         $this->assertSame('test@example.com', $user->email);
         $this->assertNull($user->email_verified_at);
+    }
+
+    public function test_profile_username_can_be_updated(): void
+    {
+        $user = User::factory()->create([
+            'username' => 'pengguna_lama',
+        ]);
+
+        $response = $this
+            ->actingAs($user)
+            ->patch('/profile', [
+                'name' => 'Nama Baru',
+                'username' => 'pengguna_baru',
+                'email' => $user->email,
+            ]);
+
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/profile');
+
+        $user->refresh();
+
+        $this->assertSame('Nama Baru', $user->name);
+        $this->assertSame('pengguna_baru', $user->username);
     }
 
     public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged(): void
