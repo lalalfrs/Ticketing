@@ -94,6 +94,8 @@
         {{-- 1. Dashboard --}}
         <button
             type="button"
+            aria-label="Dashboard"
+            title="Dashboard"
             x-on:click="selectFeature('dashboard', 'Dashboard Utama')"
             x-bind:aria-current="activeMenu === 'dashboard' ? 'page' : false"
             x-bind:class="activeMenu === 'dashboard'
@@ -112,7 +114,88 @@
             <span x-show="sidebarOpen" class="flex-1 truncate">Dashboard</span>
         </button>
 
-        {{-- 2. Jadwal Perkuliahan (// TODO: connect to academic schedule module) --}}
+        @if (Auth::user()?->isAdmin())
+            {{-- Admin Ticketing features --}}
+            <a
+                href="{{ route('admin.tickets.tracking') }}"
+                aria-label="Tiket Tracking"
+                title="Tiket Tracking"
+                @if (request()->routeIs('admin.tickets.tracking', 'admin.tickets.show')) aria-current="page" @endif
+                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('admin.tickets.tracking', 'admin.tickets.show') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
+            >
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-sky-50 text-sky-800 dark:bg-slate-800 dark:text-sky-300">
+                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h14a2 2 0 012 2v3a2 2 0 100 4v3a2 2 0 01-2 2H5a2 2 0 01-2-2v-3a2 2 0 100-4V7z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8" />
+                    </svg>
+                </span>
+                <span x-show="sidebarOpen" class="flex-1 truncate">Tiket Tracking</span>
+            </a>
+
+            <a
+                href="{{ route('admin.activity-logs.index') }}"
+                aria-label="Activity Logs"
+                title="Activity Logs"
+                @if (request()->routeIs('admin.activity-logs.*')) aria-current="page" @endif
+                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('admin.activity-logs.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
+            >
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-purple-50 text-purple-800 dark:bg-slate-800 dark:text-purple-300">
+                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" />
+                        <rect x="9" y="3" width="6" height="4" rx="1" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6M9 16h4" />
+                    </svg>
+                </span>
+                <span x-show="sidebarOpen" class="flex-1 truncate">Activity Logs</span>
+            </a>
+
+            <a
+                href="{{ route('admin.tickets.history') }}"
+                aria-label="History Ticket"
+                title="History Ticket"
+                @if (request()->routeIs('admin.tickets.history*')) aria-current="page" @endif
+                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('admin.tickets.history*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
+            >
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-teal-50 text-teal-800 dark:bg-slate-800 dark:text-teal-300">
+                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 2" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.05 11a9 9 0 111.45 5.45M3 16v-5h5" />
+                    </svg>
+                </span>
+                <span x-show="sidebarOpen" class="flex-1 truncate">History Ticket</span>
+            </a>
+
+            <a
+                href="{{ route('admin.notifications.index') }}"
+                aria-label="Notifikasi"
+                title="Notifikasi"
+                @if (request()->routeIs('admin.notifications.*')) aria-current="page" @endif
+                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('admin.notifications.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
+            >
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-orange-50 text-orange-800 dark:bg-slate-800 dark:text-orange-300">
+                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                </span>
+                <span x-show="sidebarOpen" class="flex-1 truncate">Notifikasi</span>
+            </a>
+
+            <a
+                href="{{ route('admin.users.index') }}"
+                aria-label="Manajemen Pengguna"
+                title="Manajemen Pengguna"
+                @if (request()->routeIs('admin.users.*')) aria-current="page" @endif
+                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('admin.users.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
+            >
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-emerald-50 text-emerald-800 dark:bg-slate-800 dark:text-emerald-300">
+                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                </span>
+                <span x-show="sidebarOpen" class="flex-1 truncate">Manajemen Pengguna</span>
+            </a>
+        @else
+            {{-- 2. Jadwal Perkuliahan (// TODO: connect to academic schedule module) --}}
         <button
             type="button"
             x-on:click="selectFeature('jadwal', 'Jadwal Perkuliahan')"
@@ -319,5 +402,6 @@
             </span>
             <span x-show="sidebarOpen" class="flex-1 truncate">Pengumuman &amp; Info Akademik</span>
         </button>
+        @endif
     </nav>
 </aside>

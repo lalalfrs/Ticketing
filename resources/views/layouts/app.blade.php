@@ -28,6 +28,10 @@
     @php
         $moduleLabels = [
             'dashboard' => 'Dashboard Utama',
+            'tiket-tracking' => 'Tiket Tracking',
+            'activity-logs' => 'Activity Logs',
+            'history-ticket' => 'History Ticket',
+            'notifikasi' => 'Notifikasi',
             'jadwal' => 'Jadwal Perkuliahan',
             'input-rps' => 'Input RPS',
             'kelola-materi' => 'Kelola Materi & Presensi',

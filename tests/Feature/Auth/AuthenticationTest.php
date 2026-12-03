@@ -132,10 +132,11 @@ class AuthenticationTest extends TestCase
             ->assertSee('id="sidebar-burger-btn"', false)
             ->assertSee('Selamat Datang, Administrator!')
             ->assertSee('Administrator Sistem')
-            ->assertSee('Jadwal Kuliah Hari Ini')
-            ->assertSee('Presensi Mahasiswa')
-            ->assertSee('Kegiatan Perkuliahan')
-            ->assertSee('Generate Laporan BKD');
+            ->assertSee('Tiket Tracking')
+            ->assertSee('Activity Logs')
+            ->assertSee('History Ticket')
+            ->assertSee('Manajemen Notifikasi')
+            ->assertSee('Manajemen Pengguna');
 
         $staff = User::factory()->create([
             'name' => 'Staff Ticketing',

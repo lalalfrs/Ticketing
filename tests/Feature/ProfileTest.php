@@ -61,6 +61,32 @@ class ProfileTest extends TestCase
             ->assertSee('scrollbar-none', false);
     }
 
+    public function test_admin_sidebar_displays_ticketing_feature_items(): void
+    {
+        $admin = User::factory()->create([
+            'username' => 'admin',
+            'email' => 'admin@ticketing.test',
+        ]);
+
+        $response = $this
+            ->actingAs($admin)
+            ->get('/dashboard');
+
+        $response
+            ->assertOk()
+            ->assertSee('Dashboard')
+            ->assertSee('Tiket Tracking')
+            ->assertSee('Activity Logs')
+            ->assertSee('History Ticket')
+            ->assertSee('Notifikasi');
+
+        preg_match('/<nav aria-label="Daftar fitur ERP".*?<\/nav>/s', $response->getContent(), $sidebarMatch);
+
+        $this->assertNotEmpty($sidebarMatch);
+        $this->assertStringNotContainsString('Jadwal Perkuliahan', $sidebarMatch[0]);
+        $this->assertStringNotContainsString('Generate Laporan BKD', $sidebarMatch[0]);
+    }
+
     public function test_profile_page_is_displayed(): void
     {
         $user = User::factory()->create();

@@ -1,18 +1,254 @@
 @php
     $currentUser = Auth::user();
-    $roleLabel = match ($currentUser->username) {
-        'admin' => 'Administrator Sistem',
-        'staff' => 'Staf Ticketing & Akademik',
-        default => 'Pengguna Internal',
-    };
-    $roleWelcomeNote = match ($currentUser->username) {
-        'admin' => 'Kelola operasional akademik, pantau jadwal perkuliahan, dan akses laporan institusi dari satu tempat.',
-        'staff' => 'Pantau tiket layanan mahasiswa, jadwal perkuliahan harian, serta kelola materi dan presensi semester ini.',
+    $isAdmin = $currentUser->isAdmin();
+    $roleLabel = $currentUser->roleLabel();
+    $roleWelcomeNote = match (true) {
+        $isAdmin => 'Pantau progres tiket, lihat aktivitas login dan logout user, kelola history ticket, kirim notifikasi tindak lanjut, dan atur akun pengguna dari satu tempat.',
+        $currentUser->username === 'staff' => 'Pantau tiket layanan mahasiswa, jadwal perkuliahan harian, serta kelola materi dan presensi semester ini.',
         default => 'Berikut ringkasan jadwal, presensi, dan akses cepat modul akademik Anda untuk semester aktif.',
     };
 @endphp
 
 <x-app-layout title="Dashboard">
+    @if ($isAdmin)
+        <x-slot name="header">
+            <div class="rounded-lg border border-line bg-white p-6 shadow-sm md:p-8 dark:border-slate-800 dark:bg-slate-900">
+                <div class="flex flex-col gap-5 border-b-2 border-primary pb-6 lg:flex-row lg:items-center lg:justify-between dark:border-sky-400">
+                    <div class="space-y-2.5">
+                        <h1 class="text-2xl font-semibold tracking-tight text-primary sm:text-3xl lg:text-[34px] lg:leading-tight dark:text-white">
+                            Selamat Datang, {{ $currentUser->name }}!
+                        </h1>
+                        <p class="max-w-3xl text-sm leading-relaxed text-ink-secondary md:text-base dark:text-slate-300">
+                            {{ $roleWelcomeNote }}
+                        </p>
+                    </div>
+
+                    <div class="flex shrink-0 flex-wrap items-center gap-2.5">
+                        <span class="inline-flex items-center rounded-sm bg-primary px-3 py-1.5 text-xs font-semibold text-white md:text-sm dark:bg-sky-400 dark:text-slate-950">
+                            {{ $roleLabel }}
+                        </span>
+                        <span class="inline-flex items-center rounded-sm border border-slate-400 bg-subtle px-3 py-1.5 text-xs font-medium text-ink-secondary md:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">
+                            ID: {{ strtoupper($currentUser->username) }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </x-slot>
+
+        <div class="space-y-8 lg:space-y-10">
+            {{-- 4 Real Metric Cards linked directly to the admin ticketing features --}}
+            <section aria-label="Ringkasan Fitur Ticketing Admin" class="rounded-lg border border-line bg-white p-4 shadow-sm md:p-6 dark:border-slate-800 dark:bg-slate-900">
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-5">
+                    <a
+                        href="{{ route('admin.tickets.tracking') }}"
+                        class="card-interactive group flex flex-col justify-between rounded-md border border-line bg-white p-5 hover:border-sky-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-700 dark:bg-slate-900 dark:hover:border-sky-400"
+                    >
+                        <div>
+                            <p class="text-xs font-medium text-ink-secondary lg:text-sm dark:text-slate-300">Tiket In Progress</p>
+                            <p class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white">{{ $adminStats['in_progress_tickets'] ?? 0 }}</p>
+                            <p class="mt-2 text-xs text-slate-600 dark:text-slate-300">Masih dalam pengerjaan</p>
+                        </div>
+                        <div class="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm dark:border-slate-700">
+                            <span class="text-ink dark:text-slate-200">Tiket Tracking</span>
+                            <span class="font-medium text-primary group-hover:underline dark:text-sky-300">Buka &rsaquo;</span>
+                        </div>
+                    </a>
+
+                    <a
+                        href="{{ route('admin.tickets.history') }}"
+                        class="card-interactive group flex flex-col justify-between rounded-md border border-line bg-white p-5 hover:border-teal-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-700 dark:bg-slate-900 dark:hover:border-teal-400"
+                    >
+                        <div>
+                            <p class="text-xs font-medium text-ink-secondary lg:text-sm dark:text-slate-300">Tiket Selesai</p>
+                            <p class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white">{{ $adminStats['completed_tickets'] ?? 0 }}</p>
+                            <p class="mt-2 text-xs text-slate-600 dark:text-slate-300">Tersimpan di history</p>
+                        </div>
+                        <div class="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm dark:border-slate-700">
+                            <span class="text-ink dark:text-slate-200">History Ticket</span>
+                            <span class="font-medium text-teal-800 group-hover:underline dark:text-teal-300">Buka &rsaquo;</span>
+                        </div>
+                    </a>
+
+                    <a
+                        href="{{ route('admin.notifications.index') }}"
+                        class="card-interactive group flex flex-col justify-between rounded-md border border-line bg-white p-5 hover:border-orange-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-700 dark:bg-slate-900 dark:hover:border-orange-400"
+                    >
+                        <div>
+                            <p class="text-xs font-medium text-ink-secondary lg:text-sm dark:text-slate-300">Total Notifikasi</p>
+                            <p class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white">{{ $adminStats['total_notifications'] ?? 0 }}</p>
+                            <p class="mt-2 text-xs text-slate-600 dark:text-slate-300">Push notifikasi terkirim</p>
+                        </div>
+                        <div class="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm dark:border-slate-700">
+                            <span class="text-ink dark:text-slate-200">Manajemen Notifikasi</span>
+                            <span class="font-medium text-orange-800 group-hover:underline dark:text-orange-300">Buka &rsaquo;</span>
+                        </div>
+                    </a>
+
+                    <a
+                        href="{{ route('admin.users.index') }}"
+                        class="card-interactive group flex flex-col justify-between rounded-md border border-line bg-white p-5 hover:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-700 dark:bg-slate-900 dark:hover:border-emerald-400"
+                    >
+                        <div>
+                            <p class="text-xs font-medium text-ink-secondary lg:text-sm dark:text-slate-300">Total Pengguna</p>
+                            <p class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white">{{ $adminStats['total_users'] ?? 0 }}</p>
+                            <p class="mt-2 text-xs text-slate-600 dark:text-slate-300">Akun aktif terdaftar</p>
+                        </div>
+                        <div class="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm dark:border-slate-700">
+                            <span class="text-ink dark:text-slate-200">Manajemen Pengguna</span>
+                            <span class="font-medium text-emerald-800 group-hover:underline dark:text-emerald-300">Buka &rsaquo;</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+
+            {{-- Tiket Tracking Terbaru --}}
+            <section aria-labelledby="progres-terbaru-heading" class="rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 dark:border-slate-800 dark:bg-slate-900">
+                <div class="flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
+                    <div>
+                        <h2 id="progres-terbaru-heading" class="text-lg font-semibold text-ink lg:text-xl dark:text-white">
+                            Progres Tiket Terbaru
+                        </h2>
+                        <p class="mt-1 text-sm text-ink-secondary dark:text-slate-300">
+                            Ringkasan tiket terbaru dari fitur Tiket Tracking.
+                        </p>
+                    </div>
+                    <a
+                        href="{{ route('admin.tickets.tracking') }}"
+                        class="btn-interactive inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
+                    >
+                        Kelola Tiket Tracking
+                    </a>
+                </div>
+
+                @if (($recentTickets ?? collect())->isEmpty())
+                    <div class="mt-5 rounded-md border border-line bg-subtle p-6 text-center dark:border-slate-700 dark:bg-slate-800/60">
+                        <p class="text-sm font-medium text-ink dark:text-slate-100">
+                            Belum ada tiket yang tercatat saat ini.
+                        </p>
+                    </div>
+                @else
+                    <div class="mt-5 space-y-3">
+                        @foreach ($recentTickets as $ticket)
+                            <div class="flex flex-col gap-3 rounded-md border border-line bg-subtle p-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700 dark:bg-slate-800/70">
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="text-xs font-semibold text-primary dark:text-sky-300">{{ $ticket->ticket_code }}</span>
+                                        <span class="rounded-sm px-2 py-0.5 text-xs font-semibold {{ $ticket->isCompleted() ? 'border border-emerald-600/50 bg-emerald-50 text-emerald-900 dark:border-emerald-500/60 dark:bg-emerald-950/60 dark:text-emerald-200' : 'border border-amber-600/50 bg-amber-50 text-amber-900 dark:border-amber-500/60 dark:bg-amber-950/60 dark:text-amber-200' }}">
+                                            {{ $ticket->isCompleted() ? 'Selesai' : 'In Progress' }}
+                                        </span>
+                                    </div>
+                                    <p class="mt-1 truncate text-sm font-semibold text-ink dark:text-white">{{ $ticket->title }}</p>
+                                    @if ($ticket->progress_note)
+                                        <p class="mt-0.5 truncate text-xs text-slate-600 dark:text-slate-300">{{ $ticket->progress_note }}</p>
+                                    @endif
+                                </div>
+
+                                <a
+                                    href="{{ $ticket->isCompleted() ? route('admin.tickets.show', $ticket) : route('admin.tickets.tracking') }}"
+                                    class="btn-interactive inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-md border border-slate-500 bg-white px-3.5 py-2 text-xs font-semibold text-ink hover:bg-subtle dark:border-slate-400 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-700"
+                                >
+                                    {{ $ticket->isCompleted() ? 'Lihat Detail' : 'Update Progress' }}
+                                </a>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </section>
+
+            {{-- 2 Side-by-Side Panels: Activity Logs + Manajemen Notifikasi --}}
+            <section aria-label="Ringkasan Aktivitas dan Notifikasi" class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
+                <div class="flex flex-col justify-between rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 dark:border-slate-800 dark:bg-slate-900">
+                    <div>
+                        <div class="flex items-center justify-between gap-3 border-b border-line pb-4 dark:border-slate-800">
+                            <h2 class="text-lg font-semibold text-ink dark:text-white">Aktivitas Login &amp; Logout Terbaru</h2>
+                            <a
+                                href="{{ route('admin.activity-logs.index') }}"
+                                class="text-xs font-semibold text-primary hover:underline dark:text-sky-300"
+                            >
+                                Lihat Semua
+                            </a>
+                        </div>
+
+                        @if (($recentLogs ?? collect())->isEmpty())
+                            <p class="mt-5 rounded-md border border-line bg-subtle p-5 text-center text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300">
+                                Belum ada catatan aktivitas login atau logout user.
+                            </p>
+                        @else
+                            <ul class="mt-4 divide-y divide-line dark:divide-slate-800">
+                                @foreach ($recentLogs as $log)
+                                    <li class="flex items-center justify-between gap-3 py-3">
+                                        <div class="min-w-0">
+                                            <p class="truncate text-sm font-medium text-ink dark:text-white">{{ $log->user?->name ?? 'Pengguna Terhapus' }}</p>
+                                            <p class="text-xs text-slate-600 dark:text-slate-300">{{ $log->created_at?->locale('id')->translatedFormat('d F Y, H:i') }}</p>
+                                        </div>
+                                        <span class="shrink-0 rounded-sm border px-2 py-0.5 text-xs font-semibold {{ $log->action === \App\Models\ActivityLog::ACTION_LOGIN ? 'border-emerald-600/50 bg-emerald-50 text-emerald-900 dark:border-emerald-500/60 dark:bg-emerald-950/60 dark:text-emerald-200' : 'border-slate-400 bg-slate-100 text-slate-800 dark:border-slate-500 dark:bg-slate-700 dark:text-slate-100' }}">
+                                            {{ $log->action === \App\Models\ActivityLog::ACTION_LOGIN ? 'Login' : 'Logout' }}
+                                        </span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </div>
+                </div>
+
+                <div class="flex flex-col justify-between rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 dark:border-slate-800 dark:bg-slate-900">
+                    <div>
+                        <div class="flex items-center justify-between gap-3 border-b border-line pb-4 dark:border-slate-800">
+                            <h2 class="text-lg font-semibold text-ink dark:text-white">Notifikasi Terbaru</h2>
+                            <a
+                                href="{{ route('admin.notifications.index') }}"
+                                class="text-xs font-semibold text-primary hover:underline dark:text-sky-300"
+                            >
+                                Kelola Notifikasi
+                            </a>
+                        </div>
+
+                        @if (($recentNotifications ?? collect())->isEmpty())
+                            <p class="mt-5 rounded-md border border-line bg-subtle p-5 text-center text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300">
+                                Belum ada notifikasi yang dikirimkan.
+                            </p>
+                        @else
+                            <ul class="mt-4 divide-y divide-line dark:divide-slate-800">
+                                @foreach ($recentNotifications as $notification)
+                                    <li class="py-3">
+                                        <p class="text-xs font-semibold text-primary dark:text-sky-300">
+                                            {{ $notification->ticket?->ticket_code ?? 'Projek Terhapus' }}
+                                        </p>
+                                        <p class="mt-0.5 line-clamp-2 text-sm text-ink dark:text-white">{{ $notification->message }}</p>
+                                        <p class="mt-0.5 text-xs text-slate-600 dark:text-slate-300">{{ $notification->sent_at?->locale('id')->translatedFormat('d F Y, H:i') }}</p>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </div>
+                </div>
+            </section>
+
+            {{-- Akses Cepat 5 Fitur Admin --}}
+            <section aria-label="Akses Cepat Fitur Admin" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                <a href="{{ route('admin.tickets.tracking') }}" class="card-interactive flex min-h-[88px] flex-col justify-center rounded-md border border-line bg-white p-4 shadow-sm hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-400">
+                    <span class="text-sm font-semibold text-primary dark:text-sky-300">Tiket Tracking</span>
+                    <span class="mt-1 text-xs text-slate-600 dark:text-slate-300">Pantau &amp; update progres</span>
+                </a>
+                <a href="{{ route('admin.activity-logs.index') }}" class="card-interactive flex min-h-[88px] flex-col justify-center rounded-md border border-line bg-white p-4 shadow-sm hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-400">
+                    <span class="text-sm font-semibold text-primary dark:text-sky-300">Activity Logs</span>
+                    <span class="mt-1 text-xs text-slate-600 dark:text-slate-300">Log login &amp; logout user</span>
+                </a>
+                <a href="{{ route('admin.tickets.history') }}" class="card-interactive flex min-h-[88px] flex-col justify-center rounded-md border border-line bg-white p-4 shadow-sm hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-400">
+                    <span class="text-sm font-semibold text-primary dark:text-sky-300">History Ticket</span>
+                    <span class="mt-1 text-xs text-slate-600 dark:text-slate-300">Lihat &amp; hapus history</span>
+                </a>
+                <a href="{{ route('admin.notifications.index') }}" class="card-interactive flex min-h-[88px] flex-col justify-center rounded-md border border-line bg-white p-4 shadow-sm hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-400">
+                    <span class="text-sm font-semibold text-primary dark:text-sky-300">Manajemen Notifikasi</span>
+                    <span class="mt-1 text-xs text-slate-600 dark:text-slate-300">Push &amp; hapus notifikasi</span>
+                </a>
+                <a href="{{ route('admin.users.index') }}" class="card-interactive flex min-h-[88px] flex-col justify-center rounded-md border border-line bg-white p-4 shadow-sm hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-400">
+                    <span class="text-sm font-semibold text-primary dark:text-sky-300">Manajemen Pengguna</span>
+                    <span class="mt-1 text-xs text-slate-600 dark:text-slate-300">Tambah &amp; hapus akun</span>
+                </a>
+            </section>
+        </div>
+    @else
     {{-- Section 6: Welcoming & Larger Page Header per user request & spesifikasi-desain-ui.md --}}
     <x-slot name="header">
         <div class="rounded-lg border border-line bg-white p-6 shadow-sm md:p-8 lg:p-10 dark:border-slate-800 dark:bg-slate-900">
@@ -522,4 +758,5 @@
             </a>
         </section>
     </div>
+    @endif
 </x-app-layout>
