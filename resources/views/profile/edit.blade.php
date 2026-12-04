@@ -1,46 +1,26 @@
 <x-app-layout title="Edit Profil">
     <x-slot name="header">
-        <div class="rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 lg:p-8 dark:border-slate-800 dark:bg-slate-900">
-            <div class="flex flex-col gap-5 border-b-2 border-primary pb-5 lg:flex-row lg:items-center lg:justify-between lg:pb-6 dark:border-sky-400">
-                <div class="space-y-2">
-                    <h1 class="text-xl font-semibold tracking-tight text-primary sm:text-2xl lg:text-[28px] lg:leading-tight dark:text-white">
-                        Pengaturan &amp; Edit Profil
-                    </h1>
-                    <p class="max-w-2xl text-sm leading-relaxed text-ink-secondary md:text-base dark:text-slate-300">
-                        Perbarui identitas akun, kata sandi keamanan, atau kelola status akun portal ERP Internal MNC University Anda.
-                    </p>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-3">
-                    <a
-                        href="{{ route('profile.show') }}"
-                        class="btn-interactive inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-slate-500 bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-400 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
-                    >
-                        <svg aria-hidden="true" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="8" r="4" />
-                            <path stroke-linecap="round" d="M4 20c1.8-3.5 5-5 8-5s6.2 1.5 8 5" />
-                        </svg>
-                        <span>Lihat Detail Profil</span>
-                    </a>
-
-                    <a
-                        href="{{ route('dashboard') }}"
-                        class="btn-interactive inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
-                    >
-                        <span>Ke Dashboard</span>
-                    </a>
-                </div>
-            </div>
-
-            <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 md:text-sm dark:text-slate-300">
-                <p>
-                    Peran aktif: <span class="font-semibold text-primary dark:text-sky-300">{{ $roleMeta['label'] }}</span>
-                </p>
-                <p>
-                    ID Pengguna: <span class="font-medium text-ink dark:text-white">{{ strtoupper($user->username) }}</span>
-                </p>
-            </div>
-        </div>
+        <x-page-banner
+            title="Pengaturan & Edit Profil"
+            subtitle="Perbarui identitas akun, kata sandi keamanan, atau kelola status akun portal ERP Internal MNC University Anda."
+            :badge="$roleMeta['label']"
+            :meta="'ID: '.strtoupper($user->username)"
+        >
+            <x-slot name="actions">
+                <a
+                    href="{{ route('profile.show') }}"
+                    class="btn-interactive inline-flex min-h-[44px] items-center justify-center rounded-md border border-white/60 bg-white/10 px-4 py-2 text-sm font-medium text-white hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                >
+                    Lihat Detail Profil
+                </a>
+                <a
+                    href="{{ route('dashboard') }}"
+                    class="btn-interactive inline-flex min-h-[44px] items-center justify-center rounded-md bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                    Ke Dashboard
+                </a>
+            </x-slot>
+        </x-page-banner>
     </x-slot>
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">

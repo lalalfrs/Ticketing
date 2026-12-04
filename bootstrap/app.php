@@ -13,6 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Trust reverse-proxy headers (X-Forwarded-Proto/Host) so HTTPS tunnels resolve assets and routes properly.
+        $middleware->trustProxies(at: '*');
+
         // Lets Blade pages call /api/* with the logged-in session cookie (Sanctum SPA auth).
         $middleware->statefulApi();
     })

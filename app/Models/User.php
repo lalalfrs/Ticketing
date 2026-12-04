@@ -22,6 +22,8 @@ class User extends Authenticatable
 
     public const ROLE_STAFF = 'staff';
 
+    public const ROLE_HEAD_OF_IT = 'head_of_it';
+
     public const ROLE_USER = 'user';
 
     /**
@@ -47,6 +49,11 @@ class User extends Authenticatable
         return ! $this->isAdmin() && ($this->role === self::ROLE_STAFF || $this->username === self::ROLE_STAFF);
     }
 
+    public function isHeadOfIt(): bool
+    {
+        return ! $this->isAdmin() && ($this->role === self::ROLE_HEAD_OF_IT || strtolower($this->username) === 'headofit');
+    }
+
     public function roleLabel(): string
     {
         $resolvedRole = $this->isAdmin()
@@ -55,6 +62,7 @@ class User extends Authenticatable
 
         return match ($resolvedRole) {
             self::ROLE_ADMIN => 'Administrator Sistem',
+            self::ROLE_HEAD_OF_IT => 'Kepala Staff IT',
             self::ROLE_STAFF => 'Staf Ticketing & Akademik',
             default => 'Pengguna Internal',
         };

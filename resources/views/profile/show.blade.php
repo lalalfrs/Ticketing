@@ -1,48 +1,26 @@
 <x-app-layout title="Detail Profil">
     <x-slot name="header">
-        <div class="rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 lg:p-8 dark:border-slate-800 dark:bg-slate-900">
-            <div class="flex flex-col gap-5 border-b-2 border-primary pb-5 lg:flex-row lg:items-center lg:justify-between lg:pb-6 dark:border-sky-400">
-                <div class="space-y-2">
-                    <h1 class="text-xl font-semibold tracking-tight text-primary sm:text-2xl lg:text-[28px] lg:leading-tight dark:text-white">
-                        Detail Profil Pengguna
-                    </h1>
-                    <p class="max-w-2xl text-sm leading-relaxed text-ink-secondary md:text-base dark:text-slate-300">
-                        Data identitas akun, cakupan akses portal, serta daftar sesi perangkat yang terhubung pada ERP Internal MNC University.
-                    </p>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-3">
-                    <a
-                        href="{{ route('dashboard') }}"
-                        class="btn-interactive inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-slate-500 bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-400 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
-                    >
-                        <svg aria-hidden="true" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-                        </svg>
-                        <span>Kembali ke Dashboard</span>
-                    </a>
-
-                    <a
-                        href="{{ route('profile.edit') }}"
-                        class="btn-interactive inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300 dark:focus-visible:ring-sky-300 dark:focus-visible:ring-offset-slate-900"
-                    >
-                        <svg aria-hidden="true" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                        </svg>
-                        <span>Edit Data Profil</span>
-                    </a>
-                </div>
-            </div>
-
-            <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 md:text-sm dark:text-slate-300">
-                <p>
-                    Akun aktif: <span class="font-semibold text-primary dark:text-sky-300">{{ $user->name }}</span> (ID: {{ strtoupper($user->username) }})
-                </p>
-                <p>
-                    Periode Akademik Aktif: <span class="font-medium text-ink dark:text-white">2026/2027 · Semester Ganjil</span>
-                </p>
-            </div>
-        </div>
+        <x-page-banner
+            title="Detail Profil Pengguna"
+            subtitle="Data identitas akun, cakupan akses portal, serta daftar sesi perangkat yang terhubung pada ERP Internal MNC University."
+            :badge="$roleMeta['label']"
+            :meta="'ID: '.strtoupper($user->username)"
+        >
+            <x-slot name="actions">
+                <a
+                    href="{{ route('dashboard') }}"
+                    class="btn-interactive inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-white/60 bg-white/10 px-4 py-2 text-sm font-medium text-white hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                >
+                    <span>Kembali ke Dashboard</span>
+                </a>
+                <a
+                    href="{{ route('profile.edit') }}"
+                    class="btn-interactive inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                    <span>Edit Data Profil</span>
+                </a>
+            </x-slot>
+        </x-page-banner>
     </x-slot>
 
     @if (session('status') === 'verification-link-sent')

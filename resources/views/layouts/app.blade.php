@@ -105,9 +105,9 @@
             @include('layouts.navigation')
 
             <div class="flex min-w-0 flex-1 flex-col">
-                {{-- Floating Navbar per spesifikasi-desain-ui.md section 4 --}}
+                {{-- Floating Navbar per spesifikasi-desain-ui.md section 4 with institutional gold top accent --}}
                 <header class="sticky top-3 z-30 mx-3 mt-3 md:mx-6 lg:top-4 lg:mx-6 lg:mt-4">
-                    <div class="flex h-14 items-center justify-between rounded-lg border border-line bg-white px-4 shadow-md lg:h-[70px] lg:px-7 dark:border-slate-800 dark:bg-slate-900">
+                    <div class="flex h-14 items-center justify-between rounded-lg border border-line border-t-[3px] border-t-amber-400 bg-white px-4 shadow-md lg:h-[70px] lg:px-7 dark:border-slate-800 dark:border-t-amber-400 dark:bg-slate-900">
                         <div class="flex items-center gap-3">
                             <button
                                 type="button"
@@ -241,12 +241,12 @@
                 </header>
 
                 @isset($header)
-                    <div class="mx-auto w-full max-w-[1570px] px-4 pt-6 md:px-6 lg:px-[50px] lg:pt-8">
+                    <div class="page-enter mx-auto w-full max-w-[1570px] px-4 pt-6 md:px-6 lg:px-[50px] lg:pt-8">
                         {{ $header }}
                     </div>
                 @endisset
 
-                <main class="mx-auto w-full max-w-[1570px] flex-1 px-3 py-6 md:px-6 lg:px-[50px] lg:py-8">
+                <main class="page-enter mx-auto w-full max-w-[1570px] flex-1 px-3 py-6 md:px-6 lg:px-[50px] lg:py-8">
                     {{ $slot }}
                 </main>
 

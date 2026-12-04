@@ -2,10 +2,12 @@
     $currentUser = Auth::user();
     $isAdmin = $currentUser->isAdmin();
     $isStaff = $currentUser->isStaff();
+    $isHeadOfIt = $currentUser->isHeadOfIt();
     $roleLabel = $currentUser->roleLabel();
     $roleWelcomeNote = match (true) {
         $isAdmin => 'Pantau progres tiket, lihat aktivitas login dan logout user, kelola history ticket, kirim notifikasi tindak lanjut, dan atur akun pengguna dari satu tempat.',
         $isStaff => 'Ajukan tiket layanan, pilih layanan dari service katalog, pantau history tiket pribadi, baca notifikasi, dan kelola kata sandi akun Anda.',
+        $isHeadOfIt => 'Kelola persetujuan tiket masuk dan pantau status pengerjaan seluruh tugas yang sudah disetujui Pak Dewan.',
         default => 'Berikut ringkasan jadwal, presensi, dan akses cepat modul akademik Anda untuk semester aktif.',
     };
 @endphp
@@ -13,93 +15,137 @@
 <x-app-layout title="Dashboard">
     @if ($isAdmin)
         <x-slot name="header">
-            <div class="rounded-lg border border-line bg-white p-6 shadow-sm md:p-8 dark:border-slate-800 dark:bg-slate-900">
-                <div class="flex flex-col gap-5 border-b-2 border-primary pb-6 lg:flex-row lg:items-center lg:justify-between dark:border-sky-400">
-                    <div class="space-y-2.5">
-                        <h1 class="text-2xl font-semibold tracking-tight text-primary sm:text-3xl lg:text-[34px] lg:leading-tight dark:text-white">
-                            Selamat Datang, {{ $currentUser->name }}!
-                        </h1>
-                        <p class="max-w-3xl text-sm leading-relaxed text-ink-secondary md:text-base dark:text-slate-300">
-                            {{ $roleWelcomeNote }}
-                        </p>
-                    </div>
-
-                    <div class="flex shrink-0 flex-wrap items-center gap-2.5">
-                        <span class="inline-flex items-center rounded-sm bg-primary px-3 py-1.5 text-xs font-semibold text-white md:text-sm dark:bg-sky-400 dark:text-slate-950">
-                            {{ $roleLabel }}
-                        </span>
-                        <span class="inline-flex items-center rounded-sm border border-slate-400 bg-subtle px-3 py-1.5 text-xs font-medium text-ink-secondary md:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">
-                            ID: {{ strtoupper($currentUser->username) }}
-                        </span>
-                    </div>
-                </div>
-            </div>
+            <x-page-banner
+                :title="'Selamat Datang, '.$currentUser->name.'!'"
+                :subtitle="$roleWelcomeNote"
+                :badge="$roleLabel"
+                :meta="'ID: '.strtoupper($currentUser->username)"
+            />
         </x-slot>
 
         <div class="space-y-8 lg:space-y-10">
-            {{-- 4 Real Metric Cards linked directly to the admin ticketing features --}}
-            <section aria-label="Ringkasan Fitur Ticketing Admin" class="rounded-lg border border-line bg-white p-4 shadow-sm md:p-6 dark:border-slate-800 dark:bg-slate-900">
-                <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-5">
-                    <a
-                        href="{{ route('admin.tickets.tracking') }}"
-                        class="card-interactive group flex flex-col justify-between rounded-md border border-line bg-white p-5 hover:border-sky-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-700 dark:bg-slate-900 dark:hover:border-sky-400"
-                    >
+            {{-- 4 Real Metric Cards with colored icons, count-up numbers, and thick status accent bars --}}
+            <section aria-label="Ringkasan Fitur Ticketing Admin" class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-5">
+                <a
+                    href="{{ route('admin.tickets.tracking') }}"
+                    style="--stagger: 0"
+                    class="reveal-item card-interactive group flex flex-col justify-between overflow-hidden rounded-lg border border-amber-300 bg-white p-5 shadow-sm hover:border-amber-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-amber-700/60 dark:bg-slate-900 dark:hover:border-amber-400"
+                >
+                    <div class="flex items-start justify-between gap-4">
                         <div>
-                            <p class="text-xs font-medium text-ink-secondary lg:text-sm dark:text-slate-300">Tiket In Progress</p>
-                            <p class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white">{{ $adminStats['in_progress_tickets'] ?? 0 }}</p>
+                            <p class="text-xs font-semibold text-amber-900 lg:text-sm dark:text-amber-300">Tiket In Progress</p>
+                            <p
+                                x-data="countUp({{ $adminStats['in_progress_tickets'] ?? 0 }})"
+                                x-text="display"
+                                class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white"
+                            >{{ $adminStats['in_progress_tickets'] ?? 0 }}</p>
                             <p class="mt-2 text-xs text-slate-600 dark:text-slate-300">Masih dalam pengerjaan</p>
                         </div>
-                        <div class="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm dark:border-slate-700">
-                            <span class="text-ink dark:text-slate-200">Tiket Tracking</span>
-                            <span class="font-medium text-primary group-hover:underline dark:text-sky-300">Buka &rsaquo;</span>
+                        <span class="icon-badge-animated flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300">
+                            <svg aria-hidden="true" class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h14a2 2 0 012 2v3a2 2 0 100 4v3a2 2 0 01-2 2H5a2 2 0 01-2-2v-3a2 2 0 100-4V7z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8" />
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="mt-5 border-t border-line pt-3 dark:border-slate-800">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="font-medium text-ink dark:text-slate-200">Tiket Tracking</span>
+                            <span class="font-semibold text-amber-800 group-hover:underline dark:text-amber-300">Buka &rsaquo;</span>
                         </div>
-                    </a>
+                        <div class="progress-bar-animated mt-3 h-1.5 w-full rounded-full bg-gradient-to-r from-amber-500 to-amber-400"></div>
+                    </div>
+                </a>
 
-                    <a
-                        href="{{ route('admin.tickets.history') }}"
-                        class="card-interactive group flex flex-col justify-between rounded-md border border-line bg-white p-5 hover:border-teal-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-700 dark:bg-slate-900 dark:hover:border-teal-400"
-                    >
+                <a
+                    href="{{ route('admin.tickets.history') }}"
+                    style="--stagger: 1"
+                    class="reveal-item card-interactive group flex flex-col justify-between overflow-hidden rounded-lg border border-emerald-300 bg-white p-5 shadow-sm hover:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-emerald-700/60 dark:bg-slate-900 dark:hover:border-emerald-400"
+                >
+                    <div class="flex items-start justify-between gap-4">
                         <div>
-                            <p class="text-xs font-medium text-ink-secondary lg:text-sm dark:text-slate-300">Tiket Selesai</p>
-                            <p class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white">{{ $adminStats['completed_tickets'] ?? 0 }}</p>
+                            <p class="text-xs font-semibold text-emerald-900 lg:text-sm dark:text-emerald-300">Tiket Selesai</p>
+                            <p
+                                x-data="countUp({{ $adminStats['completed_tickets'] ?? 0 }})"
+                                x-text="display"
+                                class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white"
+                            >{{ $adminStats['completed_tickets'] ?? 0 }}</p>
                             <p class="mt-2 text-xs text-slate-600 dark:text-slate-300">Tersimpan di history</p>
                         </div>
-                        <div class="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm dark:border-slate-700">
-                            <span class="text-ink dark:text-slate-200">History Ticket</span>
-                            <span class="font-medium text-teal-800 group-hover:underline dark:text-teal-300">Buka &rsaquo;</span>
+                        <span class="icon-badge-animated flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300">
+                            <svg aria-hidden="true" class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="mt-5 border-t border-line pt-3 dark:border-slate-800">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="font-medium text-ink dark:text-slate-200">History Ticket</span>
+                            <span class="font-semibold text-emerald-800 group-hover:underline dark:text-emerald-300">Buka &rsaquo;</span>
                         </div>
-                    </a>
+                        <div class="progress-bar-animated mt-3 h-1.5 w-full rounded-full bg-gradient-to-r from-emerald-600 to-teal-400"></div>
+                    </div>
+                </a>
 
-                    <a
-                        href="{{ route('admin.notifications.index') }}"
-                        class="card-interactive group flex flex-col justify-between rounded-md border border-line bg-white p-5 hover:border-orange-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-700 dark:bg-slate-900 dark:hover:border-orange-400"
-                    >
+                <a
+                    href="{{ route('admin.notifications.index') }}"
+                    style="--stagger: 2"
+                    class="reveal-item card-interactive group flex flex-col justify-between overflow-hidden rounded-lg border border-sky-300 bg-white p-5 shadow-sm hover:border-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-sky-700/60 dark:bg-slate-900 dark:hover:border-sky-400"
+                >
+                    <div class="flex items-start justify-between gap-4">
                         <div>
-                            <p class="text-xs font-medium text-ink-secondary lg:text-sm dark:text-slate-300">Total Notifikasi</p>
-                            <p class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white">{{ $adminStats['total_notifications'] ?? 0 }}</p>
+                            <p class="text-xs font-semibold text-sky-900 lg:text-sm dark:text-sky-300">Total Notifikasi</p>
+                            <p
+                                x-data="countUp({{ $adminStats['total_notifications'] ?? 0 }})"
+                                x-text="display"
+                                class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white"
+                            >{{ $adminStats['total_notifications'] ?? 0 }}</p>
                             <p class="mt-2 text-xs text-slate-600 dark:text-slate-300">Push notifikasi terkirim</p>
                         </div>
-                        <div class="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm dark:border-slate-700">
-                            <span class="text-ink dark:text-slate-200">Manajemen Notifikasi</span>
-                            <span class="font-medium text-orange-800 group-hover:underline dark:text-orange-300">Buka &rsaquo;</span>
+                        <span class="icon-badge-animated flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-sky-100 text-sky-800 dark:bg-sky-950/80 dark:text-sky-300">
+                            <svg aria-hidden="true" class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="mt-5 border-t border-line pt-3 dark:border-slate-800">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="font-medium text-ink dark:text-slate-200">Manajemen Notifikasi</span>
+                            <span class="font-semibold text-sky-800 group-hover:underline dark:text-sky-300">Buka &rsaquo;</span>
                         </div>
-                    </a>
+                        <div class="progress-bar-animated mt-3 h-1.5 w-full rounded-full bg-gradient-to-r from-[#0F2A6B] to-sky-500"></div>
+                    </div>
+                </a>
 
-                    <a
-                        href="{{ route('admin.users.index') }}"
-                        class="card-interactive group flex flex-col justify-between rounded-md border border-line bg-white p-5 hover:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-700 dark:bg-slate-900 dark:hover:border-emerald-400"
-                    >
+                <a
+                    href="{{ route('admin.users.index') }}"
+                    style="--stagger: 3"
+                    class="reveal-item card-interactive group flex flex-col justify-between overflow-hidden rounded-lg border border-indigo-300 bg-white p-5 shadow-sm hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-indigo-700/60 dark:bg-slate-900 dark:hover:border-sky-400"
+                >
+                    <div class="flex items-start justify-between gap-4">
                         <div>
-                            <p class="text-xs font-medium text-ink-secondary lg:text-sm dark:text-slate-300">Total Pengguna</p>
-                            <p class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white">{{ $adminStats['total_users'] ?? 0 }}</p>
+                            <p class="text-xs font-semibold text-primary lg:text-sm dark:text-indigo-300">Total Pengguna</p>
+                            <p
+                                x-data="countUp({{ $adminStats['total_users'] ?? 0 }})"
+                                x-text="display"
+                                class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white"
+                            >{{ $adminStats['total_users'] ?? 0 }}</p>
                             <p class="mt-2 text-xs text-slate-600 dark:text-slate-300">Akun aktif terdaftar</p>
                         </div>
-                        <div class="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm dark:border-slate-700">
-                            <span class="text-ink dark:text-slate-200">Manajemen Pengguna</span>
-                            <span class="font-medium text-emerald-800 group-hover:underline dark:text-emerald-300">Buka &rsaquo;</span>
+                        <span class="icon-badge-animated flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-indigo-100 text-primary dark:bg-indigo-950/80 dark:text-indigo-300">
+                            <svg aria-hidden="true" class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="mt-5 border-t border-line pt-3 dark:border-slate-800">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="font-medium text-ink dark:text-slate-200">Manajemen Pengguna</span>
+                            <span class="font-semibold text-primary group-hover:underline dark:text-sky-300">Buka &rsaquo;</span>
                         </div>
-                    </a>
-                </div>
+                        <div class="progress-bar-animated mt-3 h-1.5 w-full rounded-full bg-gradient-to-r from-[#0F2A6B] to-amber-400"></div>
+                    </div>
+                </a>
             </section>
 
             {{-- Tiket Tracking Terbaru --}}
@@ -251,80 +297,103 @@
         </div>
     @elseif ($isStaff)
         <x-slot name="header">
-            <div class="rounded-lg border border-line bg-white p-6 shadow-sm md:p-8 dark:border-slate-800 dark:bg-slate-900">
-                <div class="flex flex-col gap-5 border-b-2 border-primary pb-6 lg:flex-row lg:items-center lg:justify-between dark:border-sky-400">
-                    <div class="space-y-2.5">
-                        <h1 class="text-2xl font-semibold tracking-tight text-primary sm:text-3xl lg:text-[34px] lg:leading-tight dark:text-white">
-                            Selamat Datang, {{ $currentUser->name }}!
-                        </h1>
-                        <p class="max-w-3xl text-sm leading-relaxed text-ink-secondary md:text-base dark:text-slate-300">
-                            {{ $roleWelcomeNote }}
-                        </p>
-                    </div>
-
-                    <div class="flex shrink-0 flex-wrap items-center gap-2.5">
-                        <span class="inline-flex items-center rounded-sm bg-primary px-3 py-1.5 text-xs font-semibold text-white md:text-sm dark:bg-sky-400 dark:text-slate-950">
-                            {{ $roleLabel }}
-                        </span>
-                        <span class="inline-flex items-center rounded-sm border border-slate-400 bg-subtle px-3 py-1.5 text-xs font-medium text-ink-secondary md:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">
-                            ID: {{ strtoupper($currentUser->username) }}
-                        </span>
-                    </div>
-                </div>
-            </div>
+            <x-page-banner
+                :title="'Selamat Datang, '.$currentUser->name.'!'"
+                :subtitle="$roleWelcomeNote"
+                :badge="$roleLabel"
+                :meta="'ID: '.strtoupper($currentUser->username)"
+            />
         </x-slot>
 
         <div class="space-y-8 lg:space-y-10">
-            <section aria-label="Ringkasan Tiket Karyawan" class="rounded-lg border border-line bg-white p-4 shadow-sm md:p-6 dark:border-slate-800 dark:bg-slate-900">
-                <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-5">
-                    <a href="{{ route('staff.tickets.create') }}" class="card-interactive group flex flex-col justify-between rounded-md border border-line bg-white p-5 hover:border-sky-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-700 dark:bg-slate-900 dark:hover:border-sky-400">
+            <section aria-label="Ringkasan Tiket Karyawan" class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-5">
+                <a href="{{ route('staff.tickets.create') }}" style="--stagger: 0" class="reveal-item card-interactive group flex flex-col justify-between overflow-hidden rounded-lg border border-sky-300 bg-white p-5 shadow-sm hover:border-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-sky-700/60 dark:bg-slate-900 dark:hover:border-sky-400">
+                    <div class="flex items-start justify-between gap-4">
                         <div>
-                            <p class="text-xs font-medium text-ink-secondary lg:text-sm dark:text-slate-300">Menunggu Approval IT</p>
-                            <p class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white">{{ $staffStats['pending_approval'] ?? 0 }}</p>
+                            <p class="text-xs font-semibold text-sky-900 lg:text-sm dark:text-sky-300">Menunggu Approval IT</p>
+                            <p x-data="countUp({{ $staffStats['pending_approval'] ?? 0 }})" x-text="display" class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white">{{ $staffStats['pending_approval'] ?? 0 }}</p>
                             <p class="mt-2 text-xs text-slate-600 dark:text-slate-300">Tiket baru diajukan</p>
                         </div>
-                        <div class="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm dark:border-slate-700">
-                            <span class="text-ink dark:text-slate-200">Membuat Tiket</span>
-                            <span class="font-medium text-primary group-hover:underline dark:text-sky-300">Buka &rsaquo;</span>
+                        <span class="icon-badge-animated flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-sky-100 text-sky-800 dark:bg-sky-950/80 dark:text-sky-300">
+                            <svg aria-hidden="true" class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="mt-5 border-t border-line pt-3 dark:border-slate-800">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="font-medium text-ink dark:text-slate-200">Membuat Tiket</span>
+                            <span class="font-semibold text-sky-800 group-hover:underline dark:text-sky-300">Buka &rsaquo;</span>
                         </div>
-                    </a>
+                        <div class="progress-bar-animated mt-3 h-1.5 w-full rounded-full bg-gradient-to-r from-[#0F2A6B] to-sky-400"></div>
+                    </div>
+                </a>
 
-                    <a href="{{ route('staff.tickets.create') }}" class="card-interactive group flex flex-col justify-between rounded-md border border-line bg-white p-5 hover:border-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-700 dark:bg-slate-900 dark:hover:border-amber-400">
+                <a href="{{ route('staff.tickets.create') }}" style="--stagger: 1" class="reveal-item card-interactive group flex flex-col justify-between overflow-hidden rounded-lg border border-amber-300 bg-white p-5 shadow-sm hover:border-amber-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-amber-700/60 dark:bg-slate-900 dark:hover:border-amber-400">
+                    <div class="flex items-start justify-between gap-4">
                         <div>
-                            <p class="text-xs font-medium text-ink-secondary lg:text-sm dark:text-slate-300">Sedang Dikerjakan</p>
-                            <p class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white">{{ $staffStats['in_progress'] ?? 0 }}</p>
+                            <p class="text-xs font-semibold text-amber-900 lg:text-sm dark:text-amber-300">Sedang Dikerjakan</p>
+                            <p x-data="countUp({{ $staffStats['in_progress'] ?? 0 }})" x-text="display" class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white">{{ $staffStats['in_progress'] ?? 0 }}</p>
                             <p class="mt-2 text-xs text-slate-600 dark:text-slate-300">Status In Progress</p>
                         </div>
-                        <div class="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm dark:border-slate-700">
-                            <span class="text-ink dark:text-slate-200">Status Tiket</span>
-                            <span class="font-medium text-amber-800 group-hover:underline dark:text-amber-300">Lihat &rsaquo;</span>
+                        <span class="icon-badge-animated flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300">
+                            <svg aria-hidden="true" class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="mt-5 border-t border-line pt-3 dark:border-slate-800">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="font-medium text-ink dark:text-slate-200">Status Tiket</span>
+                            <span class="font-semibold text-amber-800 group-hover:underline dark:text-amber-300">Lihat &rsaquo;</span>
                         </div>
-                    </a>
+                        <div class="progress-bar-animated mt-3 h-1.5 w-full rounded-full bg-gradient-to-r from-amber-500 to-amber-400"></div>
+                    </div>
+                </a>
 
-                    <a href="{{ route('staff.tickets.history') }}" class="card-interactive group flex flex-col justify-between rounded-md border border-line bg-white p-5 hover:border-teal-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-700 dark:bg-slate-900 dark:hover:border-teal-400">
+                <a href="{{ route('staff.tickets.history') }}" style="--stagger: 2" class="reveal-item card-interactive group flex flex-col justify-between overflow-hidden rounded-lg border border-emerald-300 bg-white p-5 shadow-sm hover:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-emerald-700/60 dark:bg-slate-900 dark:hover:border-emerald-400">
+                    <div class="flex items-start justify-between gap-4">
                         <div>
-                            <p class="text-xs font-medium text-ink-secondary lg:text-sm dark:text-slate-300">Tiket Selesai</p>
-                            <p class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white">{{ $staffStats['completed'] ?? 0 }}</p>
+                            <p class="text-xs font-semibold text-emerald-900 lg:text-sm dark:text-emerald-300">Tiket Selesai</p>
+                            <p x-data="countUp({{ $staffStats['completed'] ?? 0 }})" x-text="display" class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white">{{ $staffStats['completed'] ?? 0 }}</p>
                             <p class="mt-2 text-xs text-slate-600 dark:text-slate-300">History tiket pribadi</p>
                         </div>
-                        <div class="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm dark:border-slate-700">
-                            <span class="text-ink dark:text-slate-200">History Ticket</span>
-                            <span class="font-medium text-teal-800 group-hover:underline dark:text-teal-300">Buka &rsaquo;</span>
+                        <span class="icon-badge-animated flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300">
+                            <svg aria-hidden="true" class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="mt-5 border-t border-line pt-3 dark:border-slate-800">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="font-medium text-ink dark:text-slate-200">History Ticket</span>
+                            <span class="font-semibold text-emerald-800 group-hover:underline dark:text-emerald-300">Buka &rsaquo;</span>
                         </div>
-                    </a>
+                        <div class="progress-bar-animated mt-3 h-1.5 w-full rounded-full bg-gradient-to-r from-emerald-600 to-teal-400"></div>
+                    </div>
+                </a>
 
-                    <a href="{{ route('staff.notifications.index') }}" class="card-interactive group flex flex-col justify-between rounded-md border border-line bg-white p-5 hover:border-orange-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-700 dark:bg-slate-900 dark:hover:border-orange-400">
+                <a href="{{ route('staff.notifications.index') }}" style="--stagger: 3" class="reveal-item card-interactive group flex flex-col justify-between overflow-hidden rounded-lg border border-indigo-300 bg-white p-5 shadow-sm hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-indigo-700/60 dark:bg-slate-900 dark:hover:border-sky-400">
+                    <div class="flex items-start justify-between gap-4">
                         <div>
-                            <p class="text-xs font-medium text-ink-secondary lg:text-sm dark:text-slate-300">Notifikasi</p>
-                            <p class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white">{{ $staffStats['notifications'] ?? 0 }}</p>
+                            <p class="text-xs font-semibold text-primary lg:text-sm dark:text-indigo-300">Notifikasi</p>
+                            <p x-data="countUp({{ $staffStats['notifications'] ?? 0 }})" x-text="display" class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white">{{ $staffStats['notifications'] ?? 0 }}</p>
                             <p class="mt-2 text-xs text-slate-600 dark:text-slate-300">Seluruh notifikasi sistem</p>
                         </div>
-                        <div class="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm dark:border-slate-700">
-                            <span class="text-ink dark:text-slate-200">Manajemen Notifikasi</span>
-                            <span class="font-medium text-orange-800 group-hover:underline dark:text-orange-300">Buka &rsaquo;</span>
+                        <span class="icon-badge-animated flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-indigo-100 text-primary dark:bg-indigo-950/80 dark:text-indigo-300">
+                            <svg aria-hidden="true" class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="mt-5 border-t border-line pt-3 dark:border-slate-800">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="font-medium text-ink dark:text-slate-200">Manajemen Notifikasi</span>
+                            <span class="font-semibold text-primary group-hover:underline dark:text-sky-300">Buka &rsaquo;</span>
                         </div>
-                    </a>
-                </div>
+                        <div class="progress-bar-animated mt-3 h-1.5 w-full rounded-full bg-gradient-to-r from-[#0F2A6B] to-amber-400"></div>
+                    </div>
+                </a>
             </section>
 
             <section aria-label="Akses Cepat 6 Fitur Staff" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -353,6 +422,212 @@
                     <span class="mt-1 text-xs text-slate-600 dark:text-slate-300">Menampilkan seluruh notifikasi sistem</span>
                 </a>
             </section>
+        </div>
+    @elseif ($isHeadOfIt)
+        <x-slot name="header">
+            <x-page-banner
+                :title="'Selamat Datang, '.$currentUser->name.'!'"
+                :subtitle="$roleWelcomeNote"
+                :badge="$roleLabel"
+                :meta="'ID: '.strtoupper($currentUser->username)"
+            />
+        </x-slot>
+
+        <div class="space-y-8">
+            @if (session('status'))
+                <div
+                    role="status"
+                    aria-live="polite"
+                    class="rounded-md border border-emerald-600 bg-emerald-50 p-4 text-sm font-medium text-emerald-900 dark:border-emerald-400 dark:bg-emerald-950/60 dark:text-emerald-200"
+                >
+                    {{ session('status') }}
+                </div>
+            @endif
+
+            {{-- 1. Ticket Tracker: Kepala staff dapat melihat semua progres tiket yang ada -> Menampilkan detail tugas --}}
+            <section aria-labelledby="ithead-ticket-tracker-heading" style="--stagger: 0" class="reveal-item overflow-hidden rounded-lg border border-line border-t-4 border-t-primary bg-white p-5 shadow-sm md:p-7 dark:border-slate-800 dark:border-t-amber-400 dark:bg-slate-900">
+                <div class="flex items-center gap-3.5 border-b border-line pb-4 dark:border-slate-800">
+                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary dark:bg-slate-800 dark:text-amber-300">
+                        <svg aria-hidden="true" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h14a2 2 0 012 2v3a2 2 0 100 4v3a2 2 0 01-2 2H5a2 2 0 01-2-2v-3a2 2 0 100-4V7z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8" />
+                        </svg>
+                    </span>
+                    <div>
+                        <h2 id="ithead-ticket-tracker-heading" class="text-lg font-semibold text-ink lg:text-xl dark:text-white">
+                            Ticket Tracker
+                        </h2>
+                        <p class="mt-0.5 text-sm text-ink-secondary dark:text-slate-300">
+                            Kepala staff dapat melihat semua progres tiket yang ada dan membuka detail tugas.
+                        </p>
+                    </div>
+                </div>
+
+                @if (($itHeadTrackedTickets ?? collect())->isEmpty())
+                    <div class="mt-5 rounded-md border border-line bg-subtle p-6 text-center dark:border-slate-700 dark:bg-slate-800/60">
+                        <p class="text-sm font-medium text-ink dark:text-slate-100">
+                            Belum ada progres tiket yang tercatat.
+                        </p>
+                    </div>
+                @else
+                    <div class="mt-5 space-y-3">
+                        @foreach ($itHeadTrackedTickets as $ticket)
+                            <article class="flex flex-col gap-3 rounded-md border border-line bg-subtle p-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700 dark:bg-slate-800/70">
+                                <div class="min-w-0 space-y-1">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="text-xs font-semibold text-primary dark:text-sky-300">{{ $ticket->ticket_code }}</span>
+                                        <span class="rounded-sm border border-slate-400 bg-white px-2 py-0.5 text-xs font-semibold text-ink dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200">
+                                            {{ str_replace('_', ' ', ucfirst($ticket->status)) }}
+                                        </span>
+                                    </div>
+                                    <h3 class="break-words text-sm font-semibold text-ink md:text-base dark:text-white">{{ $ticket->title }}</h3>
+                                    @if ($ticket->progress_note)
+                                        <p class="text-xs text-slate-600 dark:text-slate-300">Progres: {{ $ticket->progress_note }}</p>
+                                    @endif
+                                </div>
+
+                                <a
+                                    href="{{ route('it-head.monitoring.show', $ticket) }}"
+                                    class="btn-interactive inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
+                                >
+                                    Detail Tugas
+                                </a>
+                            </article>
+                        @endforeach
+                    </div>
+                @endif
+            </section>
+
+            {{-- 2. History Tugas & 3. Notifikasi --}}
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
+                {{-- 2. History Tugas: Menampilkan seluruh history tugas yang pernah dikerjakan -> Detail tugas --}}
+                <section aria-labelledby="ithead-history-tugas-heading" style="--stagger: 1" class="reveal-item rounded-lg border border-line border-t-4 border-t-emerald-600 bg-white p-5 shadow-sm md:p-7 dark:border-slate-800 dark:border-t-emerald-400 dark:bg-slate-900">
+                    <div class="border-b border-line pb-4 dark:border-slate-800">
+                        <h2 id="ithead-history-tugas-heading" class="text-lg font-semibold text-ink lg:text-xl dark:text-white">
+                            History Tugas
+                        </h2>
+                        <p class="mt-1 text-sm text-ink-secondary dark:text-slate-300">
+                            Menampilkan seluruh history tugas yang pernah dikerjakan.
+                        </p>
+                    </div>
+
+                    @if (($itHeadHistoryTasks ?? collect())->isEmpty())
+                        <div class="mt-5 rounded-md border border-line bg-subtle p-6 text-center dark:border-slate-700 dark:bg-slate-800/60">
+                            <p class="text-sm font-medium text-ink dark:text-slate-100">
+                                Belum ada history tugas yang selesai dikerjakan.
+                            </p>
+                        </div>
+                    @else
+                        <div class="mt-5 space-y-3">
+                            @foreach ($itHeadHistoryTasks as $task)
+                                <article class="flex flex-col gap-3 rounded-md border border-line bg-subtle p-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700 dark:bg-slate-800/70">
+                                    <div class="min-w-0 space-y-1">
+                                        <span class="text-xs font-semibold text-primary dark:text-sky-300">{{ $task->ticket_code }}</span>
+                                        <h3 class="break-words text-sm font-semibold text-ink dark:text-white">{{ $task->title }}</h3>
+                                        <p class="text-xs text-slate-600 dark:text-slate-300">
+                                            Selesai {{ $task->completed_at?->locale('id')->translatedFormat('d F Y, H:i') ?? 'Tidak tercatat' }}
+                                        </p>
+                                    </div>
+
+                                    <a
+                                        href="{{ route('it-head.monitoring.show', $task) }}"
+                                        class="btn-interactive inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-md border border-slate-500 bg-white px-4 py-2 text-xs font-semibold text-ink hover:bg-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-400 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-700"
+                                    >
+                                        Detail Tugas
+                                    </a>
+                                </article>
+                            @endforeach
+                        </div>
+                    @endif
+                </section>
+
+                {{-- 3. Notifikasi: Menampilkan detail notifikasi -> Hapus notifikasi (validasi) --}}
+                <section aria-labelledby="ithead-notifikasi-heading" style="--stagger: 2" class="reveal-item rounded-lg border border-line border-t-4 border-t-amber-500 bg-white p-5 shadow-sm md:p-7 dark:border-slate-800 dark:border-t-amber-400 dark:bg-slate-900">
+                    <div class="border-b border-line pb-4 dark:border-slate-800">
+                        <h2 id="ithead-notifikasi-heading" class="text-lg font-semibold text-ink lg:text-xl dark:text-white">
+                            Notifikasi
+                        </h2>
+                        <p class="mt-1 text-sm text-ink-secondary dark:text-slate-300">
+                            Menampilkan detail notifikasi beserta opsi hapus notifikasi.
+                        </p>
+                    </div>
+
+                    @if (($itHeadNotifications ?? collect())->isEmpty())
+                        <div class="mt-5 rounded-md border border-line bg-subtle p-6 text-center dark:border-slate-700 dark:bg-slate-800/60">
+                            <p class="text-sm font-medium text-ink dark:text-slate-100">
+                                Belum ada notifikasi yang tersedia.
+                            </p>
+                        </div>
+                    @else
+                        <div class="mt-5 space-y-3">
+                            @foreach ($itHeadNotifications as $notification)
+                                <article class="space-y-3 rounded-md border border-line bg-subtle p-4 dark:border-slate-700 dark:bg-slate-800/70">
+                                    <div class="space-y-1">
+                                        <span class="text-xs font-semibold text-primary dark:text-sky-300">
+                                            {{ $notification->ticket?->ticket_code ?? 'Notifikasi Sistem' }}
+                                        </span>
+                                        <p class="break-words text-sm text-ink dark:text-white">{{ $notification->message }}</p>
+                                        <p class="text-xs text-slate-600 dark:text-slate-300">
+                                            Pengirim: {{ $notification->sender?->name ?? 'Administrator' }} · {{ $notification->sent_at?->locale('id')->translatedFormat('d F Y, H:i') }}
+                                        </p>
+                                    </div>
+
+                                    <div class="flex flex-wrap items-center gap-2.5">
+                                        <a
+                                            href="{{ route('it-head.notifications.show', $notification) }}"
+                                            class="btn-interactive inline-flex min-h-[44px] items-center justify-center rounded-md border border-slate-500 bg-white px-3.5 py-2 text-xs font-semibold text-ink hover:bg-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-400 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-700"
+                                        >
+                                            Detail Notifikasi
+                                        </a>
+
+                                        <button
+                                            type="button"
+                                            x-data=""
+                                            x-on:click.prevent="$dispatch('open-modal', 'confirm-delete-dash-notif-{{ $notification->id }}')"
+                                            class="btn-interactive inline-flex min-h-[44px] items-center justify-center rounded-md bg-rose-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-700 dark:bg-rose-500 dark:text-slate-950 dark:hover:bg-rose-400"
+                                        >
+                                            Hapus Notifikasi
+                                        </button>
+
+                                        <x-modal name="confirm-delete-dash-notif-{{ $notification->id }}" focusable>
+                                            <form method="POST" action="{{ route('it-head.notifications.destroy', $notification) }}" class="p-6 dark:bg-slate-900">
+                                                @csrf
+                                                @method('DELETE')
+                                                <input type="hidden" name="redirect_to" value="dashboard">
+
+                                                <h2 class="text-lg font-semibold text-ink dark:text-white">
+                                                    Konfirmasi Hapus Notifikasi
+                                                </h2>
+
+                                                <p class="mt-2 text-sm text-ink-secondary dark:text-slate-300">
+                                                    Apakah Anda yakin ingin menghapus notifikasi ini?
+                                                </p>
+
+                                                <div class="mt-6 flex flex-wrap justify-end gap-3">
+                                                    <button
+                                                        type="button"
+                                                        x-on:click="$dispatch('close')"
+                                                        class="btn-interactive inline-flex min-h-[44px] items-center justify-center rounded-md border border-slate-500 bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-400 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                                                    >
+                                                        Tidak
+                                                    </button>
+
+                                                    <button
+                                                        type="submit"
+                                                        class="btn-interactive inline-flex min-h-[44px] items-center justify-center rounded-md bg-rose-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-700 dark:bg-rose-500 dark:text-slate-950 dark:hover:bg-rose-400"
+                                                    >
+                                                        Ya, Hapus
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </x-modal>
+                                    </div>
+                                </article>
+                            @endforeach
+                        </div>
+                    @endif
+                </section>
+            </div>
         </div>
     @else
     {{-- Section 6: Welcoming & Larger Page Header per user request & spesifikasi-desain-ui.md --}}

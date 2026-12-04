@@ -42,6 +42,21 @@ class DashboardController extends Controller
             ]);
         }
 
+        if ($user?->isHeadOfIt()) {
+            return view('dashboard', [
+                'itHeadTrackedTickets' => Ticket::query()->with('user')->latest()->get(),
+                'itHeadHistoryTasks' => Ticket::query()
+                    ->with('user')
+                    ->where('status', Ticket::STATUS_SELESAI)
+                    ->latest('completed_at')
+                    ->get(),
+                'itHeadNotifications' => TicketNotification::query()
+                    ->with(['ticket', 'sender'])
+                    ->latest('sent_at')
+                    ->get(),
+            ]);
+        }
+
         return view('dashboard');
     }
 }

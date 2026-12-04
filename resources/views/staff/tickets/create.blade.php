@@ -1,24 +1,19 @@
 <x-app-layout title="Membuat Tiket">
     <x-slot name="header">
-        <div class="rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 lg:p-8 dark:border-slate-800 dark:bg-slate-900">
-            <div class="flex flex-col gap-4 border-b-2 border-primary pb-5 sm:flex-row sm:items-center sm:justify-between dark:border-sky-400">
-                <div class="space-y-1.5">
-                    <h1 class="text-xl font-semibold tracking-tight text-primary sm:text-2xl lg:text-[28px] dark:text-white">
-                        Membuat Tiket
-                    </h1>
-                    <p class="text-sm text-ink-secondary md:text-base dark:text-slate-300">
-                        Isi form request untuk membuat tiket baru. Setelah dikirim, tiket akan berstatus menunggu approval kepala staff IT.
-                    </p>
-                </div>
-
+        <x-page-banner
+            title="Membuat Tiket"
+            subtitle="Isi form request untuk membuat tiket baru. Setelah dikirim, tiket akan berstatus menunggu approval kepala staff IT."
+            badge="Karyawan / Staff"
+        >
+            <x-slot name="actions">
                 <a
                     href="{{ route('staff.service-catalog.index') }}"
-                    class="btn-interactive inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-md border border-slate-500 bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-400 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                    class="btn-interactive inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-md bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                     Lihat Service Katalog
                 </a>
-            </div>
-        </div>
+            </x-slot>
+        </x-page-banner>
     </x-slot>
 
     @if (session('status'))
