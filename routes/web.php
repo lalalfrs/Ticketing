@@ -7,6 +7,11 @@ use App\Http\Controllers\Admin\TicketTrackingController;
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Dewan\ApprovalRequestController as DewanApprovalRequestController;
+use App\Http\Controllers\Dewan\DashboardController as DewanDashboardController;
+use App\Http\Controllers\Dewan\NotificationController as DewanNotificationController;
+use App\Http\Controllers\Dewan\TicketHistoryController as DewanTicketHistoryController;
+use App\Http\Controllers\Dewan\TicketManagementController as DewanTicketManagementController;
 use App\Http\Controllers\ItHead\ApprovalRequestController as ItHeadApprovalRequestController;
 use App\Http\Controllers\ItHead\NotificationController as ItHeadNotificationController;
 use App\Http\Controllers\ItHead\TicketCreationController as ItHeadTicketCreationController;
@@ -20,6 +25,7 @@ use App\Http\Controllers\Staff\ServiceCatalogController as StaffServiceCatalogCo
 use App\Http\Controllers\Staff\TicketController as StaffTicketController;
 use App\Http\Controllers\Staff\TicketHistoryController as StaffTicketHistoryController;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\EnsureUserIsDewan;
 use App\Http\Middleware\EnsureUserIsHeadOfIt;
 use App\Http\Middleware\EnsureUserIsStaff;
 use Illuminate\Support\Facades\Route;
@@ -98,6 +104,25 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/notifikasi', [ItHeadNotificationController::class, 'index'])->name('notifications.index');
         Route::get('/notifikasi/{notification}', [ItHeadNotificationController::class, 'show'])->name('notifications.show');
         Route::delete('/notifikasi/{notification}', [ItHeadNotificationController::class, 'destroy'])->name('notifications.destroy');
+    });
+
+    Route::prefix('dewan')->name('dewan.')->middleware(EnsureUserIsDewan::class)->group(function () {
+        Route::get('/dashboard', [DewanDashboardController::class, 'index'])->name('dashboard');
+
+        Route::get('/manajemen-tiket', [DewanTicketManagementController::class, 'index'])->name('tickets.index');
+        Route::get('/manajemen-tiket/{ticket}', [DewanTicketManagementController::class, 'show'])->name('tickets.show');
+        Route::get('/manajemen-tiket/{ticket}/rejected', [DewanTicketManagementController::class, 'showRejected'])->name('tickets.rejected');
+
+        Route::get('/persetujuan-permintaan', [DewanApprovalRequestController::class, 'index'])->name('approvals.index');
+        Route::patch('/persetujuan-permintaan/{ticket}/approve', [DewanApprovalRequestController::class, 'approve'])->name('approvals.approve');
+        Route::patch('/persetujuan-permintaan/{ticket}/reject', [DewanApprovalRequestController::class, 'reject'])->name('approvals.reject');
+
+        Route::get('/history-tiket', [DewanTicketHistoryController::class, 'index'])->name('history.index');
+        Route::get('/history-tiket/{ticket}', [DewanTicketHistoryController::class, 'show'])->name('history.show');
+
+        Route::get('/notifikasi', [DewanNotificationController::class, 'index'])->name('notifications.index');
+        Route::get('/notifikasi/{notification}', [DewanNotificationController::class, 'show'])->name('notifications.show');
+        Route::delete('/notifikasi/{notification}', [DewanNotificationController::class, 'destroy'])->name('notifications.destroy');
     });
 });
 

@@ -39,6 +39,13 @@ class DatabaseSeeder extends Seeder
                 'password' => Hash::make('password123'),
             ],
             [
+                'name' => 'Dewan (Kepala KSR)',
+                'username' => 'dewan',
+                'email' => 'dewan@ticketing.test',
+                'role' => User::ROLE_DEWAN,
+                'password' => Hash::make('password123'),
+            ],
+            [
                 'name' => 'User Demo',
                 'username' => 'user',
                 'email' => 'user@ticketing.test',

@@ -365,6 +365,8 @@
                 </span>
                 <span x-show="sidebarOpen" class="flex-1 truncate">Manajemen Notifikasi</span>
             </a>
+        @elseif (Auth::user()?->isDewan())
+            @include('dewan.partials.sidebar-links')
         @else
             {{-- 2. Jadwal Perkuliahan (// TODO: connect to academic schedule module) --}}
         <button

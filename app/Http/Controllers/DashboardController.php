@@ -6,14 +6,19 @@ use App\Models\ActivityLog;
 use App\Models\Ticket;
 use App\Models\TicketNotification;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $user = $request->user();
+
+        if ($user?->isDewan()) {
+            return redirect()->route('dewan.dashboard');
+        }
 
         if ($user?->isAdmin()) {
             return view('dashboard', [
