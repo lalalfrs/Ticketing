@@ -2,7 +2,7 @@
     <x-slot name="header">
         <x-page-banner
             title="Manajemen Notifikasi"
-            subtitle="Lihat semua notifikasi, buka detail notifikasi, atau hapus notifikasi dengan validasi konfirmasi."
+            subtitle="Lihat seluruh notifikasi, buka detail notifikasi, atau hapus notifikasi dengan konfirmasi."
             badge="Kepala Staff IT"
         >
             <x-slot name="actions">
@@ -26,7 +26,7 @@
         </div>
     @endif
 
-    <section aria-labelledby="semua-notifikasi-ithead-heading" class="rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 dark:border-slate-800 dark:bg-slate-900">
+    <section aria-labelledby="semua-notifikasi-ithead-heading" class="rounded-md border border-line bg-white p-5 md:p-7 dark:border-slate-800 dark:bg-slate-900">
         <div class="border-b border-line pb-4 dark:border-slate-800">
             <h2 id="semua-notifikasi-ithead-heading" class="text-lg font-semibold text-ink lg:text-xl dark:text-white">
                 Semua Notifikasi
@@ -87,7 +87,7 @@
                                     @method('DELETE')
 
                                     <h2 class="text-lg font-semibold text-ink dark:text-white">
-                                        Validasi Penghapusan Notifikasi
+                                        Konfirmasi Penghapusan Notifikasi
                                     </h2>
 
                                     <p class="mt-2 text-sm text-ink-secondary dark:text-slate-300">

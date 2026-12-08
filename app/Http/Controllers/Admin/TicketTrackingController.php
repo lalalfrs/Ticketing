@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CompleteTicketRequest;
 use App\Http\Requests\UpdateTicketProgressRequest;
 use App\Models\Ticket;
 use Illuminate\Http\RedirectResponse;
@@ -24,10 +25,16 @@ class TicketTrackingController extends Controller
 
     public function updateProgress(UpdateTicketProgressRequest $request, Ticket $ticket): RedirectResponse
     {
-        if (! $ticket->isInProgress()) {
+        if ($ticket->isCompleted()) {
             return redirect()
                 ->route('admin.tickets.show', $ticket)
-                ->with('status', 'Tiket sudah berstatus selesai.');
+                ->with('status', 'Ticket sudah berstatus Selesai.');
+        }
+
+        if (! $ticket->isInProgress()) {
+            return redirect()
+                ->route('admin.tickets.tracking')
+                ->with('status', "Ticket {$ticket->ticket_code} belum berstatus In Progress karena masih menunggu proses approval.");
         }
 
         $ticket->update([
@@ -37,21 +44,32 @@ class TicketTrackingController extends Controller
 
         return redirect()
             ->route('admin.tickets.tracking')
-            ->with('status', "Progres tiket {$ticket->ticket_code} diperbarui (Status: In Progress).");
+            ->with('status', "Progres ticket {$ticket->ticket_code} diperbarui (Status: In Progress).");
     }
 
-    public function complete(Ticket $ticket): RedirectResponse
+    public function complete(CompleteTicketRequest $request, Ticket $ticket): RedirectResponse
     {
-        if (! $ticket->isCompleted()) {
-            $ticket->update([
-                'status' => Ticket::STATUS_SELESAI,
-                'completed_at' => now(),
-            ]);
+        if ($ticket->isCompleted()) {
+            return redirect()
+                ->route('admin.tickets.show', $ticket)
+                ->with('status', "Ticket {$ticket->ticket_code} sudah berstatus Selesai.");
         }
+
+        if (! $ticket->isInProgress()) {
+            return redirect()
+                ->route('admin.tickets.tracking')
+                ->with('status', "Ticket {$ticket->ticket_code} belum dapat diselesaikan sebelum disetujui hingga berstatus In Progress.");
+        }
+
+        $ticket->update([
+            'status' => Ticket::STATUS_SELESAI,
+            'completion_comment' => $request->validated('completion_comment'),
+            'completed_at' => now(),
+        ]);
 
         return redirect()
             ->route('admin.tickets.show', $ticket)
-            ->with('status', "Status tiket {$ticket->ticket_code} diubah menjadi Selesai.");
+            ->with('status', "Status ticket {$ticket->ticket_code} diubah menjadi Selesai.");
     }
 
     public function show(Ticket $ticket): View|RedirectResponse
@@ -59,7 +77,7 @@ class TicketTrackingController extends Controller
         if (! $ticket->isCompleted()) {
             return redirect()
                 ->route('admin.tickets.tracking')
-                ->with('status', "Tiket {$ticket->ticket_code} masih dalam pengerjaan.");
+                ->with('status', "Ticket {$ticket->ticket_code} masih dalam pengerjaan.");
         }
 
         $ticket->load('user');

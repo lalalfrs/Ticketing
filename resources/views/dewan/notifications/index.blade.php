@@ -1,9 +1,9 @@
-<x-app-layout title="Manajemen Notifikasi Dewan">
+<x-app-layout title="Manajemen Notifikasi Kepala KSR">
     <x-slot name="header">
         <x-page-banner
             title="Manajemen Notifikasi"
-            subtitle="Lihat semua notifikasi yang masuk untuk Dewan, buka detail notifikasi, atau hapus notifikasi setelah validasi konfirmasi."
-            badge="Dewan (Kepala KSR)"
+            subtitle="Lihat semua notifikasi yang masuk untuk Kepala KSR, buka detail notifikasi, atau hapus notifikasi setelah konfirmasi."
+            badge="Kepala KSR"
         >
             <x-slot name="actions">
                 <a
@@ -26,7 +26,7 @@
         </div>
     @endif
 
-    <section aria-labelledby="dewan-notifikasi-heading" class="rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 dark:border-slate-800 dark:bg-slate-900">
+    <section aria-labelledby="dewan-notifikasi-heading" class="rounded-md border border-line bg-white p-5 md:p-7 dark:border-slate-800 dark:bg-slate-900">
         <div class="border-b border-line pb-4 dark:border-slate-800">
             <h2 id="dewan-notifikasi-heading" class="text-lg font-semibold text-ink lg:text-xl dark:text-white">
                 Semua Notifikasi ({{ $notifications->count() }})
@@ -39,7 +39,7 @@
                     Belum ada notifikasi yang tersedia saat ini.
                 </p>
                 <p class="mt-1 text-xs text-ink-muted dark:text-slate-300">
-                    Notifikasi terkait tindak lanjut tiket akan muncul di sini saat dikirim oleh administrator.
+                    Notifikasi terkait tindak lanjut ticket akan muncul di sini saat dikirim oleh administrator.
                 </p>
             </div>
         @else

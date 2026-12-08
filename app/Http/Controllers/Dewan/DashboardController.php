@@ -5,11 +5,12 @@ namespace App\Http\Controllers\Dewan;
 use App\Http\Controllers\Controller;
 use App\Models\Ticket;
 use App\Models\TicketNotification;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         $fromItHeadStatuses = [
             Ticket::STATUS_PENDING_KSR,
@@ -24,7 +25,7 @@ class DashboardController extends Controller
             'in_progress' => Ticket::query()->where('status', Ticket::STATUS_IN_PROGRESS)->count(),
             'rejected_ksr' => Ticket::query()->where('status', TicketManagementController::STATUS_REJECTED_KSR)->count(),
             'history_total' => Ticket::query()->count(),
-            'notifications_total' => TicketNotification::query()->count(),
+            'notifications_total' => TicketNotification::query()->forUser($request->user())->count(),
         ];
 
         $recentPendingApprovals = Ticket::query()
@@ -35,15 +36,23 @@ class DashboardController extends Controller
             ->get();
 
         $recentNotifications = TicketNotification::query()
+            ->forUser($request->user())
             ->with(['ticket', 'sender'])
             ->latest('sent_at')
             ->limit(5)
+            ->get();
+
+        $trackedTickets = Ticket::query()
+            ->with('user')
+            ->latest('updated_at')
+            ->limit(10)
             ->get();
 
         return view('dewan.dashboard', [
             'stats' => $stats,
             'recentPendingApprovals' => $recentPendingApprovals,
             'recentNotifications' => $recentNotifications,
+            'trackedTickets' => $trackedTickets,
         ]);
     }
 }

@@ -66,7 +66,7 @@
                             spellcheck="false"
                             placeholder="Masukkan username atau email"
                             @class([
-                                'mt-2 block h-12 w-full rounded-md border bg-white px-4 text-sm text-ink placeholder:text-ink-muted shadow-sm transition-colors focus:border-sky-300 focus:outline-none focus:ring-2 focus:ring-sky-300 md:text-base dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400',
+                                'mt-2 block h-12 w-full rounded-md border bg-white px-4 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-sky-300 focus:outline-none focus:ring-2 focus:ring-sky-300 md:text-base dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400',
                                 'border-white/90 dark:border-slate-500' => ! $errors->has('login'),
                                 'border-rose-300 ring-2 ring-rose-300 dark:border-rose-400' => $errors->has('login'),
                             ])
@@ -91,7 +91,7 @@
                                 autocomplete="current-password"
                                 placeholder="Masukkan password"
                                 @class([
-                                    'block h-12 w-full rounded-md border bg-white pl-4 pr-12 text-sm text-ink placeholder:text-ink-muted shadow-sm transition-colors focus:border-sky-300 focus:outline-none focus:ring-2 focus:ring-sky-300 md:text-base dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400',
+                                    'block h-12 w-full rounded-md border bg-white pl-4 pr-12 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-sky-300 focus:outline-none focus:ring-2 focus:ring-sky-300 md:text-base dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400',
                                     'border-white/90 dark:border-slate-500' => ! $errors->has('password'),
                                     'border-rose-300 ring-2 ring-rose-300 dark:border-rose-400' => $errors->has('password'),
                                 ])
@@ -107,11 +107,11 @@
                                 class="btn-interactive absolute inset-y-0 right-0.5 my-auto flex h-11 w-11 items-center justify-center rounded-sm text-ink-secondary hover:bg-slate-100 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
                             >
                                 <svg x-show="! showPassword" aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12s3.75-7.5 9.75-7.5 9.75 7.5 9.75 7.5-3.75 7.5-9.75 7.5S2.25 12 2.25 12Z" />
-                                    <circle cx="12" cy="12" r="3" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 4.7A9.8 9.8 0 0 1 12 4.5c6 0 9.75 7.5 9.75 7.5a17 17 0 0 1-3.2 4.2M6.6 6.6C3.9 8.4 2.25 12 2.25 12s3.75 7.5 9.75 7.5a9.6 9.6 0 0 0 5.4-1.6" />
                                 </svg>
                                 <svg x-show="showPassword" x-cloak aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 4.7A9.8 9.8 0 0 1 12 4.5c6 0 9.75 7.5 9.75 7.5a17 17 0 0 1-3.2 4.2M6.6 6.6C3.9 8.4 2.25 12 2.25 12s3.75 7.5 9.75 7.5a9.6 9.6 0 0 0 5.4-1.6" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12s3.75-7.5 9.75-7.5 9.75 7.5 9.75 7.5-3.75 7.5-9.75 7.5S2.25 12 2.25 12Z" />
+                                    <circle cx="12" cy="12" r="3" />
                                 </svg>
                             </button>
                         </div>
@@ -124,7 +124,7 @@
                         <button
                             type="submit"
                             x-bind:disabled="submitting"
-                            class="btn-interactive flex h-12 w-full items-center justify-center gap-2 rounded-md bg-[#2563EB] px-5 text-sm font-semibold tracking-wide text-white shadow-sm hover:bg-[#1D4ED8] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary active:bg-[#1E40AF] disabled:bg-slate-600 disabled:text-slate-300 md:text-base"
+                            class="btn-interactive flex h-12 w-full items-center justify-center gap-2 rounded-md bg-[#2563EB] px-5 text-sm font-semibold tracking-wide text-white hover:bg-[#1D4ED8] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary active:bg-[#1E40AF] disabled:bg-slate-600 disabled:text-slate-300 md:text-base"
                         >
                             <svg x-show="submitting" x-cloak aria-hidden="true" class="h-5 w-5 animate-spin motion-reduce:animate-none" viewBox="0 0 24 24" fill="none">
                                 <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.3" stroke-width="3" />

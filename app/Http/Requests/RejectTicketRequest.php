@@ -28,7 +28,7 @@ class RejectTicketRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'rejection_reason.required' => 'Alasan penolakan tiket wajib diisi.',
+            'rejection_reason.required' => 'Alasan penolakan ticket wajib diisi.',
             'rejection_reason.max' => 'Alasan penolakan maksimal 1000 karakter.',
         ];
     }

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Staff;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CompleteTicketRequest;
 use App\Http\Requests\StoreStaffTicketRequest;
+use App\Models\Application;
 use App\Models\Ticket;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,17 +15,24 @@ class TicketController extends Controller
 {
     public function create(Request $request): View
     {
-        $selectedService = (string) $request->query('layanan', '');
+        $requestedCategory = (string) $request->query('kategori', $request->query('layanan', ''));
+        $selectedCategory = in_array($requestedCategory, Ticket::CATEGORIES, true) ? $requestedCategory : '';
 
         $myTickets = Ticket::query()
+            ->with('application:id,name')
             ->where('user_id', $request->user()->id)
             ->latest()
             ->limit(10)
             ->get();
 
+        $applications = Application::query()
+            ->orderBy('name')
+            ->get(['id', 'name', 'description']);
+
         return view('staff.tickets.create', [
-            'selectedService' => $selectedService,
-            'services' => ServiceCatalogController::availableServices(),
+            'selectedCategory' => $selectedCategory,
+            'categories' => Ticket::CATEGORIES,
+            'applications' => $applications,
             'myTickets' => $myTickets,
         ]);
     }
@@ -31,20 +40,69 @@ class TicketController extends Controller
     public function store(StoreStaffTicketRequest $request): RedirectResponse
     {
         $ticketCode = $this->generateTicketCode();
+        $application = Application::query()->findOrFail($request->validated('application_id'));
 
         Ticket::create([
             'user_id' => $request->user()->id,
             'ticket_code' => $ticketCode,
-            'service_category' => $request->validated('service_category') ?: null,
+            'service_category' => $request->validated('service_category'),
             'title' => $request->validated('title'),
+            'application_id' => $application->id,
+            'application_name' => $application->name,
             'description' => $request->validated('description'),
-            'progress_note' => 'Menunggu approval kepala staff IT',
+            'progress_note' => 'Sedang diajukan kepada Kepala Staff IT',
             'status' => Ticket::STATUS_PENDING_APPROVAL,
         ]);
 
         return redirect()
             ->route('staff.tickets.create')
-            ->with('status', "Tiket {$ticketCode} berhasil dikirim. Menunggu approval kepala staff IT.");
+            ->with('status', "Ticket {$ticketCode} berhasil dikirim. Status: Sedang diajukan kepada Kepala Staff IT.");
+    }
+
+    public function show(Request $request, Ticket $ticket): View
+    {
+        if ($ticket->user_id !== $request->user()->id) {
+            abort(403, 'Anda hanya dapat melihat detail ticket yang Anda ajukan sendiri.');
+        }
+
+        $ticket->load(['user', 'application']);
+
+        return view('staff.tickets.show', [
+            'ticket' => $ticket,
+        ]);
+    }
+
+    public function complete(CompleteTicketRequest $request, Ticket $ticket): RedirectResponse
+    {
+        if ($ticket->user_id !== $request->user()->id) {
+            abort(403, 'Anda hanya dapat menandai selesai ticket yang Anda ajukan sendiri.');
+        }
+
+        $redirectRoute = $request->input('redirect_to') === 'show'
+            ? route('staff.tickets.show', $ticket)
+            : route('staff.tickets.create');
+
+        if ($ticket->isCompleted()) {
+            return redirect()
+                ->to($redirectRoute)
+                ->with('status', "Ticket {$ticket->ticket_code} sudah berstatus Selesai.");
+        }
+
+        if (! $ticket->isInProgress()) {
+            return redirect()
+                ->to($redirectRoute)
+                ->with('status', "Ticket {$ticket->ticket_code} belum dapat ditandai selesai sebelum berstatus In Progress.");
+        }
+
+        $ticket->update([
+            'status' => Ticket::STATUS_SELESAI,
+            'completion_comment' => $request->validated('completion_comment'),
+            'completed_at' => now(),
+        ]);
+
+        return redirect()
+            ->to($redirectRoute)
+            ->with('status', "Ticket {$ticket->ticket_code} berhasil ditandai Selesai.");
     }
 
     private function generateTicketCode(): string

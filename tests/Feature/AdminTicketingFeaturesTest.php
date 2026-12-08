@@ -61,21 +61,26 @@ class AdminTicketingFeaturesTest extends TestCase
         $this->assertSame(Ticket::STATUS_IN_PROGRESS, $ticket->status);
         $this->assertSame('Sedang dilakukan pengecekan akun oleh tim IT.', $ticket->progress_note);
 
-        // Changing status to selesai redirects to ticket detail page.
+        // Changing status to selesai requires completion comment and redirects to ticket detail page.
         $this->actingAs($admin)
-            ->patch("/admin/tiket-tracking/{$ticket->id}/complete")
+            ->patch("/admin/tiket-tracking/{$ticket->id}/complete", [
+                'completion_comment' => 'Akses portal sudah dipulihkan dan terverifikasi.',
+            ])
+            ->assertSessionHasNoErrors()
             ->assertRedirect("/admin/tiket-tracking/{$ticket->id}");
 
         $ticket->refresh();
         $this->assertSame(Ticket::STATUS_SELESAI, $ticket->status);
+        $this->assertSame('Akses portal sudah dipulihkan dan terverifikasi.', $ticket->completion_comment);
         $this->assertNotNull($ticket->completed_at);
 
         $this->actingAs($admin)
             ->get("/admin/tiket-tracking/{$ticket->id}")
             ->assertOk()
-            ->assertSee('Detail Tiket TKT-0001')
+            ->assertSee('Detail Ticket TKT-0001')
             ->assertSee('Status: Selesai')
-            ->assertSee('Sedang dilakukan pengecekan akun oleh tim IT.');
+            ->assertSee('Sedang dilakukan pengecekan akun oleh tim IT.')
+            ->assertSee('Akses portal sudah dipulihkan dan terverifikasi.');
     }
 
     public function test_login_and_logout_are_recorded_and_visible_in_activity_logs(): void
@@ -228,8 +233,8 @@ class AdminTicketingFeaturesTest extends TestCase
         $this->actingAs($admin)
             ->get('/dashboard')
             ->assertOk()
-            ->assertSee('Tiket In Progress')
-            ->assertSee('Tiket Selesai')
+            ->assertSee('Ticket In Progress')
+            ->assertSee('Ticket Selesai')
             ->assertSee('Total Notifikasi')
             ->assertSee('Total Pengguna')
             ->assertSee('TKT-0555')

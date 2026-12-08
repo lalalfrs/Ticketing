@@ -132,7 +132,7 @@ class AuthenticationTest extends TestCase
             ->assertSee('id="sidebar-burger-btn"', false)
             ->assertSee('Selamat Datang, Administrator!')
             ->assertSee('Administrator Sistem')
-            ->assertSee('Tiket Tracking')
+            ->assertSee('Ticket Tracking')
             ->assertSee('Activity Logs')
             ->assertSee('History Ticket')
             ->assertSee('Manajemen Notifikasi')

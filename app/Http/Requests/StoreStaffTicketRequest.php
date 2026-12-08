@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Ticket;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreStaffTicketRequest extends FormRequest
 {
@@ -18,8 +20,9 @@ class StoreStaffTicketRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'service_category' => ['nullable', 'string', 'max:100'],
+            'service_category' => ['required', 'string', Rule::in(Ticket::CATEGORIES)],
             'title' => ['required', 'string', 'max:255'],
+            'application_id' => ['required', 'integer', Rule::exists('applications', 'id')],
             'description' => ['required', 'string', 'max:2000'],
         ];
     }
@@ -30,9 +33,13 @@ class StoreStaffTicketRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'title.required' => 'Judul request tiket wajib diisi.',
-            'title.max' => 'Judul request tiket maksimal 255 karakter.',
-            'description.required' => 'Detail permintaan tiket wajib diisi.',
+            'service_category.required' => 'Kategori ticket wajib dipilih.',
+            'service_category.in' => 'Kategori ticket yang dipilih tidak valid.',
+            'title.required' => 'Judul request ticket wajib diisi.',
+            'title.max' => 'Judul request ticket maksimal 255 karakter.',
+            'application_id.required' => 'Aplikasi terkait wajib dipilih.',
+            'application_id.exists' => 'Aplikasi yang dipilih tidak ditemukan.',
+            'description.required' => 'Detail permintaan ticket wajib diisi.',
             'description.max' => 'Detail permintaan maksimal 2000 karakter.',
         ];
     }

@@ -22,10 +22,10 @@ class ApproveTicketRequest extends FormRequest
         return [
             'estimated_duration' => ['required', 'string', 'max:100'],
             'urgency' => ['required', 'string', Rule::in([Ticket::URGENCY_URGEN, Ticket::URGENCY_NON_URGEN])],
-            'flexibility' => ['required', 'string', Rule::in([
-                Ticket::FLEXIBILITY_EASY,
-                Ticket::FLEXIBILITY_MEDIUM,
-                Ticket::FLEXIBILITY_FLEKSIBLE,
+            'complexity' => ['required', 'string', Rule::in([
+                Ticket::COMPLEXITY_EASY,
+                Ticket::COMPLEXITY_MEDIUM,
+                Ticket::COMPLEXITY_COMPLEX,
             ])],
         ];
     }
@@ -39,8 +39,8 @@ class ApproveTicketRequest extends FormRequest
             'estimated_duration.required' => 'Waktu estimasi pengerjaan wajib ditetapkan.',
             'urgency.required' => 'Status urgensi wajib dipilih.',
             'urgency.in' => 'Status urgensi tidak valid.',
-            'flexibility.required' => 'Tingkat fleksibilitas wajib dipilih.',
-            'flexibility.in' => 'Tingkat fleksibilitas tidak valid.',
+            'complexity.required' => 'Level complexity wajib dipilih.',
+            'complexity.in' => 'Level complexity tidak valid.',
         ];
     }
 }

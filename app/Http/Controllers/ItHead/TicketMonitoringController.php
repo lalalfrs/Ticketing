@@ -62,7 +62,7 @@ class TicketMonitoringController extends Controller
 
     public function show(Ticket $ticket): View
     {
-        $ticket->load('user');
+        $ticket->load(['user', 'application']);
 
         return view('it-head.monitoring.show', [
             'ticket' => $ticket,

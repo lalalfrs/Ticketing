@@ -28,7 +28,7 @@ class UpdateTicketProgressRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'progress_note.required' => 'Catatan progres tiket wajib diisi.',
+            'progress_note.required' => 'Catatan progres ticket wajib diisi.',
             'progress_note.max' => 'Catatan progres maksimal 1000 karakter.',
         ];
     }

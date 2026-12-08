@@ -1,11 +1,17 @@
-<x-app-layout title="Monitoring Tiket">
+<x-app-layout title="Monitoring Ticket">
     <x-slot name="header">
         <x-page-banner
-            title="Monitoring Tiket"
-            subtitle="Pantau semua tugas yang sudah disetujui Pak Dewan berdasarkan label pengerjaan dan lihat detail tugas."
+            title="Monitoring Ticket"
+            subtitle="Pantau seluruh tugas yang sudah disetujui Kepala KSR berdasarkan label pengerjaan serta lihat detailnya."
             badge="Kepala Staff IT"
         >
             <x-slot name="actions">
+                <a
+                    href="{{ route('it-head.approvals.index') }}"
+                    class="btn-interactive inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-md bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                    Tinjau Permintaan
+                </a>
                 <a
                     href="{{ route('dashboard') }}"
                     class="btn-interactive inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-md border border-white/60 bg-white/10 px-4 py-2 text-sm font-medium text-white hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
@@ -18,9 +24,9 @@
 
     <div class="space-y-6">
         {{-- Lihat label tiket: Semua + 3 branches from flowchart --}}
-        <section aria-labelledby="label-tiket-heading" class="rounded-lg border border-line bg-white p-5 shadow-sm md:p-6 dark:border-slate-800 dark:bg-slate-900">
+        <section aria-labelledby="label-tiket-heading" class="rounded-md border border-line bg-white p-5 md:p-6 dark:border-slate-800 dark:bg-slate-900">
             <h2 id="label-tiket-heading" class="text-base font-semibold text-ink lg:text-lg dark:text-white">
-                Lihat Label Tiket
+                Lihat Label Ticket
             </h2>
 
             <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -29,7 +35,7 @@
                     @if ($selectedLabel === 'semua') aria-current="page" @endif
                     class="btn-interactive flex min-h-[56px] flex-col justify-center rounded-md px-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary {{ $selectedLabel === 'semua' ? 'border-2 border-primary bg-primary-soft dark:border-sky-400 dark:bg-slate-800' : 'border border-slate-400 bg-subtle hover:border-primary dark:border-slate-600 dark:bg-slate-800/60 dark:hover:border-sky-400' }}"
                 >
-                    <span class="text-sm font-semibold text-primary dark:text-sky-300">Semua Tiket ({{ $counts['semua'] }})</span>
+                    <span class="text-sm font-semibold text-primary dark:text-sky-300">Semua Ticket ({{ $counts['semua'] }})</span>
                     <span class="mt-0.5 text-xs text-slate-600 dark:text-slate-300">Seluruh tugas disetujui</span>
                 </a>
 
@@ -57,16 +63,16 @@
                     class="btn-interactive flex min-h-[56px] flex-col justify-center rounded-md px-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary {{ $selectedLabel === 'sedang_dikerjakan' ? 'border-2 border-primary bg-primary-soft dark:border-sky-400 dark:bg-slate-800' : 'border border-slate-400 bg-subtle hover:border-primary dark:border-slate-600 dark:bg-slate-800/60 dark:hover:border-sky-400' }}"
                 >
                     <span class="text-sm font-semibold text-primary dark:text-sky-300">Tugas yang Sedang Dikerjakan ({{ $counts['sedang_dikerjakan'] }})</span>
-                    <span class="mt-0.5 text-xs text-slate-600 dark:text-slate-300">Status in progress</span>
+                    <span class="mt-0.5 text-xs text-slate-600 dark:text-slate-300">Sedang dalam pengerjaan</span>
                 </a>
             </div>
         </section>
 
         {{-- Daftar tugas yang sudah disetujui Pak Dewan --}}
-        <section aria-labelledby="daftar-monitoring-heading" class="rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 dark:border-slate-800 dark:bg-slate-900">
+        <section aria-labelledby="daftar-monitoring-heading" class="rounded-md border border-line bg-white p-5 md:p-7 dark:border-slate-800 dark:bg-slate-900">
             <div class="border-b border-line pb-4 dark:border-slate-800">
                 <h2 id="daftar-monitoring-heading" class="text-lg font-semibold text-ink lg:text-xl dark:text-white">
-                    Daftar Tugas Disetujui Pak Dewan
+                    Daftar Tugas Disetujui Kepala KSR
                 </h2>
             </div>
 
@@ -106,7 +112,19 @@
                                 </h3>
 
                                 <p class="text-xs text-slate-600 dark:text-slate-300">
-                                    Pemohon: {{ $ticket->user?->name ?? 'Tidak tercatat' }} · Diperbarui {{ $ticket->updated_at?->locale('id')->translatedFormat('d F Y, H:i') }}
+                                    Pemohon: {{ $ticket->user?->name ?? 'Tidak tercatat' }}
+                                    @if ($ticket->estimated_duration)
+                                        · Estimasi: {{ $ticket->estimated_duration }}
+                                    @endif
+                                    @if ($ticket->urgencyLabel())
+                                        · Urgensi: {{ $ticket->urgencyLabel() }}
+                                    @endif
+                                    · Diperbarui {{ $ticket->updated_at?->locale('id')->translatedFormat('d F Y, H:i') }}
+                                </p>
+
+                                <p class="text-xs text-ink-secondary dark:text-slate-200">
+                                    <span class="font-semibold">Status pengerjaan:</span>
+                                    {{ $ticket->progress_note ?: $ticket->workStatusLabel() }}
                                 </p>
                             </div>
 

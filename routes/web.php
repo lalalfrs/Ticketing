@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\NotificationManagementController;
 use App\Http\Controllers\Admin\TicketHistoryController;
 use App\Http\Controllers\Admin\TicketTrackingController;
 use App\Http\Controllers\Admin\UserManagementController;
+use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Dewan\ApprovalRequestController as DewanApprovalRequestController;
@@ -21,9 +22,9 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Staff\AccountController as StaffAccountController;
 use App\Http\Controllers\Staff\HelpCenterController as StaffHelpCenterController;
 use App\Http\Controllers\Staff\NotificationController as StaffNotificationController;
-use App\Http\Controllers\Staff\ServiceCatalogController as StaffServiceCatalogController;
 use App\Http\Controllers\Staff\TicketController as StaffTicketController;
 use App\Http\Controllers\Staff\TicketHistoryController as StaffTicketHistoryController;
+use App\Http\Middleware\EnsureUserCanManageApplications;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsDewan;
 use App\Http\Middleware\EnsureUserIsHeadOfIt;
@@ -49,6 +50,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    Route::get('/aplikasi/daftar', [ApplicationController::class, 'list'])->name('applications.list');
+
+    Route::prefix('manajemen-aplikasi')
+        ->name('applications.')
+        ->middleware(EnsureUserCanManageApplications::class)
+        ->group(function () {
+            Route::get('/', [ApplicationController::class, 'index'])->name('index');
+            Route::post('/', [ApplicationController::class, 'store'])->name('store');
+            Route::patch('/{application}', [ApplicationController::class, 'update'])->name('update');
+            Route::delete('/{application}', [ApplicationController::class, 'destroy'])->name('destroy');
+        });
+
     Route::prefix('admin')->name('admin.')->middleware(EnsureUserIsAdmin::class)->group(function () {
         Route::get('/tiket-tracking', [TicketTrackingController::class, 'index'])->name('tickets.tracking');
         Route::patch('/tiket-tracking/{ticket}/progress', [TicketTrackingController::class, 'updateProgress'])->name('tickets.progress');
@@ -72,8 +85,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::prefix('staff')->name('staff.')->middleware(EnsureUserIsStaff::class)->group(function () {
         Route::get('/membuat-tiket', [StaffTicketController::class, 'create'])->name('tickets.create');
         Route::post('/membuat-tiket', [StaffTicketController::class, 'store'])->name('tickets.store');
-
-        Route::get('/service-katalog', [StaffServiceCatalogController::class, 'index'])->name('service-catalog.index');
+        Route::get('/tiket/{ticket}', [StaffTicketController::class, 'show'])->name('tickets.show');
+        Route::patch('/tiket/{ticket}/complete', [StaffTicketController::class, 'complete'])->name('tickets.complete');
 
         Route::get('/history-ticket', [StaffTicketHistoryController::class, 'index'])->name('tickets.history');
         Route::delete('/history-ticket/{ticket}', [StaffTicketHistoryController::class, 'destroy'])->name('tickets.history.destroy');
@@ -100,6 +113,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::get('/pembuatan-tiket', [ItHeadTicketCreationController::class, 'create'])->name('tickets.create');
         Route::post('/pembuatan-tiket', [ItHeadTicketCreationController::class, 'store'])->name('tickets.store');
+        Route::patch('/pembuatan-tiket/{ticket}/complete', [ItHeadTicketCreationController::class, 'complete'])->name('tickets.complete');
 
         Route::get('/notifikasi', [ItHeadNotificationController::class, 'index'])->name('notifications.index');
         Route::get('/notifikasi/{notification}', [ItHeadNotificationController::class, 'show'])->name('notifications.show');

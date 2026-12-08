@@ -30,7 +30,7 @@
         {{-- Branch 1: Push notifikasi -> Pilih projek yang belum ditindaklanjuti -> Kirim notifikasi --}}
         <section
             aria-labelledby="push-notifikasi-heading"
-            class="rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 lg:col-span-5 dark:border-slate-800 dark:bg-slate-900"
+            class="rounded-md border border-line bg-white p-5 md:p-7 lg:col-span-5 dark:border-slate-800 dark:bg-slate-900"
         >
             <div class="border-b border-line pb-4 dark:border-slate-800">
                 <h2 id="push-notifikasi-heading" class="text-lg font-semibold text-ink lg:text-xl dark:text-white">
@@ -47,7 +47,7 @@
                         Belum ada projek yang menunggu tindak lanjut.
                     </p>
                     <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                        Projek atau tiket berstatus In Progress akan muncul di pilihan ini.
+                        Projek atau ticket berstatus In Progress akan muncul di pilihan ini.
                     </p>
                 </div>
             @else
@@ -62,7 +62,7 @@
                             id="ticket_id"
                             name="ticket_id"
                             required
-                            class="mt-1.5 block min-h-[44px] w-full rounded-sm border border-slate-500 bg-white px-3.5 py-2.5 text-sm text-ink shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary dark:border-slate-400 dark:bg-slate-950 dark:text-white dark:focus:border-sky-400 dark:focus:ring-sky-400"
+                            class="mt-1.5 block min-h-[44px] w-full rounded-sm border border-slate-500 bg-white px-3.5 py-2.5 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary dark:border-slate-400 dark:bg-slate-950 dark:text-white dark:focus:border-sky-400 dark:focus:ring-sky-400"
                         >
                             <option value="">Pilih projek...</option>
                             @foreach ($pendingTickets as $ticket)
@@ -84,7 +84,7 @@
                             rows="3"
                             required
                             placeholder="Tuliskan pesan tindak lanjut notifikasi..."
-                            class="mt-1.5 block w-full rounded-sm border border-slate-500 bg-white px-3.5 py-2.5 text-sm text-ink shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary dark:border-slate-400 dark:bg-slate-950 dark:text-white dark:focus:border-sky-400 dark:focus:ring-sky-400"
+                            class="mt-1.5 block w-full rounded-sm border border-slate-500 bg-white px-3.5 py-2.5 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary dark:border-slate-400 dark:bg-slate-950 dark:text-white dark:focus:border-sky-400 dark:focus:ring-sky-400"
                         >{{ old('message') }}</textarea>
                         <x-input-error class="mt-2" :messages="$errors->get('message')" />
                     </div>
@@ -102,7 +102,7 @@
         {{-- Admin dapat melihat semua notifikasi yang ada + Branch 2: Hapus notifikasi -> Validasi --}}
         <section
             aria-labelledby="daftar-notifikasi-heading"
-            class="rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 lg:col-span-7 dark:border-slate-800 dark:bg-slate-900"
+            class="rounded-md border border-line bg-white p-5 md:p-7 lg:col-span-7 dark:border-slate-800 dark:bg-slate-900"
         >
             <div class="border-b border-line pb-4 dark:border-slate-800">
                 <h2 id="daftar-notifikasi-heading" class="text-lg font-semibold text-ink lg:text-xl dark:text-white">

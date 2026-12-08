@@ -37,7 +37,7 @@
         {{-- Left Focal Point: Primary Identity Summary Card --}}
         <section
             aria-labelledby="identitas-utama-heading"
-            class="flex flex-col justify-between rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 lg:col-span-4 dark:border-slate-800 dark:bg-slate-900"
+            class="flex flex-col justify-between rounded-md border border-line bg-white p-5 md:p-7 lg:col-span-4 dark:border-slate-800 dark:bg-slate-900"
         >
             <div>
                 <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center lg:flex-col lg:items-start">
@@ -135,7 +135,7 @@
             {{-- Structured Profile Metadata Definition List --}}
             <section
                 aria-labelledby="data-profil-heading"
-                class="rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 dark:border-slate-800 dark:bg-slate-900"
+                class="rounded-md border border-line bg-white p-5 md:p-7 dark:border-slate-800 dark:bg-slate-900"
             >
                 <div class="border-b border-line pb-4 dark:border-slate-800">
                     <h2 id="data-profil-heading" class="text-lg font-semibold text-ink lg:text-xl dark:text-white">
@@ -254,7 +254,7 @@
                         }
                     }
                 }"
-                class="rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 dark:border-slate-800 dark:bg-slate-900"
+                class="rounded-md border border-line bg-white p-5 md:p-7 dark:border-slate-800 dark:bg-slate-900"
             >
                 <div class="flex flex-col gap-4 border-b border-line pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
                     <div>

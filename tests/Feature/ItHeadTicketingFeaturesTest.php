@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Application;
 use App\Models\Ticket;
 use App\Models\TicketNotification;
 use App\Models\User;
@@ -52,10 +53,10 @@ class ItHeadTicketingFeaturesTest extends TestCase
             ->assertOk()
             ->assertSee('Selamat Datang, Head of IT!')
             ->assertSee('Kepala Staff IT')
-            ->assertSee('Manajemen Tiket')
-            ->assertSee('Monitoring Tiket')
+            ->assertSee('Manajemen Ticket')
+            ->assertSee('Monitoring Ticket')
             ->assertSee('Persetujuan Permintaan')
-            ->assertSee('Pembuatan Tiket')
+            ->assertSee('Pembuatan Ticket')
             ->assertSee('Manajemen Notifikasi')
             ->assertSee('Ticket Tracker')
             ->assertSee('History Tugas')
@@ -92,21 +93,41 @@ class ItHeadTicketingFeaturesTest extends TestCase
         $this->actingAs($itHead)
             ->get('/it-head/manajemen-tiket')
             ->assertOk()
+            ->assertSee('Tinjau Permintaan')
+            ->assertSee(route('it-head.approvals.index'))
             ->assertSee('TKT-0401')
             ->assertSee('TKT-0402');
 
-        // Approve -> lanjut ke persetujuan kepala KSR.
+        // Approve tanpa estimasi, urgensi, & complexity harus gagal validasi.
         $this->actingAs($itHead)
             ->patch("/it-head/manajemen-tiket/{$ticketToApprove->id}/approve")
+            ->assertSessionHasErrors(['estimated_duration', 'urgency', 'complexity']);
+
+        $this->assertSame(Ticket::STATUS_PENDING_APPROVAL, $ticketToApprove->refresh()->status);
+
+        // Approve dengan estimasi, urgensi, & complexity -> lanjut ke persetujuan kepala KSR.
+        $this->actingAs($itHead)
+            ->patch("/it-head/manajemen-tiket/{$ticketToApprove->id}/approve", [
+                'estimated_duration' => '3 hari kerja',
+                'urgency' => Ticket::URGENCY_NON_URGEN,
+                'complexity' => Ticket::COMPLEXITY_COMPLEX,
+            ])
+            ->assertSessionHasNoErrors()
             ->assertRedirect('/it-head/manajemen-tiket?filter=disetujui');
 
-        $this->assertSame(Ticket::STATUS_PENDING_KSR, $ticketToApprove->refresh()->status);
+        $ticketToApprove->refresh();
+        $this->assertSame(Ticket::STATUS_PENDING_KSR, $ticketToApprove->status);
+        $this->assertSame('3 hari kerja', $ticketToApprove->estimated_duration);
+        $this->assertSame(Ticket::URGENCY_NON_URGEN, $ticketToApprove->urgency);
+        $this->assertSame('Non Urgen', $ticketToApprove->urgencyLabel());
+        $this->assertSame(Ticket::COMPLEXITY_COMPLEX, $ticketToApprove->complexity);
+        $this->assertSame('Complex', $ticketToApprove->complexityLabel());
 
         $this->actingAs($itHead)
             ->get('/it-head/manajemen-tiket?filter=disetujui')
             ->assertOk()
             ->assertSee('TKT-0401')
-            ->assertSee('Lanjut ke Persetujuan Kepala KSR');
+            ->assertSee('Diteruskan ke Persetujuan Kepala KSR');
 
         // Reject -> Tiket rejected by kepala staff IT -> Lihat tiket yang direject.
         $this->actingAs($itHead)
@@ -122,7 +143,7 @@ class ItHeadTicketingFeaturesTest extends TestCase
         $this->actingAs($itHead)
             ->get("/it-head/manajemen-tiket/{$ticketToReject->id}/rejected")
             ->assertOk()
-            ->assertSee('Tiket Direject: TKT-0402')
+            ->assertSee('Ticket Ditolak: TKT-0402')
             ->assertSee('Lampiran spesifikasi belum dicantumkan.');
     }
 
@@ -153,6 +174,8 @@ class ItHeadTicketingFeaturesTest extends TestCase
         $this->actingAs($itHead)
             ->get('/it-head/monitoring-tiket')
             ->assertOk()
+            ->assertSee('Tinjau Permintaan')
+            ->assertSee(route('it-head.approvals.index'))
             ->assertSee('TKT-0501')
             ->assertSee('TKT-0502')
             ->assertSee('TKT-0503');
@@ -183,7 +206,7 @@ class ItHeadTicketingFeaturesTest extends TestCase
             ->assertSee('Tugas yang Sedang Dikerjakan');
     }
 
-    public function test_it_head_approval_request_sets_estimation_urgency_flexibility_or_rejects(): void
+    public function test_it_head_approval_request_sets_estimation_urgency_complexity_or_rejects(): void
     {
         $itHead = User::factory()->create(['username' => 'HeadOfIT', 'role' => User::ROLE_HEAD_OF_IT]);
 
@@ -201,13 +224,15 @@ class ItHeadTicketingFeaturesTest extends TestCase
             ->get('/it-head/persetujuan-permintaan')
             ->assertOk()
             ->assertSee('TKT-0601')
-            ->assertSee('TKT-0602');
+            ->assertSee('TKT-0602')
+            ->assertSee('Level Complexity')
+            ->assertSee('Complex');
 
         $this->actingAs($itHead)
             ->patch("/it-head/persetujuan-permintaan/{$ticketApprove->id}/approve", [
                 'estimated_duration' => '2 hari kerja',
                 'urgency' => Ticket::URGENCY_URGEN,
-                'flexibility' => Ticket::FLEXIBILITY_MEDIUM,
+                'complexity' => Ticket::COMPLEXITY_MEDIUM,
             ])
             ->assertSessionHasNoErrors()
             ->assertRedirect('/it-head/persetujuan-permintaan');
@@ -216,7 +241,7 @@ class ItHeadTicketingFeaturesTest extends TestCase
         $this->assertSame(Ticket::STATUS_PENDING_KSR, $ticketApprove->status);
         $this->assertSame('2 hari kerja', $ticketApprove->estimated_duration);
         $this->assertSame(Ticket::URGENCY_URGEN, $ticketApprove->urgency);
-        $this->assertSame(Ticket::FLEXIBILITY_MEDIUM, $ticketApprove->flexibility);
+        $this->assertSame(Ticket::COMPLEXITY_MEDIUM, $ticketApprove->complexity);
 
         $this->actingAs($itHead)
             ->patch("/it-head/persetujuan-permintaan/{$ticketReject->id}/reject", [
@@ -234,17 +259,24 @@ class ItHeadTicketingFeaturesTest extends TestCase
     {
         $itHead = User::factory()->create(['username' => 'HeadOfIT', 'role' => User::ROLE_HEAD_OF_IT]);
 
+        $pmb = Application::query()->where('name', 'PMB')->firstOrFail();
+
         $this->actingAs($itHead)
             ->post('/it-head/pembuatan-tiket', [
-                'service_category' => 'Pemeliharaan & Konsultasi IT',
-                'title' => 'Audit server backup mingguan',
-                'description' => 'Pemeriksaan kapasitas penyimpanan dan replikasi database.',
+                'service_category' => Ticket::CATEGORY_PENAMBAHAN_FITUR,
+                'title' => 'Audit integrasi pendaftaran PMB',
+                'application_id' => $pmb->id,
+                'description' => 'Pemeriksaan kapasitas penyimpanan dan replikasi database PMB.',
             ])
             ->assertSessionHasNoErrors()
             ->assertRedirect('/it-head/pembuatan-tiket');
 
         $ticket = Ticket::query()->where('user_id', $itHead->id)->firstOrFail();
-        $this->assertSame('Audit server backup mingguan', $ticket->title);
+        $this->assertSame('Audit integrasi pendaftaran PMB', $ticket->title);
+        $this->assertSame($pmb->id, $ticket->application_id);
+        $this->assertSame('PMB', $ticket->application_name);
+        $this->assertSame(Ticket::STATUS_PENDING_KSR, $ticket->status);
+        $this->assertNotNull($ticket->it_head_decided_at);
 
         $notification = TicketNotification::factory()->create([
             'ticket_id' => $ticket->id,

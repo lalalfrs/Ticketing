@@ -39,7 +39,7 @@
         {{-- Branch 1: Tambahkan akun -> Input nama pengguna -> Input password -> Input role --}}
         <section
             aria-labelledby="tambah-akun-heading"
-            class="rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 lg:col-span-5 dark:border-slate-800 dark:bg-slate-900"
+            class="rounded-md border border-line bg-white p-5 md:p-7 lg:col-span-5 dark:border-slate-800 dark:bg-slate-900"
         >
             <div class="border-b border-line pb-4 dark:border-slate-800">
                 <h2 id="tambah-akun-heading" class="text-lg font-semibold text-ink lg:text-xl dark:text-white">
@@ -65,7 +65,7 @@
                         required
                         autocomplete="off"
                         placeholder="contoh: staff_baru"
-                        class="mt-1.5 block min-h-[44px] w-full rounded-sm border border-slate-500 bg-white px-3.5 py-2.5 text-sm text-ink shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary dark:border-slate-400 dark:bg-slate-950 dark:text-white dark:focus:border-sky-400 dark:focus:ring-sky-400"
+                        class="mt-1.5 block min-h-[44px] w-full rounded-sm border border-slate-500 bg-white px-3.5 py-2.5 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary dark:border-slate-400 dark:bg-slate-950 dark:text-white dark:focus:border-sky-400 dark:focus:ring-sky-400"
                     />
                     <x-input-error class="mt-2" :messages="$errors->get('username')" />
                 </div>
@@ -81,7 +81,7 @@
                         required
                         autocomplete="new-password"
                         placeholder="Minimal 8 karakter"
-                        class="mt-1.5 block min-h-[44px] w-full rounded-sm border border-slate-500 bg-white px-3.5 py-2.5 text-sm text-ink shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary dark:border-slate-400 dark:bg-slate-950 dark:text-white dark:focus:border-sky-400 dark:focus:ring-sky-400"
+                        class="mt-1.5 block min-h-[44px] w-full rounded-sm border border-slate-500 bg-white px-3.5 py-2.5 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary dark:border-slate-400 dark:bg-slate-950 dark:text-white dark:focus:border-sky-400 dark:focus:ring-sky-400"
                     />
                     <x-input-error class="mt-2" :messages="$errors->get('password')" />
                 </div>
@@ -94,10 +94,12 @@
                         id="role"
                         name="role"
                         required
-                        class="mt-1.5 block min-h-[44px] w-full rounded-sm border border-slate-500 bg-white px-3.5 py-2.5 text-sm text-ink shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary dark:border-slate-400 dark:bg-slate-950 dark:text-white dark:focus:border-sky-400 dark:focus:ring-sky-400"
+                        class="mt-1.5 block min-h-[44px] w-full rounded-sm border border-slate-500 bg-white px-3.5 py-2.5 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary dark:border-slate-400 dark:bg-slate-950 dark:text-white dark:focus:border-sky-400 dark:focus:ring-sky-400"
                     >
                         <option value="">Pilih role...</option>
                         <option value="{{ \App\Models\User::ROLE_ADMIN }}" @selected(old('role') === \App\Models\User::ROLE_ADMIN)>Admin</option>
+                        <option value="{{ \App\Models\User::ROLE_HEAD_OF_IT }}" @selected(old('role') === \App\Models\User::ROLE_HEAD_OF_IT)>Kepala Staff IT</option>
+                        <option value="{{ \App\Models\User::ROLE_DEWAN }}" @selected(old('role') === \App\Models\User::ROLE_DEWAN)>Kepala KSR</option>
                         <option value="{{ \App\Models\User::ROLE_STAFF }}" @selected(old('role') === \App\Models\User::ROLE_STAFF)>Staff</option>
                         <option value="{{ \App\Models\User::ROLE_USER }}" @selected(old('role') === \App\Models\User::ROLE_USER)>User</option>
                     </select>
@@ -116,7 +118,7 @@
         {{-- Admin dapat melihat semua user yang ada + Branch 2: Hapus akun -> Validasi apakah yakin --}}
         <section
             aria-labelledby="daftar-user-heading"
-            class="rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 lg:col-span-7 dark:border-slate-800 dark:bg-slate-900"
+            class="rounded-md border border-line bg-white p-5 md:p-7 lg:col-span-7 dark:border-slate-800 dark:bg-slate-900"
         >
             <div class="border-b border-line pb-4 dark:border-slate-800">
                 <h2 id="daftar-user-heading" class="text-lg font-semibold text-ink lg:text-xl dark:text-white">
@@ -150,7 +152,7 @@
                                             {{ $managedUser->name }}
                                         </p>
                                         <span class="inline-flex rounded-sm border border-primary/30 bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary dark:border-sky-400/40 dark:bg-slate-700 dark:text-sky-300">
-                                            {{ strtoupper($managedUser->role ?: ($managedUser->isAdmin() ? 'admin' : 'user')) }}
+                                            {{ $managedUser->isDewan() ? 'KEPALA KSR' : strtoupper($managedUser->role ?: ($managedUser->isAdmin() ? 'admin' : 'user')) }}
                                         </span>
                                     </div>
                                     <p class="mt-0.5 truncate text-xs text-slate-600 dark:text-slate-300">

@@ -25,17 +25,17 @@
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
         <div class="space-y-6 lg:col-span-8 lg:space-y-8">
-            <div class="rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 dark:border-slate-800 dark:bg-slate-900">
+            <div class="rounded-md border border-line bg-white p-5 md:p-7 dark:border-slate-800 dark:bg-slate-900">
                 @include('profile.partials.update-profile-information-form')
             </div>
 
-            <div id="update-password" class="scroll-mt-24 rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 dark:border-slate-800 dark:bg-slate-900">
+            <div id="update-password" class="scroll-mt-24 rounded-md border border-line bg-white p-5 md:p-7 dark:border-slate-800 dark:bg-slate-900">
                 @include('profile.partials.update-password-form')
             </div>
         </div>
 
         <div class="space-y-6 lg:col-span-4">
-            <aside aria-label="Ringkasan akun saat ini" class="rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 dark:border-slate-800 dark:bg-slate-900">
+            <aside aria-label="Ringkasan akun saat ini" class="rounded-md border border-line bg-white p-5 md:p-7 dark:border-slate-800 dark:bg-slate-900">
                 <div class="flex items-center gap-3.5">
                     <div
                         aria-hidden="true"
@@ -61,7 +61,7 @@
                 </a>
             </aside>
 
-            <div class="rounded-lg border border-rose-300 bg-white p-5 shadow-sm md:p-7 dark:border-rose-900/70 dark:bg-slate-900">
+            <div class="rounded-md border border-rose-300 bg-white p-5 md:p-7 dark:border-rose-900/70 dark:bg-slate-900">
                 @include('profile.partials.delete-user-form')
             </div>
         </div>

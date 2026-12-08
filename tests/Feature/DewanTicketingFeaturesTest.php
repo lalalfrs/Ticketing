@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\Dewan\TicketManagementController;
+use App\Models\Application;
 use App\Models\Ticket;
 use App\Models\TicketNotification;
 use App\Models\User;
@@ -34,9 +35,9 @@ class DewanTicketingFeaturesTest extends TestCase
         $this->actingAs($dewan)
             ->get(route('dewan.dashboard'))
             ->assertOk()
-            ->assertSee('Manajemen Tiket')
+            ->assertSee('Manajemen Ticket')
             ->assertSee('Persetujuan Permintaan')
-            ->assertSee('History Tiket')
+            ->assertSee('History Ticket')
             ->assertSee('Manajemen Notifikasi');
     }
 
@@ -89,14 +90,14 @@ class DewanTicketingFeaturesTest extends TestCase
             ->get(route('dewan.tickets.show', $pendingTicket))
             ->assertRedirect(route('dewan.approvals.index', ['ticket' => $pendingTicket->id]));
 
-        // Sudah disetujui Kepala KSR -> Tiket in progress
+        // Sudah disetujui Kepala KSR -> Ticket in progress
         $this->actingAs($dewan)
             ->get(route('dewan.tickets.show', $approvedTicket))
             ->assertOk()
-            ->assertSee('Tiket in progress')
+            ->assertSee('Ticket in progress')
             ->assertSee('Perbaikan Jaringan Kampus');
 
-        // Tidak disetujui Kepala KSR -> Lihat tiket yang direject
+        // Tidak disetujui Kepala KSR -> Lihat ticket yang ditolak
         $this->actingAs($dewan)
             ->get(route('dewan.tickets.show', $rejectedTicket))
             ->assertRedirect(route('dewan.tickets.rejected', $rejectedTicket));
@@ -104,7 +105,7 @@ class DewanTicketingFeaturesTest extends TestCase
         $this->actingAs($dewan)
             ->get(route('dewan.tickets.rejected', $rejectedTicket))
             ->assertOk()
-            ->assertSee('Tiket rejected by kepala ksr')
+            ->assertSee('Ticket rejected by Kepala KSR')
             ->assertSee('Anggaran dialihkan ke periode berikutnya.');
     }
 
@@ -201,5 +202,137 @@ class DewanTicketingFeaturesTest extends TestCase
         $this->assertDatabaseMissing('ticket_notifications', [
             'id' => $notification->id,
         ]);
+    }
+
+    public function test_dewan_cannot_approve_or_reject_ticket_before_it_head_approval(): void
+    {
+        $dewan = $this->createDewan();
+        $staff = User::factory()->create(['role' => User::ROLE_STAFF]);
+
+        $pendingItHeadTicket = Ticket::factory()->create([
+            'user_id' => $staff->id,
+            'ticket_code' => 'TKT-WAIT-IT',
+            'title' => 'Menunggu Kepala IT',
+            'status' => Ticket::STATUS_PENDING_APPROVAL,
+        ]);
+
+        $this->actingAs($dewan)
+            ->get(route('dewan.approvals.index'))
+            ->assertOk()
+            ->assertDontSee('TKT-WAIT-IT');
+
+        $this->actingAs($dewan)
+            ->patch(route('dewan.approvals.approve', $pendingItHeadTicket))
+            ->assertRedirect(route('dewan.approvals.index'));
+
+        $this->assertSame(Ticket::STATUS_PENDING_APPROVAL, $pendingItHeadTicket->refresh()->status);
+        $this->assertNull($pendingItHeadTicket->dewan_approved_at);
+
+        $this->actingAs($dewan)
+            ->patch(route('dewan.approvals.reject', $pendingItHeadTicket), [
+                'rejection_reason' => 'Percobaan mendahului Kepala IT',
+            ])
+            ->assertRedirect(route('dewan.approvals.index'));
+
+        $this->assertSame(Ticket::STATUS_PENDING_APPROVAL, $pendingItHeadTicket->refresh()->status);
+    }
+
+    public function test_ticket_created_by_it_head_goes_directly_to_dewan_approval(): void
+    {
+        $itHead = User::factory()->create(['username' => 'HeadOfIT', 'role' => User::ROLE_HEAD_OF_IT]);
+        $dewan = $this->createDewan();
+
+        $website = Application::query()->where('name', 'Website Utama')->firstOrFail();
+
+        $this->actingAs($itHead)
+            ->post(route('it-head.tickets.store'), [
+                'service_category' => Ticket::CATEGORY_PENAMBAHAN_APLIKASI,
+                'title' => 'Upgrade router core gedung utama',
+                'application_id' => $website->id,
+                'description' => 'Penggantian router core untuk stabilitas jaringan.',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('it-head.tickets.create'));
+
+        $ticket = Ticket::query()->where('user_id', $itHead->id)->firstOrFail();
+        $this->assertSame(Ticket::STATUS_PENDING_KSR, $ticket->status);
+
+        $this->actingAs($dewan)
+            ->get(route('dewan.approvals.index'))
+            ->assertOk()
+            ->assertSee($ticket->ticket_code)
+            ->assertSee('Upgrade router core gedung utama');
+    }
+
+    public function test_ticket_requester_receives_separate_personal_notifications_for_it_head_and_ksr_decisions(): void
+    {
+        $itHead = User::factory()->create(['username' => 'HeadOfIT', 'role' => User::ROLE_HEAD_OF_IT]);
+        $dewan = $this->createDewan();
+        $requesterA = User::factory()->create(['username' => 'staff_a', 'role' => User::ROLE_STAFF]);
+        $requesterB = User::factory()->create(['username' => 'user_b', 'role' => User::ROLE_USER]);
+
+        $approvedTicket = Ticket::factory()->create([
+            'user_id' => $requesterA->id,
+            'ticket_code' => 'TKT-NTF-101',
+            'title' => 'Pengajuan akses VPN',
+            'status' => Ticket::STATUS_PENDING_APPROVAL,
+        ]);
+
+        $rejectedTicket = Ticket::factory()->create([
+            'user_id' => $requesterB->id,
+            'ticket_code' => 'TKT-NTF-102',
+            'title' => 'Permintaan lisensi berbayar',
+            'status' => Ticket::STATUS_PENDING_KSR,
+        ]);
+
+        // 1. Kepala Staff IT menyetujui ticket A -> notifikasi #1 untuk requester A.
+        $this->actingAs($itHead)
+            ->patch(route('it-head.approvals.approve', $approvedTicket), [
+                'estimated_duration' => '1 hari kerja',
+                'urgency' => Ticket::URGENCY_URGEN,
+                'complexity' => Ticket::COMPLEXITY_EASY,
+            ])
+            ->assertRedirect(route('it-head.approvals.index'));
+
+        $approvedTicket->refresh();
+        $this->assertDatabaseHas('ticket_notifications', [
+            'ticket_id' => $approvedTicket->id,
+            'recipient_id' => $requesterA->id,
+            'sent_by' => $itHead->id,
+        ]);
+
+        // 2. Kepala KSR menyetujui ticket A -> notifikasi #2 terpisah untuk requester A.
+        $this->actingAs($dewan)
+            ->patch(route('dewan.approvals.approve', $approvedTicket))
+            ->assertRedirect(route('dewan.approvals.index'));
+
+        $this->assertSame(
+            2,
+            TicketNotification::query()
+                ->where('ticket_id', $approvedTicket->id)
+                ->where('recipient_id', $requesterA->id)
+                ->count()
+        );
+
+        // 3. Kepala KSR menolak ticket B -> notifikasi penolakan hanya untuk requester B.
+        $this->actingAs($dewan)
+            ->patch(route('dewan.approvals.reject', $rejectedTicket), [
+                'rejection_reason' => 'Gunakan alternatif open source terlebih dahulu.',
+            ])
+            ->assertRedirect(route('dewan.tickets.rejected', $rejectedTicket));
+
+        $this->actingAs($requesterA)
+            ->get('/staff/notifikasi')
+            ->assertOk()
+            ->assertSee('diterima oleh Kepala Staff IT')
+            ->assertSee('diterima oleh Kepala KSR')
+            ->assertDontSee('TKT-NTF-102');
+
+        $this->actingAs($requesterB)
+            ->get('/staff/notifikasi')
+            ->assertOk()
+            ->assertSee('ditolak oleh Kepala KSR')
+            ->assertSee('Gunakan alternatif open source terlebih dahulu.')
+            ->assertDontSee('TKT-NTF-101');
     }
 }

@@ -48,7 +48,12 @@ class User extends Authenticatable
 
     public function isStaff(): bool
     {
-        return ! $this->isAdmin() && ($this->role === self::ROLE_STAFF || $this->username === self::ROLE_STAFF);
+        if ($this->isAdmin() || $this->isHeadOfIt() || $this->isDewan()) {
+            return false;
+        }
+
+        return in_array($this->role, [self::ROLE_STAFF, self::ROLE_USER], true)
+            || in_array(strtolower((string) $this->username), [self::ROLE_STAFF, self::ROLE_USER], true);
     }
 
     public function isHeadOfIt(): bool
@@ -70,7 +75,7 @@ class User extends Authenticatable
         return match ($resolvedRole) {
             self::ROLE_ADMIN => 'Administrator Sistem',
             self::ROLE_HEAD_OF_IT => 'Kepala Staff IT',
-            self::ROLE_DEWAN => 'Dewan (Kepala KSR)',
+            self::ROLE_DEWAN => 'Kepala KSR',
             self::ROLE_STAFF => 'Staf Ticketing & Akademik',
             default => 'Pengguna Internal',
         };

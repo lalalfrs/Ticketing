@@ -75,7 +75,7 @@ class ProfileTest extends TestCase
         $response
             ->assertOk()
             ->assertSee('Dashboard')
-            ->assertSee('Tiket Tracking')
+            ->assertSee('Ticket Tracking')
             ->assertSee('Activity Logs')
             ->assertSee('History Ticket')
             ->assertSee('Notifikasi');

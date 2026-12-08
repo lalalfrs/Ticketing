@@ -2,7 +2,7 @@
     <x-slot name="header">
         <x-page-banner
             title="History Ticket"
-            subtitle="Menampilkan seluruh tiket yang pernah dibuat beserta opsi penghapusan history dengan konfirmasi."
+            subtitle="Menampilkan seluruh ticket yang pernah dibuat beserta opsi penghapusan history dengan konfirmasi."
             badge="Administrator"
         >
             <x-slot name="actions">
@@ -26,20 +26,20 @@
         </div>
     @endif
 
-    <section aria-labelledby="seluruh-history-heading" class="rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 dark:border-slate-800 dark:bg-slate-900">
+    <section aria-labelledby="seluruh-history-heading" class="rounded-md border border-line bg-white p-5 md:p-7 dark:border-slate-800 dark:bg-slate-900">
         <div class="border-b border-line pb-4 dark:border-slate-800">
             <h2 id="seluruh-history-heading" class="text-lg font-semibold text-ink lg:text-xl dark:text-white">
-                Seluruh Tiket yang Pernah Dibuat
+                Seluruh Ticket yang Pernah Dibuat
             </h2>
         </div>
 
         @if ($tickets->isEmpty())
             <div class="mt-5 rounded-md border border-line bg-subtle p-6 text-center dark:border-slate-700 dark:bg-slate-800/60">
                 <p class="text-sm font-medium text-ink dark:text-slate-100">
-                    Belum ada history tiket yang tersimpan.
+                    Belum ada history ticket yang tersimpan.
                 </p>
                 <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                    Seluruh tiket yang pernah dibuat akan ditampilkan di halaman ini.
+                    Seluruh ticket yang pernah dibuat akan ditampilkan di halaman ini.
                 </p>
             </div>
         @else
@@ -55,9 +55,13 @@
                                     <span class="inline-flex rounded-sm border border-emerald-600/50 bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-900 dark:border-emerald-500/60 dark:bg-emerald-950/60 dark:text-emerald-200">
                                         Selesai
                                     </span>
-                                @else
+                                @elseif ($ticket->isInProgress())
                                     <span class="inline-flex rounded-sm border border-amber-600/50 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900 dark:border-amber-500/60 dark:bg-amber-950/60 dark:text-amber-200">
                                         In Progress
+                                    </span>
+                                @else
+                                    <span class="inline-flex rounded-sm border px-2 py-0.5 text-xs font-semibold {{ $ticket->workStatusBadgeClass() }}">
+                                        {{ $ticket->workStatusLabel() }}
                                     </span>
                                 @endif
                             </div>
@@ -91,7 +95,7 @@
                                     </h2>
 
                                     <p class="mt-2 text-sm text-ink-secondary dark:text-slate-300">
-                                        Apakah Anda yakin ingin menghapus history tiket <span class="font-semibold text-ink dark:text-white">{{ $ticket->ticket_code }} ({{ $ticket->title }})</span>?
+                                        Apakah Anda yakin ingin menghapus history ticket <span class="font-semibold text-ink dark:text-white">{{ $ticket->ticket_code }} ({{ $ticket->title }})</span>?
                                     </p>
 
                                     <div class="mt-6 flex flex-wrap justify-end gap-3">

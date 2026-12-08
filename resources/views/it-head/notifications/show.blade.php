@@ -16,7 +16,7 @@
         </x-page-banner>
     </x-slot>
 
-    <section aria-labelledby="rincian-notifikasi-heading" class="rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 dark:border-slate-800 dark:bg-slate-900">
+    <section aria-labelledby="rincian-notifikasi-heading" class="rounded-md border border-line bg-white p-5 md:p-7 dark:border-slate-800 dark:bg-slate-900">
         <h2 id="rincian-notifikasi-heading" class="border-b border-line pb-4 text-lg font-semibold text-ink lg:text-xl dark:border-slate-800 dark:text-white">
             {{ $notification->ticket?->ticket_code ? $notification->ticket->ticket_code.' · '.$notification->ticket->title : 'Notifikasi Sistem' }}
         </h2>

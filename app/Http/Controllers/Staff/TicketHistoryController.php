@@ -26,13 +26,13 @@ class TicketHistoryController extends Controller
     public function destroy(Request $request, Ticket $ticket): RedirectResponse
     {
         if ($ticket->user_id !== $request->user()->id || ! $ticket->isCompleted()) {
-            abort(403, 'Anda hanya dapat menghapus history tiket pribadi yang sudah selesai dikerjakan.');
+            abort(403, 'Anda hanya dapat menghapus history ticket pribadi yang sudah selesai dikerjakan.');
         }
 
         $ticket->delete();
 
         return redirect()
             ->route('staff.tickets.history')
-            ->with('status', 'Tiket berhasil dihapus');
+            ->with('status', 'Ticket berhasil dihapus.');
     }
 }

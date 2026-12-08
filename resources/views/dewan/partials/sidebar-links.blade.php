@@ -1,8 +1,8 @@
 {{-- Sidebar navigation links for Dewan (Kepala KSR) --}}
 <a
     href="{{ route('dewan.tickets.index') }}"
-    aria-label="Manajemen Tiket"
-    title="Manajemen Tiket"
+    aria-label="Manajemen Ticket"
+    title="Manajemen Ticket"
     @if (request()->routeIs('dewan.tickets.*')) aria-current="page" @endif
     class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('dewan.tickets.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
 >
@@ -12,7 +12,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8" />
         </svg>
     </span>
-    <span x-show="sidebarOpen" class="flex-1 truncate">Manajemen Tiket</span>
+    <span x-show="sidebarOpen" class="flex-1 truncate">Manajemen Ticket</span>
 </a>
 
 <a
@@ -32,8 +32,8 @@
 
 <a
     href="{{ route('dewan.history.index') }}"
-    aria-label="History Tiket"
-    title="History Tiket"
+    aria-label="History Ticket"
+    title="History Ticket"
     @if (request()->routeIs('dewan.history.*')) aria-current="page" @endif
     class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('dewan.history.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
 >
@@ -43,7 +43,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M3.05 11a9 9 0 111.45 5.45M3 16v-5h5" />
         </svg>
     </span>
-    <span x-show="sidebarOpen" class="flex-1 truncate">History Tiket</span>
+    <span x-show="sidebarOpen" class="flex-1 truncate">History Ticket</span>
 </a>
 
 <a

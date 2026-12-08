@@ -40,7 +40,7 @@
                     name="password"
                     type="password"
                     placeholder="Masukkan kata sandi Anda"
-                    class="mt-1.5 block min-h-[44px] w-full rounded-sm border border-slate-500 bg-white px-3.5 py-2.5 text-sm text-ink shadow-sm focus:border-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-700 dark:border-slate-400 dark:bg-slate-950 dark:text-white"
+                    class="mt-1.5 block min-h-[44px] w-full rounded-sm border border-slate-500 bg-white px-3.5 py-2.5 text-sm text-ink focus:border-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-700 dark:border-slate-400 dark:bg-slate-950 dark:text-white"
                 />
 
                 <x-input-error :messages="$errors->userDeletion->get('password')" class="mt-2" />

@@ -63,7 +63,7 @@ class TicketManagementController extends Controller
         if ($ticket->status === Ticket::STATUS_PENDING_KSR) {
             return redirect()
                 ->route('dewan.approvals.index', ['ticket' => $ticket->id])
-                ->with('status', "Tiket {$ticket->ticket_code} belum disetujui. Silakan tindak lanjuti pada halaman Persetujuan Permintaan.");
+                ->with('status', "Ticket {$ticket->ticket_code} belum disetujui. Silakan tindak lanjuti pada halaman Persetujuan Permintaan.");
         }
 
         if ($ticket->status === self::STATUS_REJECTED_KSR) {

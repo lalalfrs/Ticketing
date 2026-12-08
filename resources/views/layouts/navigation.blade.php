@@ -1,3 +1,6 @@
+@if (Auth::user()?->isStaff())
+    @include('staff.partials.sidebar')
+@else
 {{-- Mobile backdrop overlay per spesifikasi-desain-ui.md section 5.2 --}}
 <div
     x-show="mobileDrawerOpen"
@@ -118,8 +121,8 @@
             {{-- Admin Ticketing features --}}
             <a
                 href="{{ route('admin.tickets.tracking') }}"
-                aria-label="Tiket Tracking"
-                title="Tiket Tracking"
+                aria-label="Ticket Tracking"
+                title="Ticket Tracking"
                 @if (request()->routeIs('admin.tickets.tracking', 'admin.tickets.show')) aria-current="page" @endif
                 class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('admin.tickets.tracking', 'admin.tickets.show') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
             >
@@ -129,7 +132,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8" />
                     </svg>
                 </span>
-                <span x-show="sidebarOpen" class="flex-1 truncate">Tiket Tracking</span>
+                <span x-show="sidebarOpen" class="flex-1 truncate">Ticket Tracking</span>
             </a>
 
             <a
@@ -194,12 +197,30 @@
                 </span>
                 <span x-show="sidebarOpen" class="flex-1 truncate">Manajemen Pengguna</span>
             </a>
+
+            <a
+                href="{{ route('applications.index') }}"
+                aria-label="Manajemen Aplikasi"
+                title="Manajemen Aplikasi"
+                @if (request()->routeIs('applications.*')) aria-current="page" @endif
+                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('applications.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
+            >
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-indigo-50 text-primary dark:bg-slate-800 dark:text-sky-300">
+                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="3" y="4" width="8" height="7" rx="1.5" />
+                        <rect x="13" y="4" width="8" height="7" rx="1.5" />
+                        <rect x="3" y="13" width="8" height="7" rx="1.5" />
+                        <rect x="13" y="13" width="8" height="7" rx="1.5" />
+                    </svg>
+                </span>
+                <span x-show="sidebarOpen" class="flex-1 truncate">Manajemen Aplikasi</span>
+            </a>
         @elseif (Auth::user()?->isStaff())
             {{-- Staff / Karyawan Ticketing features --}}
             <a
                 href="{{ route('staff.tickets.create') }}"
-                aria-label="Membuat Tiket"
-                title="Membuat Tiket"
+                aria-label="Membuat Ticket"
+                title="Membuat Ticket"
                 @if (request()->routeIs('staff.tickets.create')) aria-current="page" @endif
                 class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('staff.tickets.create') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
             >
@@ -208,22 +229,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                     </svg>
                 </span>
-                <span x-show="sidebarOpen" class="flex-1 truncate">Membuat Tiket</span>
-            </a>
-
-            <a
-                href="{{ route('staff.service-catalog.index') }}"
-                aria-label="Service Katalog"
-                title="Service Katalog"
-                @if (request()->routeIs('staff.service-catalog.*')) aria-current="page" @endif
-                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('staff.service-catalog.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
-            >
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-purple-50 text-purple-800 dark:bg-slate-800 dark:text-purple-300">
-                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
-                    </svg>
-                </span>
-                <span x-show="sidebarOpen" class="flex-1 truncate">Service Katalog</span>
+                <span x-show="sidebarOpen" class="flex-1 truncate">Membuat Ticket</span>
             </a>
 
             <a
@@ -292,8 +298,8 @@
             {{-- IT Head (Kepala Staff IT) 2 main features --}}
             <a
                 href="{{ route('it-head.tickets.index') }}"
-                aria-label="Manajemen Tiket"
-                title="Manajemen Tiket"
+                aria-label="Manajemen Ticket"
+                title="Manajemen Ticket"
                 @if (request()->routeIs('it-head.tickets.*')) aria-current="page" @endif
                 class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('it-head.tickets.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
             >
@@ -302,13 +308,13 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                 </span>
-                <span x-show="sidebarOpen" class="flex-1 truncate">Manajemen Tiket</span>
+                <span x-show="sidebarOpen" class="flex-1 truncate">Manajemen Ticket</span>
             </a>
 
             <a
                 href="{{ route('it-head.monitoring.index') }}"
-                aria-label="Monitoring Tiket"
-                title="Monitoring Tiket"
+                aria-label="Monitoring Ticket"
+                title="Monitoring Ticket"
                 @if (request()->routeIs('it-head.monitoring.*')) aria-current="page" @endif
                 class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('it-head.monitoring.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
             >
@@ -318,7 +324,7 @@
                         <path stroke-linecap="round" d="M8 21h8M12 17v4" />
                     </svg>
                 </span>
-                <span x-show="sidebarOpen" class="flex-1 truncate">Monitoring Tiket</span>
+                <span x-show="sidebarOpen" class="flex-1 truncate">Monitoring Ticket</span>
             </a>
 
             <a
@@ -338,8 +344,8 @@
 
             <a
                 href="{{ route('it-head.tickets.create') }}"
-                aria-label="Pembuatan Tiket"
-                title="Pembuatan Tiket"
+                aria-label="Pembuatan Ticket"
+                title="Pembuatan Ticket"
                 @if (request()->routeIs('it-head.tickets.create')) aria-current="page" @endif
                 class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('it-head.tickets.create') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
             >
@@ -348,7 +354,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                     </svg>
                 </span>
-                <span x-show="sidebarOpen" class="flex-1 truncate">Pembuatan Tiket</span>
+                <span x-show="sidebarOpen" class="flex-1 truncate">Pembuatan Ticket</span>
             </a>
 
             <a
@@ -364,6 +370,24 @@
                     </svg>
                 </span>
                 <span x-show="sidebarOpen" class="flex-1 truncate">Manajemen Notifikasi</span>
+            </a>
+
+            <a
+                href="{{ route('applications.index') }}"
+                aria-label="Manajemen Aplikasi"
+                title="Manajemen Aplikasi"
+                @if (request()->routeIs('applications.*')) aria-current="page" @endif
+                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('applications.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
+            >
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-indigo-50 text-primary dark:bg-slate-800 dark:text-sky-300">
+                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="3" y="4" width="8" height="7" rx="1.5" />
+                        <rect x="13" y="4" width="8" height="7" rx="1.5" />
+                        <rect x="3" y="13" width="8" height="7" rx="1.5" />
+                        <rect x="13" y="13" width="8" height="7" rx="1.5" />
+                    </svg>
+                </span>
+                <span x-show="sidebarOpen" class="flex-1 truncate">Manajemen Aplikasi</span>
             </a>
         @elseif (Auth::user()?->isDewan())
             @include('dewan.partials.sidebar-links')
@@ -509,14 +533,14 @@
             <div x-show="sidebarOpen && openGroups.layanan" x-cloak class="space-y-1 py-1">
                 <button
                     type="button"
-                    x-on:click="selectFeature('tiket-layanan', 'Tiket Layanan Mahasiswa')"
+                    x-on:click="selectFeature('tiket-layanan', 'Ticket Layanan Mahasiswa')"
                     x-bind:class="activeMenu === 'tiket-layanan'
                         ? 'bg-[#EEF2FF] font-medium text-primary dark:bg-slate-800 dark:text-sky-300'
                         : 'text-[#4B5563] hover:bg-[#F3F4F6] hover:text-primary dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white'"
                     class="btn-interactive flex min-h-[44px] w-full items-center gap-2.5 pl-[62px] pr-5 text-left text-sm lg:pl-[74px] lg:text-base"
                 >
                     <span aria-hidden="true" class="h-1.5 w-1.5 shrink-0 rounded-full bg-current"></span>
-                    <span class="truncate">Tiket Bantuan &amp; Konsultasi</span>
+                    <span class="truncate">Ticket Bantuan &amp; Konsultasi</span>
                 </button>
             </div>
         </div>
@@ -578,3 +602,4 @@
         @endif
     </nav>
 </aside>
+@endif

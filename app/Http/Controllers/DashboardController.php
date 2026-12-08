@@ -35,15 +35,47 @@ class DashboardController extends Controller
         }
 
         if ($user?->isStaff()) {
+            $staffTickets = Ticket::query()
+                ->with('application:id,name')
+                ->where('user_id', $user->id)
+                ->latest()
+                ->limit(50)
+                ->get();
+
+            $pendingStatuses = [
+                Ticket::STATUS_PENDING_APPROVAL,
+                Ticket::STATUS_PENDING_KSR,
+            ];
+
+            $inProgressStatuses = [
+                Ticket::STATUS_BELUM_DIKERJAKAN,
+                Ticket::STATUS_IN_PROGRESS,
+            ];
+
+            $requestedStatus = (string) $request->query('status', 'all');
+            $allowedStatusFilters = ['all', 'pending', 'in_progress', 'completed'];
+
             return view('dashboard', [
                 'staffStats' => [
-                    'pending_approval' => Ticket::query()->where('user_id', $user->id)->where('status', Ticket::STATUS_PENDING_APPROVAL)->count(),
-                    'in_progress' => Ticket::query()->where('user_id', $user->id)->where('status', Ticket::STATUS_IN_PROGRESS)->count(),
-                    'completed' => Ticket::query()->where('user_id', $user->id)->where('status', Ticket::STATUS_SELESAI)->count(),
-                    'notifications' => TicketNotification::query()->count(),
+                    'pending_approval' => Ticket::query()
+                        ->where('user_id', $user->id)
+                        ->whereIn('status', $pendingStatuses)
+                        ->count(),
+                    'in_progress' => Ticket::query()
+                        ->where('user_id', $user->id)
+                        ->whereIn('status', $inProgressStatuses)
+                        ->count(),
+                    'completed' => Ticket::query()
+                        ->where('user_id', $user->id)
+                        ->where('status', Ticket::STATUS_SELESAI)
+                        ->count(),
+                    'notifications' => TicketNotification::query()->forUser($user)->count(),
+                    'total_tickets' => Ticket::query()->where('user_id', $user->id)->count(),
                 ],
-                'staffRecentTickets' => Ticket::query()->where('user_id', $user->id)->latest()->limit(5)->get(),
-                'staffRecentNotifications' => TicketNotification::query()->with(['ticket', 'sender'])->latest('sent_at')->limit(5)->get(),
+                'staffTickets' => $staffTickets,
+                'staffInitialQuery' => trim((string) $request->query('q', '')),
+                'staffInitialStatus' => in_array($requestedStatus, $allowedStatusFilters, true) ? $requestedStatus : 'all',
+                'staffRecentNotifications' => TicketNotification::query()->forUser($user)->with(['ticket', 'sender'])->latest('sent_at')->limit(5)->get(),
             ]);
         }
 
@@ -56,6 +88,7 @@ class DashboardController extends Controller
                     ->latest('completed_at')
                     ->get(),
                 'itHeadNotifications' => TicketNotification::query()
+                    ->forUser($user)
                     ->with(['ticket', 'sender'])
                     ->latest('sent_at')
                     ->get(),

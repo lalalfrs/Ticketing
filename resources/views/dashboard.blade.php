@@ -5,9 +5,9 @@
     $isHeadOfIt = $currentUser->isHeadOfIt();
     $roleLabel = $currentUser->roleLabel();
     $roleWelcomeNote = match (true) {
-        $isAdmin => 'Pantau progres tiket, lihat aktivitas login dan logout user, kelola history ticket, kirim notifikasi tindak lanjut, dan atur akun pengguna dari satu tempat.',
-        $isStaff => 'Ajukan tiket layanan, pilih layanan dari service katalog, pantau history tiket pribadi, baca notifikasi, dan kelola kata sandi akun Anda.',
-        $isHeadOfIt => 'Kelola persetujuan tiket masuk dan pantau status pengerjaan seluruh tugas yang sudah disetujui Pak Dewan.',
+        $isAdmin => 'Pantau progres ticket, lihat aktivitas login dan logout pengguna, kelola history ticket, kirim notifikasi tindak lanjut, dan atur akun pengguna dari satu tempat.',
+        $isStaff => 'Ajukan ticket layanan, pantau status dan detail ticket pribadi, baca notifikasi, dan kelola kata sandi akun Anda.',
+        $isHeadOfIt => 'Kelola persetujuan ticket masuk dan pantau status pengerjaan seluruh tugas yang sudah disetujui Kepala KSR.',
         default => 'Berikut ringkasan jadwal, presensi, dan akses cepat modul akademik Anda untuk semester aktif.',
     };
 @endphp
@@ -24,153 +24,36 @@
         </x-slot>
 
         <div class="space-y-8 lg:space-y-10">
-            {{-- 4 Real Metric Cards with colored icons, count-up numbers, and thick status accent bars --}}
-            <section aria-label="Ringkasan Fitur Ticketing Admin" class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-5">
-                <a
-                    href="{{ route('admin.tickets.tracking') }}"
-                    style="--stagger: 0"
-                    class="reveal-item card-interactive group flex flex-col justify-between overflow-hidden rounded-lg border border-amber-300 bg-white p-5 shadow-sm hover:border-amber-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-amber-700/60 dark:bg-slate-900 dark:hover:border-amber-400"
-                >
-                    <div class="flex items-start justify-between gap-4">
-                        <div>
-                            <p class="text-xs font-semibold text-amber-900 lg:text-sm dark:text-amber-300">Tiket In Progress</p>
-                            <p
-                                x-data="countUp({{ $adminStats['in_progress_tickets'] ?? 0 }})"
-                                x-text="display"
-                                class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white"
-                            >{{ $adminStats['in_progress_tickets'] ?? 0 }}</p>
-                            <p class="mt-2 text-xs text-slate-600 dark:text-slate-300">Masih dalam pengerjaan</p>
-                        </div>
-                        <span class="icon-badge-animated flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300">
-                            <svg aria-hidden="true" class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h14a2 2 0 012 2v3a2 2 0 100 4v3a2 2 0 01-2 2H5a2 2 0 01-2-2v-3a2 2 0 100-4V7z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8" />
-                            </svg>
-                        </span>
-                    </div>
-                    <div class="mt-5 border-t border-line pt-3 dark:border-slate-800">
-                        <div class="flex items-center justify-between text-sm">
-                            <span class="font-medium text-ink dark:text-slate-200">Tiket Tracking</span>
-                            <span class="font-semibold text-amber-800 group-hover:underline dark:text-amber-300">Buka &rsaquo;</span>
-                        </div>
-                        <div class="progress-bar-animated mt-3 h-1.5 w-full rounded-full bg-gradient-to-r from-amber-500 to-amber-400"></div>
-                    </div>
-                </a>
-
-                <a
-                    href="{{ route('admin.tickets.history') }}"
-                    style="--stagger: 1"
-                    class="reveal-item card-interactive group flex flex-col justify-between overflow-hidden rounded-lg border border-emerald-300 bg-white p-5 shadow-sm hover:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-emerald-700/60 dark:bg-slate-900 dark:hover:border-emerald-400"
-                >
-                    <div class="flex items-start justify-between gap-4">
-                        <div>
-                            <p class="text-xs font-semibold text-emerald-900 lg:text-sm dark:text-emerald-300">Tiket Selesai</p>
-                            <p
-                                x-data="countUp({{ $adminStats['completed_tickets'] ?? 0 }})"
-                                x-text="display"
-                                class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white"
-                            >{{ $adminStats['completed_tickets'] ?? 0 }}</p>
-                            <p class="mt-2 text-xs text-slate-600 dark:text-slate-300">Tersimpan di history</p>
-                        </div>
-                        <span class="icon-badge-animated flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300">
-                            <svg aria-hidden="true" class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                        </span>
-                    </div>
-                    <div class="mt-5 border-t border-line pt-3 dark:border-slate-800">
-                        <div class="flex items-center justify-between text-sm">
-                            <span class="font-medium text-ink dark:text-slate-200">History Ticket</span>
-                            <span class="font-semibold text-emerald-800 group-hover:underline dark:text-emerald-300">Buka &rsaquo;</span>
-                        </div>
-                        <div class="progress-bar-animated mt-3 h-1.5 w-full rounded-full bg-gradient-to-r from-emerald-600 to-teal-400"></div>
-                    </div>
-                </a>
-
-                <a
-                    href="{{ route('admin.notifications.index') }}"
-                    style="--stagger: 2"
-                    class="reveal-item card-interactive group flex flex-col justify-between overflow-hidden rounded-lg border border-sky-300 bg-white p-5 shadow-sm hover:border-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-sky-700/60 dark:bg-slate-900 dark:hover:border-sky-400"
-                >
-                    <div class="flex items-start justify-between gap-4">
-                        <div>
-                            <p class="text-xs font-semibold text-sky-900 lg:text-sm dark:text-sky-300">Total Notifikasi</p>
-                            <p
-                                x-data="countUp({{ $adminStats['total_notifications'] ?? 0 }})"
-                                x-text="display"
-                                class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white"
-                            >{{ $adminStats['total_notifications'] ?? 0 }}</p>
-                            <p class="mt-2 text-xs text-slate-600 dark:text-slate-300">Push notifikasi terkirim</p>
-                        </div>
-                        <span class="icon-badge-animated flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-sky-100 text-sky-800 dark:bg-sky-950/80 dark:text-sky-300">
-                            <svg aria-hidden="true" class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                            </svg>
-                        </span>
-                    </div>
-                    <div class="mt-5 border-t border-line pt-3 dark:border-slate-800">
-                        <div class="flex items-center justify-between text-sm">
-                            <span class="font-medium text-ink dark:text-slate-200">Manajemen Notifikasi</span>
-                            <span class="font-semibold text-sky-800 group-hover:underline dark:text-sky-300">Buka &rsaquo;</span>
-                        </div>
-                        <div class="progress-bar-animated mt-3 h-1.5 w-full rounded-full bg-gradient-to-r from-[#0F2A6B] to-sky-500"></div>
-                    </div>
-                </a>
-
-                <a
-                    href="{{ route('admin.users.index') }}"
-                    style="--stagger: 3"
-                    class="reveal-item card-interactive group flex flex-col justify-between overflow-hidden rounded-lg border border-indigo-300 bg-white p-5 shadow-sm hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-indigo-700/60 dark:bg-slate-900 dark:hover:border-sky-400"
-                >
-                    <div class="flex items-start justify-between gap-4">
-                        <div>
-                            <p class="text-xs font-semibold text-primary lg:text-sm dark:text-indigo-300">Total Pengguna</p>
-                            <p
-                                x-data="countUp({{ $adminStats['total_users'] ?? 0 }})"
-                                x-text="display"
-                                class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white"
-                            >{{ $adminStats['total_users'] ?? 0 }}</p>
-                            <p class="mt-2 text-xs text-slate-600 dark:text-slate-300">Akun aktif terdaftar</p>
-                        </div>
-                        <span class="icon-badge-animated flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-indigo-100 text-primary dark:bg-indigo-950/80 dark:text-indigo-300">
-                            <svg aria-hidden="true" class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                            </svg>
-                        </span>
-                    </div>
-                    <div class="mt-5 border-t border-line pt-3 dark:border-slate-800">
-                        <div class="flex items-center justify-between text-sm">
-                            <span class="font-medium text-ink dark:text-slate-200">Manajemen Pengguna</span>
-                            <span class="font-semibold text-primary group-hover:underline dark:text-sky-300">Buka &rsaquo;</span>
-                        </div>
-                        <div class="progress-bar-animated mt-3 h-1.5 w-full rounded-full bg-gradient-to-r from-[#0F2A6B] to-amber-400"></div>
-                    </div>
-                </a>
+            <section aria-label="Ringkasan Fitur Ticketing Admin" class="grid grid-cols-1 gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2 xl:grid-cols-4 dark:border-slate-800 dark:bg-slate-800">
+                <x-stat-tile status="amber" label="Ticket in progress" :value="$adminStats['in_progress_tickets'] ?? 0" caption="Masih dalam pengerjaan" action="Buka Ticket Tracking" :href="route('admin.tickets.tracking')" />
+                <x-stat-tile status="emerald" label="Ticket selesai" :value="$adminStats['completed_tickets'] ?? 0" caption="Tersimpan di history" action="Buka History Ticket" :href="route('admin.tickets.history')" />
+                <x-stat-tile label="Notifikasi terkirim" :value="$adminStats['total_notifications'] ?? 0" caption="Push notifikasi ke pengguna" action="Kelola notifikasi" :href="route('admin.notifications.index')" />
+                <x-stat-tile label="Pengguna terdaftar" :value="$adminStats['total_users'] ?? 0" caption="Akun aktif" action="Kelola pengguna" :href="route('admin.users.index')" />
             </section>
 
-            {{-- Tiket Tracking Terbaru --}}
-            <section aria-labelledby="progres-terbaru-heading" class="rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 dark:border-slate-800 dark:bg-slate-900">
+            {{-- Ticket Tracking Terbaru --}}
+            <section aria-labelledby="progres-terbaru-heading" class="rounded-md border border-line bg-white p-5 md:p-7 dark:border-slate-800 dark:bg-slate-900">
                 <div class="flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
                     <div>
                         <h2 id="progres-terbaru-heading" class="text-lg font-semibold text-ink lg:text-xl dark:text-white">
-                            Progres Tiket Terbaru
+                            Progres Ticket Terbaru
                         </h2>
                         <p class="mt-1 text-sm text-ink-secondary dark:text-slate-300">
-                            Ringkasan tiket terbaru dari fitur Tiket Tracking.
+                            Ringkasan ticket terbaru dari fitur Ticket Tracking.
                         </p>
                     </div>
                     <a
                         href="{{ route('admin.tickets.tracking') }}"
                         class="btn-interactive inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
                     >
-                        Kelola Tiket Tracking
+                        Kelola Ticket Tracking
                     </a>
                 </div>
 
                 @if (($recentTickets ?? collect())->isEmpty())
                     <div class="mt-5 rounded-md border border-line bg-subtle p-6 text-center dark:border-slate-700 dark:bg-slate-800/60">
                         <p class="text-sm font-medium text-ink dark:text-slate-100">
-                            Belum ada tiket yang tercatat saat ini.
+                            Belum ada ticket yang tercatat saat ini.
                         </p>
                     </div>
                 @else
@@ -180,8 +63,8 @@
                                 <div class="min-w-0">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <span class="text-xs font-semibold text-primary dark:text-sky-300">{{ $ticket->ticket_code }}</span>
-                                        <span class="rounded-sm px-2 py-0.5 text-xs font-semibold {{ $ticket->isCompleted() ? 'border border-emerald-600/50 bg-emerald-50 text-emerald-900 dark:border-emerald-500/60 dark:bg-emerald-950/60 dark:text-emerald-200' : 'border border-amber-600/50 bg-amber-50 text-amber-900 dark:border-amber-500/60 dark:bg-amber-950/60 dark:text-amber-200' }}">
-                                            {{ $ticket->isCompleted() ? 'Selesai' : 'In Progress' }}
+                                        <span class="rounded-sm border px-2 py-0.5 text-xs font-semibold {{ $ticket->workStatusBadgeClass() }}">
+                                            {{ $ticket->isCompleted() ? 'Selesai' : ($ticket->isInProgress() ? 'In Progress' : $ticket->workStatusLabel()) }}
                                         </span>
                                     </div>
                                     <p class="mt-1 truncate text-sm font-semibold text-ink dark:text-white">{{ $ticket->title }}</p>
@@ -194,7 +77,7 @@
                                     href="{{ $ticket->isCompleted() ? route('admin.tickets.show', $ticket) : route('admin.tickets.tracking') }}"
                                     class="btn-interactive inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-md border border-slate-500 bg-white px-3.5 py-2 text-xs font-semibold text-ink hover:bg-subtle dark:border-slate-400 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-700"
                                 >
-                                    {{ $ticket->isCompleted() ? 'Lihat Detail' : 'Update Progress' }}
+                                    {{ $ticket->isCompleted() ? 'Lihat Detail' : ($ticket->isInProgress() ? 'Update Progress' : 'Lihat Status') }}
                                 </a>
                             </div>
                         @endforeach
@@ -204,7 +87,7 @@
 
             {{-- 2 Side-by-Side Panels: Activity Logs + Manajemen Notifikasi --}}
             <section aria-label="Ringkasan Aktivitas dan Notifikasi" class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
-                <div class="flex flex-col justify-between rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 dark:border-slate-800 dark:bg-slate-900">
+                <div class="flex flex-col justify-between rounded-md border border-line bg-white p-5 md:p-7 dark:border-slate-800 dark:bg-slate-900">
                     <div>
                         <div class="flex items-center justify-between gap-3 border-b border-line pb-4 dark:border-slate-800">
                             <h2 class="text-lg font-semibold text-ink dark:text-white">Aktivitas Login &amp; Logout Terbaru</h2>
@@ -238,7 +121,7 @@
                     </div>
                 </div>
 
-                <div class="flex flex-col justify-between rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 dark:border-slate-800 dark:bg-slate-900">
+                <div class="flex flex-col justify-between rounded-md border border-line bg-white p-5 md:p-7 dark:border-slate-800 dark:bg-slate-900">
                     <div>
                         <div class="flex items-center justify-between gap-3 border-b border-line pb-4 dark:border-slate-800">
                             <h2 class="text-lg font-semibold text-ink dark:text-white">Notifikasi Terbaru</h2>
@@ -271,156 +154,441 @@
                 </div>
             </section>
 
-            {{-- Akses Cepat 5 Fitur Admin --}}
-            <section aria-label="Akses Cepat Fitur Admin" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-                <a href="{{ route('admin.tickets.tracking') }}" class="card-interactive flex min-h-[88px] flex-col justify-center rounded-md border border-line bg-white p-4 shadow-sm hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-400">
-                    <span class="text-sm font-semibold text-primary dark:text-sky-300">Tiket Tracking</span>
-                    <span class="mt-1 text-xs text-slate-600 dark:text-slate-300">Pantau &amp; update progres</span>
+            {{-- Akses Cepat Fitur Admin --}}
+            <section aria-label="Akses Cepat Fitur Admin" class="grid grid-cols-1 gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2 lg:grid-cols-3 dark:border-slate-800 dark:bg-slate-800">
+                <a href="{{ route('admin.tickets.tracking') }}" class="flex min-h-[72px] flex-col justify-center bg-white p-4 transition-colors hover:bg-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary dark:bg-slate-900 dark:hover:bg-slate-800/70">
+                    <span class="text-sm font-semibold text-primary dark:text-sky-300">Ticket Tracking</span>
+                    <span class="mt-1 text-xs text-slate-600 dark:text-slate-300">Pantau &amp; perbarui progres</span>
                 </a>
-                <a href="{{ route('admin.activity-logs.index') }}" class="card-interactive flex min-h-[88px] flex-col justify-center rounded-md border border-line bg-white p-4 shadow-sm hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-400">
+                <a href="{{ route('admin.activity-logs.index') }}" class="flex min-h-[72px] flex-col justify-center bg-white p-4 transition-colors hover:bg-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary dark:bg-slate-900 dark:hover:bg-slate-800/70">
                     <span class="text-sm font-semibold text-primary dark:text-sky-300">Activity Logs</span>
                     <span class="mt-1 text-xs text-slate-600 dark:text-slate-300">Log login &amp; logout user</span>
                 </a>
-                <a href="{{ route('admin.tickets.history') }}" class="card-interactive flex min-h-[88px] flex-col justify-center rounded-md border border-line bg-white p-4 shadow-sm hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-400">
+                <a href="{{ route('admin.tickets.history') }}" class="flex min-h-[72px] flex-col justify-center bg-white p-4 transition-colors hover:bg-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary dark:bg-slate-900 dark:hover:bg-slate-800/70">
                     <span class="text-sm font-semibold text-primary dark:text-sky-300">History Ticket</span>
                     <span class="mt-1 text-xs text-slate-600 dark:text-slate-300">Lihat &amp; hapus history</span>
                 </a>
-                <a href="{{ route('admin.notifications.index') }}" class="card-interactive flex min-h-[88px] flex-col justify-center rounded-md border border-line bg-white p-4 shadow-sm hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-400">
+                <a href="{{ route('admin.notifications.index') }}" class="flex min-h-[72px] flex-col justify-center bg-white p-4 transition-colors hover:bg-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary dark:bg-slate-900 dark:hover:bg-slate-800/70">
                     <span class="text-sm font-semibold text-primary dark:text-sky-300">Manajemen Notifikasi</span>
                     <span class="mt-1 text-xs text-slate-600 dark:text-slate-300">Push &amp; hapus notifikasi</span>
                 </a>
-                <a href="{{ route('admin.users.index') }}" class="card-interactive flex min-h-[88px] flex-col justify-center rounded-md border border-line bg-white p-4 shadow-sm hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-400">
+                <a href="{{ route('admin.users.index') }}" class="flex min-h-[72px] flex-col justify-center bg-white p-4 transition-colors hover:bg-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary dark:bg-slate-900 dark:hover:bg-slate-800/70">
                     <span class="text-sm font-semibold text-primary dark:text-sky-300">Manajemen Pengguna</span>
                     <span class="mt-1 text-xs text-slate-600 dark:text-slate-300">Tambah &amp; hapus akun</span>
+                </a>
+                <a href="{{ route('applications.index') }}" class="flex min-h-[72px] flex-col justify-center bg-white p-4 transition-colors hover:bg-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary dark:bg-slate-900 dark:hover:bg-slate-800/70">
+                    <span class="text-sm font-semibold text-primary dark:text-sky-300">Manajemen Aplikasi</span>
+                    <span class="mt-1 text-xs text-slate-600 dark:text-slate-300">Kelola daftar aplikasi ticket</span>
                 </a>
             </section>
         </div>
     @elseif ($isStaff)
-        <x-slot name="header">
-            <x-page-banner
-                :title="'Selamat Datang, '.$currentUser->name.'!'"
-                :subtitle="$roleWelcomeNote"
-                :badge="$roleLabel"
-                :meta="'ID: '.strtoupper($currentUser->username)"
-            />
-        </x-slot>
+        @php
+            $staffTicketsPayload = ($staffTickets ?? collect())
+                ->map(function (\App\Models\Ticket $ticket): array {
+                    $filterGroup = match (true) {
+                        $ticket->isCompleted() => 'completed',
+                        $ticket->isInProgress() || $ticket->isNotStarted() => 'in_progress',
+                        $ticket->isPendingApproval() || $ticket->isApprovedByItHead() => 'pending',
+                        default => 'rejected',
+                    };
 
-        <div class="space-y-8 lg:space-y-10">
-            <section aria-label="Ringkasan Tiket Karyawan" class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-5">
-                <a href="{{ route('staff.tickets.create') }}" style="--stagger: 0" class="reveal-item card-interactive group flex flex-col justify-between overflow-hidden rounded-lg border border-sky-300 bg-white p-5 shadow-sm hover:border-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-sky-700/60 dark:bg-slate-900 dark:hover:border-sky-400">
-                    <div class="flex items-start justify-between gap-4">
-                        <div>
-                            <p class="text-xs font-semibold text-sky-900 lg:text-sm dark:text-sky-300">Menunggu Approval IT</p>
-                            <p x-data="countUp({{ $staffStats['pending_approval'] ?? 0 }})" x-text="display" class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white">{{ $staffStats['pending_approval'] ?? 0 }}</p>
-                            <p class="mt-2 text-xs text-slate-600 dark:text-slate-300">Tiket baru diajukan</p>
-                        </div>
-                        <span class="icon-badge-animated flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-sky-100 text-sky-800 dark:bg-sky-950/80 dark:text-sky-300">
-                            <svg aria-hidden="true" class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                            </svg>
-                        </span>
-                    </div>
-                    <div class="mt-5 border-t border-line pt-3 dark:border-slate-800">
-                        <div class="flex items-center justify-between text-sm">
-                            <span class="font-medium text-ink dark:text-slate-200">Membuat Tiket</span>
-                            <span class="font-semibold text-sky-800 group-hover:underline dark:text-sky-300">Buka &rsaquo;</span>
-                        </div>
-                        <div class="progress-bar-animated mt-3 h-1.5 w-full rounded-full bg-gradient-to-r from-[#0F2A6B] to-sky-400"></div>
-                    </div>
+                    $statusTone = match ($filterGroup) {
+                        'completed' => 'emerald',
+                        'in_progress' => 'amber',
+                        'pending' => 'sky',
+                        default => 'rose',
+                    };
+
+                    return [
+                        'id' => (int) $ticket->id,
+                        'code' => (string) $ticket->ticket_code,
+                        'category' => (string) ($ticket->service_category ?: 'Umum'),
+                        'application' => (string) ($ticket->resolvedApplicationName() ?? ''),
+                        'title' => (string) $ticket->title,
+                        'status_label' => $ticket->workStatusLabel(),
+                        'filter_group' => $filterGroup,
+                        'tone' => $statusTone,
+                        'created_at' => $ticket->created_at?->locale('id')->translatedFormat('d M Y, H:i') ?? '-',
+                        'detail_url' => route('staff.tickets.show', $ticket),
+                    ];
+                })
+                ->values()
+                ->all();
+        @endphp
+
+        <div
+            x-data="{
+                tickets: @js($staffTicketsPayload),
+                statusFilter: @js($staffInitialStatus ?? 'all'),
+                searchQuery: @js($staffInitialQuery ?? ''),
+                setFilter(filter) {
+                    this.statusFilter = filter;
+                },
+                toggleKpiFilter(filter) {
+                    this.statusFilter = this.statusFilter === filter ? 'all' : filter;
+                },
+                resetFilters() {
+                    this.statusFilter = 'all';
+                    this.searchQuery = '';
+                    window.dispatchEvent(new CustomEvent('staff-ticket-search-sync', { detail: '' }));
+                },
+                get filteredTickets() {
+                    const keyword = this.searchQuery.trim().toLowerCase();
+                    return this.tickets.filter((item) => {
+                        const matchesStatus = this.statusFilter === 'all' || item.filter_group === this.statusFilter;
+                        if (!matchesStatus) {
+                            return false;
+                        }
+                        if (!keyword) {
+                            return true;
+                        }
+                        const haystack = (item.code + ' ' + item.title + ' ' + item.category + ' ' + item.application + ' ' + item.status_label).toLowerCase();
+                        return haystack.includes(keyword);
+                    });
+                },
+                countByGroup(group) {
+                    if (group === 'all') {
+                        return this.tickets.length;
+                    }
+                    return this.tickets.filter((item) => item.filter_group === group).length;
+                },
+            }"
+            x-on:staff-ticket-search.window="searchQuery = $event.detail"
+        >
+            {{-- Compact Page Header (No Hero Banner) --}}
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <h1 class="text-lg font-semibold text-mnc-navy dark:text-slate-100">
+                        Dashboard
+                    </h1>
+                    <span class="inline-flex items-center rounded-ws-md border border-ws-light-border bg-white px-2.5 py-0.5 text-xs font-medium text-mnc-navy dark:border-ws-border dark:bg-ws-surface dark:text-sky-300">
+                        {{ $roleLabel }}
+                    </span>
+                </div>
+
+                <a
+                    href="{{ route('staff.tickets.create') }}"
+                    class="btn-interactive inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-ws-md bg-amber-500 px-3.5 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-ws-canvas"
+                >
+                    <span aria-hidden="true">+</span>
+                    <span>Buat Ticket Baru</span>
                 </a>
+            </div>
 
-                <a href="{{ route('staff.tickets.create') }}" style="--stagger: 1" class="reveal-item card-interactive group flex flex-col justify-between overflow-hidden rounded-lg border border-amber-300 bg-white p-5 shadow-sm hover:border-amber-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-amber-700/60 dark:bg-slate-900 dark:hover:border-amber-400">
-                    <div class="flex items-start justify-between gap-4">
-                        <div>
-                            <p class="text-xs font-semibold text-amber-900 lg:text-sm dark:text-amber-300">Sedang Dikerjakan</p>
-                            <p x-data="countUp({{ $staffStats['in_progress'] ?? 0 }})" x-text="display" class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white">{{ $staffStats['in_progress'] ?? 0 }}</p>
-                            <p class="mt-2 text-xs text-slate-600 dark:text-slate-300">Status In Progress</p>
-                        </div>
-                        <span class="icon-badge-animated flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300">
-                            <svg aria-hidden="true" class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
+            {{-- 4-Column Metric Strip (Clickable Filter Cards) --}}
+            <section aria-label="Ringkasan Metrik Ticket" class="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <button
+                    type="button"
+                    x-on:click="toggleKpiFilter('pending')"
+                    x-bind:aria-pressed="(statusFilter === 'pending').toString()"
+                    x-bind:class="statusFilter === 'pending'
+                        ? 'border-mnc-blue bg-ws-light-hover dark:border-sky-400 dark:bg-[#172554]/50'
+                        : 'border-ws-light-border bg-white hover:bg-ws-light-hover/70 dark:border-ws-border dark:bg-ws-surface dark:hover:bg-ws-hover'"
+                    class="btn-interactive rounded-ws-lg border p-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:focus-visible:ring-sky-400"
+                >
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
+                            <span aria-hidden="true" class="h-2 w-2 rounded-full bg-sky-500 dark:bg-sky-400"></span>
+                            <span>Menunggu Approval</span>
+                        </span>
+                        <span
+                            x-show="statusFilter === 'pending'"
+                            x-cloak
+                            class="rounded bg-[#0F2A6B]/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-mnc-navy dark:bg-sky-400/15 dark:text-sky-300"
+                        >
+                            Aktif
                         </span>
                     </div>
-                    <div class="mt-5 border-t border-line pt-3 dark:border-slate-800">
-                        <div class="flex items-center justify-between text-sm">
-                            <span class="font-medium text-ink dark:text-slate-200">Status Tiket</span>
-                            <span class="font-semibold text-amber-800 group-hover:underline dark:text-amber-300">Lihat &rsaquo;</span>
-                        </div>
-                        <div class="progress-bar-animated mt-3 h-1.5 w-full rounded-full bg-gradient-to-r from-amber-500 to-amber-400"></div>
-                    </div>
-                </a>
+                    <p class="mt-1 font-mono text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                        {{ $staffStats['pending_approval'] ?? 0 }}
+                    </p>
+                    <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                        Sedang diajukan ke Kepala IT / KSR
+                    </p>
+                </button>
 
-                <a href="{{ route('staff.tickets.history') }}" style="--stagger: 2" class="reveal-item card-interactive group flex flex-col justify-between overflow-hidden rounded-lg border border-emerald-300 bg-white p-5 shadow-sm hover:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-emerald-700/60 dark:bg-slate-900 dark:hover:border-emerald-400">
-                    <div class="flex items-start justify-between gap-4">
-                        <div>
-                            <p class="text-xs font-semibold text-emerald-900 lg:text-sm dark:text-emerald-300">Tiket Selesai</p>
-                            <p x-data="countUp({{ $staffStats['completed'] ?? 0 }})" x-text="display" class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white">{{ $staffStats['completed'] ?? 0 }}</p>
-                            <p class="mt-2 text-xs text-slate-600 dark:text-slate-300">History tiket pribadi</p>
-                        </div>
-                        <span class="icon-badge-animated flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300">
-                            <svg aria-hidden="true" class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
+                <button
+                    type="button"
+                    x-on:click="toggleKpiFilter('in_progress')"
+                    x-bind:aria-pressed="(statusFilter === 'in_progress').toString()"
+                    x-bind:class="statusFilter === 'in_progress'
+                        ? 'border-mnc-blue bg-ws-light-hover dark:border-sky-400 dark:bg-[#172554]/50'
+                        : 'border-ws-light-border bg-white hover:bg-ws-light-hover/70 dark:border-ws-border dark:bg-ws-surface dark:hover:bg-ws-hover'"
+                    class="btn-interactive rounded-ws-lg border p-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:focus-visible:ring-sky-400"
+                >
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
+                            <span aria-hidden="true" class="h-2 w-2 rounded-full bg-amber-500"></span>
+                            <span>Sedang Dikerjakan</span>
+                        </span>
+                        <span
+                            x-show="statusFilter === 'in_progress'"
+                            x-cloak
+                            class="rounded bg-[#0F2A6B]/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-mnc-navy dark:bg-sky-400/15 dark:text-sky-300"
+                        >
+                            Aktif
                         </span>
                     </div>
-                    <div class="mt-5 border-t border-line pt-3 dark:border-slate-800">
-                        <div class="flex items-center justify-between text-sm">
-                            <span class="font-medium text-ink dark:text-slate-200">History Ticket</span>
-                            <span class="font-semibold text-emerald-800 group-hover:underline dark:text-emerald-300">Buka &rsaquo;</span>
-                        </div>
-                        <div class="progress-bar-animated mt-3 h-1.5 w-full rounded-full bg-gradient-to-r from-emerald-600 to-teal-400"></div>
-                    </div>
-                </a>
+                    <p class="mt-1 font-mono text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                        {{ $staffStats['in_progress'] ?? 0 }}
+                    </p>
+                    <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                        Ticket aktif dalam pengerjaan tim IT
+                    </p>
+                </button>
 
-                <a href="{{ route('staff.notifications.index') }}" style="--stagger: 3" class="reveal-item card-interactive group flex flex-col justify-between overflow-hidden rounded-lg border border-indigo-300 bg-white p-5 shadow-sm hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-indigo-700/60 dark:bg-slate-900 dark:hover:border-sky-400">
-                    <div class="flex items-start justify-between gap-4">
-                        <div>
-                            <p class="text-xs font-semibold text-primary lg:text-sm dark:text-indigo-300">Notifikasi</p>
-                            <p x-data="countUp({{ $staffStats['notifications'] ?? 0 }})" x-text="display" class="mt-2 text-3xl font-semibold leading-none text-ink lg:text-4xl dark:text-white">{{ $staffStats['notifications'] ?? 0 }}</p>
-                            <p class="mt-2 text-xs text-slate-600 dark:text-slate-300">Seluruh notifikasi sistem</p>
-                        </div>
-                        <span class="icon-badge-animated flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-indigo-100 text-primary dark:bg-indigo-950/80 dark:text-indigo-300">
-                            <svg aria-hidden="true" class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                            </svg>
+                <button
+                    type="button"
+                    x-on:click="toggleKpiFilter('completed')"
+                    x-bind:aria-pressed="(statusFilter === 'completed').toString()"
+                    x-bind:class="statusFilter === 'completed'
+                        ? 'border-mnc-blue bg-ws-light-hover dark:border-sky-400 dark:bg-[#172554]/50'
+                        : 'border-ws-light-border bg-white hover:bg-ws-light-hover/70 dark:border-ws-border dark:bg-ws-surface dark:hover:bg-ws-hover'"
+                    class="btn-interactive rounded-ws-lg border p-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:focus-visible:ring-sky-400"
+                >
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
+                            <span aria-hidden="true" class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                            <span>Selesai</span>
+                        </span>
+                        <span
+                            x-show="statusFilter === 'completed'"
+                            x-cloak
+                            class="rounded bg-[#0F2A6B]/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-mnc-navy dark:bg-sky-400/15 dark:text-sky-300"
+                        >
+                            Aktif
                         </span>
                     </div>
-                    <div class="mt-5 border-t border-line pt-3 dark:border-slate-800">
-                        <div class="flex items-center justify-between text-sm">
-                            <span class="font-medium text-ink dark:text-slate-200">Manajemen Notifikasi</span>
-                            <span class="font-semibold text-primary group-hover:underline dark:text-sky-300">Buka &rsaquo;</span>
-                        </div>
-                        <div class="progress-bar-animated mt-3 h-1.5 w-full rounded-full bg-gradient-to-r from-[#0F2A6B] to-amber-400"></div>
+                    <p class="mt-1 font-mono text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                        {{ $staffStats['completed'] ?? 0 }}
+                    </p>
+                    <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                        Tersimpan di history ticket pribadi
+                    </p>
+                </button>
+
+                <a
+                    href="{{ route('staff.notifications.index') }}"
+                    class="btn-interactive block rounded-ws-lg border border-ws-light-border bg-white p-4 text-left hover:bg-ws-light-hover/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:border-ws-border dark:bg-ws-surface dark:hover:bg-ws-hover dark:focus-visible:ring-sky-400"
+                >
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
+                            <span aria-hidden="true" class="h-2 w-2 rounded-full bg-orange-500 dark:bg-orange-400"></span>
+                            <span>Notifikasi</span>
+                        </span>
                     </div>
+                    <p class="mt-1 font-mono text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                        {{ $staffStats['notifications'] ?? 0 }}
+                    </p>
+                    <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                        Pembaruan keputusan dan status
+                    </p>
                 </a>
             </section>
 
-            <section aria-label="Akses Cepat 6 Fitur Staff" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <a href="{{ route('staff.tickets.create') }}" class="card-interactive flex min-h-[96px] flex-col justify-center rounded-md border border-line bg-white p-4 shadow-sm hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-400">
-                    <span class="text-sm font-semibold text-primary dark:text-sky-300">Membuat Tiket</span>
-                    <span class="mt-1 text-xs text-slate-600 dark:text-slate-300">Isi form request dan kirim untuk approval kepala staff IT</span>
-                </a>
-                <a href="{{ route('staff.service-catalog.index') }}" class="card-interactive flex min-h-[96px] flex-col justify-center rounded-md border border-line bg-white p-4 shadow-sm hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-400">
-                    <span class="text-sm font-semibold text-primary dark:text-sky-300">Service Katalog</span>
-                    <span class="mt-1 text-xs text-slate-600 dark:text-slate-300">Lihat dan pilih layanan yang tersedia</span>
-                </a>
-                <a href="{{ route('staff.tickets.history') }}" class="card-interactive flex min-h-[96px] flex-col justify-center rounded-md border border-line bg-white p-4 shadow-sm hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-400">
-                    <span class="text-sm font-semibold text-primary dark:text-sky-300">History Ticket</span>
-                    <span class="mt-1 text-xs text-slate-600 dark:text-slate-300">Lihat dan hapus history tiket pribadi yang sudah dikerjakan</span>
-                </a>
-                <a href="{{ route('staff.help-center.index') }}" class="card-interactive flex min-h-[96px] flex-col justify-center rounded-md border border-line bg-white p-4 shadow-sm hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-400">
-                    <span class="text-sm font-semibold text-primary dark:text-sky-300">Pusat Bantuan</span>
-                    <span class="mt-1 text-xs text-slate-600 dark:text-slate-300">Cara menggunakan portal dan informasi alur layanan</span>
-                </a>
-                <a href="{{ route('staff.account.index') }}" class="card-interactive flex min-h-[96px] flex-col justify-center rounded-md border border-line bg-white p-4 shadow-sm hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-400">
-                    <span class="text-sm font-semibold text-primary dark:text-sky-300">Akun</span>
-                    <span class="mt-1 text-xs text-slate-600 dark:text-slate-300">Management password akun Anda</span>
-                </a>
-                <a href="{{ route('staff.notifications.index') }}" class="card-interactive flex min-h-[96px] flex-col justify-center rounded-md border border-line bg-white p-4 shadow-sm hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-400">
-                    <span class="text-sm font-semibold text-primary dark:text-sky-300">Manajemen Notifikasi</span>
-                    <span class="mt-1 text-xs text-slate-600 dark:text-slate-300">Menampilkan seluruh notifikasi sistem</span>
-                </a>
+            {{-- Active Tickets Data Table (Above the Fold) --}}
+            <section
+                aria-labelledby="staff-active-tickets-heading"
+                class="overflow-hidden rounded-ws-lg border border-ws-light-border bg-white dark:border-ws-border dark:bg-ws-surface"
+            >
+                {{-- Table Section Header & Toolbar --}}
+                <div class="flex flex-col gap-3 border-b border-ws-light-border px-4 py-3.5 dark:border-ws-border">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <h2
+                                id="staff-active-tickets-heading"
+                                class="text-xs font-medium uppercase tracking-wider text-slate-600 dark:text-slate-400"
+                            >
+                                Ticket Aktif &amp; Terbaru
+                            </h2>
+                            <span
+                                class="rounded bg-[#0F2A6B]/10 px-1.5 py-0.5 font-mono text-xs tabular-nums text-mnc-navy dark:bg-[#1D4ED8]/25 dark:text-sky-300"
+                                x-text="filteredTickets.length"
+                            >
+                                {{ count($staffTicketsPayload) }}
+                            </span>
+                        </div>
+
+                        <a
+                            href="{{ route('staff.tickets.history') }}"
+                            class="text-xs font-medium text-mnc-navy hover:text-mnc-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:text-sky-300 dark:hover:text-sky-200 dark:focus-visible:ring-sky-400"
+                        >
+                            Buka History Ticket →
+                        </a>
+                    </div>
+
+                    <div class="flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between">
+                        {{-- Status Filter Tabs --}}
+                        <div class="flex flex-wrap items-center gap-1" role="tablist" aria-label="Filter status ticket">
+                            @php
+                                $statusTabs = [
+                                    ['key' => 'all', 'label' => 'Semua'],
+                                    ['key' => 'pending', 'label' => 'Menunggu Approval'],
+                                    ['key' => 'in_progress', 'label' => 'Sedang Dikerjakan'],
+                                    ['key' => 'completed', 'label' => 'Selesai'],
+                                ];
+                            @endphp
+                            @foreach ($statusTabs as $tab)
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    x-on:click="setFilter('{{ $tab['key'] }}')"
+                                    x-bind:aria-selected="(statusFilter === '{{ $tab['key'] }}').toString()"
+                                    x-bind:class="statusFilter === '{{ $tab['key'] }}'
+                                        ? 'border-mnc-navy bg-mnc-navy text-white dark:border-mnc-blue dark:bg-mnc-blue dark:text-white'
+                                        : 'border-transparent text-slate-600 hover:bg-ws-light-hover hover:text-mnc-navy dark:text-slate-400 dark:hover:bg-ws-hover dark:hover:text-slate-100'"
+                                    class="btn-interactive inline-flex min-h-[34px] items-center gap-1.5 rounded-ws-md border px-2.5 py-1 text-xs font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:focus-visible:ring-sky-400"
+                                >
+                                    <span>{{ $tab['label'] }}</span>
+                                    <span
+                                        class="font-mono text-[11px] tabular-nums opacity-80"
+                                        x-text="countByGroup('{{ $tab['key'] }}')"
+                                    ></span>
+                                </button>
+                            @endforeach
+                        </div>
+
+                        {{-- Compact Table Search Bar --}}
+                        <div class="relative w-full md:w-64">
+                            <label for="table-ticket-filter" class="sr-only">Saring daftar ticket</label>
+                            <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-slate-500 dark:text-slate-400">
+                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="11" cy="11" r="7" />
+                                    <path stroke-linecap="round" d="m20 20-3.5-3.5" />
+                                </svg>
+                            </span>
+                            <input
+                                id="table-ticket-filter"
+                                type="search"
+                                x-model="searchQuery"
+                                x-on:input="$dispatch('staff-ticket-search-sync', searchQuery)"
+                                autocomplete="off"
+                                placeholder="Filter kode, subjek, kategori..."
+                                class="h-9 w-full rounded-ws-md border border-ws-light-border bg-ws-light-canvas pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-500 focus:border-mnc-blue focus:bg-white focus:outline-none focus:ring-1 focus:ring-mnc-blue dark:border-ws-border dark:bg-ws-canvas dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-sky-400 dark:focus:ring-sky-400"
+                            />
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Empty state: zero tickets created yet --}}
+                <div
+                    x-show="tickets.length === 0"
+                    @if (count($staffTicketsPayload) > 0) x-cloak @endif
+                    class="px-6 py-12 text-center"
+                >
+                    <p class="text-sm font-medium text-slate-900 dark:text-slate-100">
+                        Belum ada ticket yang Anda ajukan.
+                    </p>
+                    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                        Buat ticket baru untuk mengajukan bantuan ERP, penambahan fitur, atau aplikasi baru.
+                    </p>
+                    <a
+                        href="{{ route('staff.tickets.create') }}"
+                        class="btn-interactive mt-4 inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-ws-md bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                    >
+                        <span aria-hidden="true">+</span>
+                        <span>Buat Ticket Baru</span>
+                    </a>
+                </div>
+
+                {{-- Filtered empty state --}}
+                <div
+                    x-show="tickets.length > 0 && filteredTickets.length === 0"
+                    x-cloak
+                    class="px-6 py-10 text-center"
+                >
+                    <p class="text-sm font-medium text-slate-900 dark:text-slate-100">
+                        Tidak ada ticket yang sesuai dengan filter saat ini.
+                    </p>
+                    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                        Ubah tab status atau bersihkan kata kunci pencarian untuk menampilkan seluruh ticket.
+                    </p>
+                    <button
+                        type="button"
+                        x-on:click="resetFilters()"
+                        class="btn-interactive mt-4 inline-flex min-h-[38px] items-center justify-center rounded-ws-md border border-ws-light-border bg-white px-3.5 py-1.5 text-xs font-medium text-mnc-navy hover:bg-ws-light-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:border-ws-border dark:bg-ws-canvas dark:text-sky-300 dark:hover:bg-ws-hover dark:focus-visible:ring-sky-400"
+                    >
+                        Reset Filter
+                    </button>
+                </div>
+
+                {{-- Data Table --}}
+                <div
+                    x-show="filteredTickets.length > 0"
+                    @if (count($staffTicketsPayload) === 0) x-cloak @endif
+                    class="overflow-x-auto"
+                >
+                    <table class="min-w-full border-collapse text-left text-sm">
+                        <thead>
+                            <tr class="border-b border-ws-light-border bg-ws-light-canvas/90 text-xs font-medium uppercase tracking-wider text-slate-500 dark:border-ws-border dark:bg-ws-canvas/60 dark:text-slate-400">
+                                <th scope="col" class="whitespace-nowrap px-4 py-2.5">ID Ticket</th>
+                                <th scope="col" class="whitespace-nowrap px-4 py-2.5">Kategori</th>
+                                <th scope="col" class="px-4 py-2.5">Subjek</th>
+                                <th scope="col" class="whitespace-nowrap px-4 py-2.5">Status</th>
+                                <th scope="col" class="whitespace-nowrap px-4 py-2.5">Waktu</th>
+                                <th scope="col" class="whitespace-nowrap px-4 py-2.5 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-ws-light-border dark:divide-ws-border">
+                            <template x-for="ticket in filteredTickets" :key="ticket.id">
+                                <tr class="btn-interactive hover:bg-ws-light-hover/70 dark:hover:bg-ws-hover">
+                                    <td class="whitespace-nowrap px-4 py-2.5 font-mono text-xs font-semibold tabular-nums text-mnc-navy dark:text-sky-300">
+                                        <span x-text="'#' + ticket.code"></span>
+                                    </td>
+                                    <td class="whitespace-nowrap px-4 py-2.5">
+                                        <div class="text-xs font-medium text-slate-700 dark:text-slate-200" x-text="ticket.category"></div>
+                                        <div
+                                            x-show="ticket.application !== ''"
+                                            class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400"
+                                            x-text="ticket.application"
+                                        ></div>
+                                    </td>
+                                    <td class="max-w-xs px-4 py-2.5 sm:max-w-md">
+                                        <a
+                                            x-bind:href="ticket.detail_url"
+                                            class="block truncate font-medium text-slate-900 hover:text-mnc-blue hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:text-slate-100 dark:hover:text-sky-300 dark:focus-visible:ring-sky-400"
+                                            x-text="ticket.title"
+                                        ></a>
+                                    </td>
+                                    <td class="whitespace-nowrap px-4 py-2.5">
+                                        <span
+                                            class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium"
+                                            x-bind:class="{
+                                                'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300': ticket.tone === 'emerald',
+                                                'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300': ticket.tone === 'amber',
+                                                'border-sky-300 bg-sky-50 text-sky-900 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300': ticket.tone === 'sky',
+                                                'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300': ticket.tone === 'rose',
+                                            }"
+                                        >
+                                            <span
+                                                aria-hidden="true"
+                                                class="h-1.5 w-1.5 shrink-0 rounded-full"
+                                                x-bind:class="{
+                                                    'bg-emerald-500': ticket.tone === 'emerald',
+                                                    'bg-amber-500': ticket.tone === 'amber',
+                                                    'bg-sky-500': ticket.tone === 'sky',
+                                                    'bg-rose-500': ticket.tone === 'rose',
+                                                }"
+                                            ></span>
+                                            <span x-text="ticket.status_label"></span>
+                                        </span>
+                                    </td>
+                                    <td class="whitespace-nowrap px-4 py-2.5 font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400" x-text="ticket.created_at"></td>
+                                    <td class="whitespace-nowrap px-4 py-2.5 text-right">
+                                        <a
+                                            x-bind:href="ticket.detail_url"
+                                            class="btn-interactive inline-flex min-h-[32px] items-center gap-1 rounded-ws-md px-2.5 py-1 text-xs font-medium text-mnc-navy hover:bg-[#0F2A6B]/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:text-sky-300 dark:hover:bg-[#1D4ED8]/25 dark:hover:text-sky-200 dark:focus-visible:ring-sky-400"
+                                        >
+                                            <span>Detail</span>
+                                            <span aria-hidden="true">→</span>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
             </section>
         </div>
     @elseif ($isHeadOfIt)
@@ -445,20 +613,14 @@
             @endif
 
             {{-- 1. Ticket Tracker: Kepala staff dapat melihat semua progres tiket yang ada -> Menampilkan detail tugas --}}
-            <section aria-labelledby="ithead-ticket-tracker-heading" style="--stagger: 0" class="reveal-item overflow-hidden rounded-lg border border-line border-t-4 border-t-primary bg-white p-5 shadow-sm md:p-7 dark:border-slate-800 dark:border-t-amber-400 dark:bg-slate-900">
+            <section aria-labelledby="ithead-ticket-tracker-heading" class="overflow-hidden rounded-md border border-line bg-white p-5 md:p-7 dark:border-slate-800 dark:bg-slate-900">
                 <div class="flex items-center gap-3.5 border-b border-line pb-4 dark:border-slate-800">
-                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary dark:bg-slate-800 dark:text-amber-300">
-                        <svg aria-hidden="true" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h14a2 2 0 012 2v3a2 2 0 100 4v3a2 2 0 01-2 2H5a2 2 0 01-2-2v-3a2 2 0 100-4V7z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8" />
-                        </svg>
-                    </span>
                     <div>
                         <h2 id="ithead-ticket-tracker-heading" class="text-lg font-semibold text-ink lg:text-xl dark:text-white">
                             Ticket Tracker
                         </h2>
                         <p class="mt-0.5 text-sm text-ink-secondary dark:text-slate-300">
-                            Kepala staff dapat melihat semua progres tiket yang ada dan membuka detail tugas.
+                            Kepala Staff IT dapat melihat semua progres ticket yang ada dan membuka detail tugas.
                         </p>
                     </div>
                 </div>
@@ -466,24 +628,37 @@
                 @if (($itHeadTrackedTickets ?? collect())->isEmpty())
                     <div class="mt-5 rounded-md border border-line bg-subtle p-6 text-center dark:border-slate-700 dark:bg-slate-800/60">
                         <p class="text-sm font-medium text-ink dark:text-slate-100">
-                            Belum ada progres tiket yang tercatat.
+                            Belum ada progres ticket yang tercatat.
                         </p>
                     </div>
                 @else
                     <div class="mt-5 space-y-3">
                         @foreach ($itHeadTrackedTickets as $ticket)
                             <article class="flex flex-col gap-3 rounded-md border border-line bg-subtle p-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700 dark:bg-slate-800/70">
-                                <div class="min-w-0 space-y-1">
+                                <div class="min-w-0 space-y-1.5">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <span class="text-xs font-semibold text-primary dark:text-sky-300">{{ $ticket->ticket_code }}</span>
-                                        <span class="rounded-sm border border-slate-400 bg-white px-2 py-0.5 text-xs font-semibold text-ink dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200">
-                                            {{ str_replace('_', ' ', ucfirst($ticket->status)) }}
+                                        <span class="rounded-sm border px-2.5 py-0.5 text-xs font-semibold {{ $ticket->workStatusBadgeClass() }}">
+                                            {{ $ticket->workStatusLabel() }}
                                         </span>
+                                        @if ($ticket->urgencyLabel())
+                                            <span class="rounded-sm border border-slate-400/60 bg-white px-2 py-0.5 text-xs font-medium text-ink dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200">
+                                                {{ $ticket->urgencyLabel() }}
+                                            </span>
+                                        @endif
                                     </div>
                                     <h3 class="break-words text-sm font-semibold text-ink md:text-base dark:text-white">{{ $ticket->title }}</h3>
-                                    @if ($ticket->progress_note)
-                                        <p class="text-xs text-slate-600 dark:text-slate-300">Progres: {{ $ticket->progress_note }}</p>
-                                    @endif
+                                    <p class="text-xs text-slate-600 dark:text-slate-300">
+                                        Pemohon: {{ $ticket->user?->name ?? 'Tidak tercatat' }}
+                                        @if ($ticket->estimated_duration)
+                                            · Estimasi: {{ $ticket->estimated_duration }}
+                                        @endif
+                                        · Diperbarui {{ $ticket->updated_at?->locale('id')->translatedFormat('d F Y, H:i') }}
+                                    </p>
+                                    <p class="text-xs text-ink-secondary dark:text-slate-200">
+                                        <span class="font-semibold">{{ $ticket->isPendingApproval() || $ticket->isApprovedByItHead() ? 'Status pengajuan:' : 'Status pengerjaan:' }}</span>
+                                        {{ $ticket->progress_note ?: $ticket->workStatusLabel() }}
+                                    </p>
                                 </div>
 
                                 <a
@@ -501,7 +676,7 @@
             {{-- 2. History Tugas & 3. Notifikasi --}}
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
                 {{-- 2. History Tugas: Menampilkan seluruh history tugas yang pernah dikerjakan -> Detail tugas --}}
-                <section aria-labelledby="ithead-history-tugas-heading" style="--stagger: 1" class="reveal-item rounded-lg border border-line border-t-4 border-t-emerald-600 bg-white p-5 shadow-sm md:p-7 dark:border-slate-800 dark:border-t-emerald-400 dark:bg-slate-900">
+                <section aria-labelledby="ithead-history-tugas-heading" class="rounded-md border border-line bg-white p-5 md:p-7 dark:border-slate-800 dark:bg-slate-900">
                     <div class="border-b border-line pb-4 dark:border-slate-800">
                         <h2 id="ithead-history-tugas-heading" class="text-lg font-semibold text-ink lg:text-xl dark:text-white">
                             History Tugas
@@ -542,7 +717,7 @@
                 </section>
 
                 {{-- 3. Notifikasi: Menampilkan detail notifikasi -> Hapus notifikasi (validasi) --}}
-                <section aria-labelledby="ithead-notifikasi-heading" style="--stagger: 2" class="reveal-item rounded-lg border border-line border-t-4 border-t-amber-500 bg-white p-5 shadow-sm md:p-7 dark:border-slate-800 dark:border-t-amber-400 dark:bg-slate-900">
+                <section aria-labelledby="ithead-notifikasi-heading" class="rounded-md border border-line bg-white p-5 md:p-7 dark:border-slate-800 dark:bg-slate-900">
                     <div class="border-b border-line pb-4 dark:border-slate-800">
                         <h2 id="ithead-notifikasi-heading" class="text-lg font-semibold text-ink lg:text-xl dark:text-white">
                             Notifikasi
@@ -632,7 +807,7 @@
     @else
     {{-- Section 6: Welcoming & Larger Page Header per user request & spesifikasi-desain-ui.md --}}
     <x-slot name="header">
-        <div class="rounded-lg border border-line bg-white p-6 shadow-sm md:p-8 lg:p-10 dark:border-slate-800 dark:bg-slate-900">
+        <div class="rounded-md border border-line bg-white p-6 md:p-8 lg:p-10 dark:border-slate-800 dark:bg-slate-900">
             <div class="flex flex-col gap-6 border-b-2 border-primary pb-6 lg:flex-row lg:items-center lg:justify-between lg:pb-8 dark:border-sky-400">
                 <div class="space-y-3">
                     <div class="flex flex-wrap items-center gap-2.5">
@@ -654,12 +829,6 @@
                 </div>
 
                 <div class="flex shrink-0 items-center gap-3.5 self-start rounded-md border border-line bg-subtle px-5 py-4 lg:self-center dark:border-slate-700 dark:bg-slate-800/80">
-                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-indigo-50 text-[#4F46E5] dark:bg-slate-700 dark:text-indigo-300">
-                        <svg aria-hidden="true" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                            <rect x="3" y="5" width="18" height="16" rx="2" />
-                            <path stroke-linecap="round" d="M16 3v4M8 3v4M3 10h18" />
-                        </svg>
-                    </span>
                     <div>
                         <p class="text-xs font-medium text-ink-muted md:text-[13px] dark:text-slate-400">
                             Periode Akademik Aktif
@@ -691,7 +860,7 @@
             x-show="activeMenu !== 'dashboard'"
             x-cloak
             aria-live="polite"
-            class="rounded-lg border border-primary/30 bg-white p-5 shadow-sm md:p-7 dark:border-sky-400/40 dark:bg-slate-900"
+            class="rounded-md border border-primary/30 bg-white p-5 md:p-7 dark:border-sky-400/40 dark:bg-slate-900"
         >
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
@@ -716,125 +885,16 @@
             </div>
         </section>
 
-        {{-- Section 7: Kartu Statistik (4 cards inside 1 container) per spesifikasi-desain-ui.md --}}
-        <section aria-label="Ringkasan Statistik Semester Ini" class="rounded-lg border border-line bg-white p-4 shadow-sm md:p-6 dark:border-slate-800 dark:bg-slate-900">
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-5">
-                {{-- Card 1: Total Mata Kuliah Diampu --}}
-                <button
-                    type="button"
-                    x-on:click="selectFeature('jadwal', 'Jadwal Perkuliahan')"
-                    class="card-interactive group flex w-full flex-col justify-between rounded-md border border-line bg-white p-5 text-left hover:border-purple-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-700 dark:bg-slate-900 dark:hover:border-purple-400"
-                >
-                    <div class="flex items-start gap-4">
-                        <span class="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-md bg-purple-600/10 text-[#6D28D9] dark:bg-purple-500/20 dark:text-purple-300">
-                            <svg aria-hidden="true" class="h-9 w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                            </svg>
-                        </span>
-                        <div class="min-w-0 flex-1">
-                            <p class="text-xs text-ink-secondary lg:text-sm dark:text-slate-300">Total Mata Kuliah Diampu</p>
-                            <p class="mt-1 text-[30px] font-medium leading-none text-ink lg:text-[36px] dark:text-white">0</p>
-                            <p class="mt-1.5 text-xs text-ink-muted lg:text-[13px] dark:text-slate-400">Semester ini</p>
-                        </div>
-                    </div>
-
-                    <div class="mt-4 border-t border-line pt-4 dark:border-slate-700">
-                        <div class="flex items-center justify-between text-sm">
-                            <span class="text-ink dark:text-slate-200">Detail</span>
-                            <span class="font-medium text-[#6D28D9] group-hover:underline dark:text-purple-300">Lihat &rsaquo;</span>
-                        </div>
-                        <div class="mt-3 h-1 w-full rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#D946EF]"></div>
-                    </div>
-                </button>
-
-                {{-- Card 2: Total Mahasiswa Diajar --}}
-                <button
-                    type="button"
-                    x-on:click="selectFeature('data-mahasiswa', 'Data Mahasiswa')"
-                    class="card-interactive group flex w-full flex-col justify-between rounded-md border border-line bg-white p-5 text-left hover:border-blue-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-700 dark:bg-slate-900 dark:hover:border-sky-400"
-                >
-                    <div class="flex items-start gap-4">
-                        <span class="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-md bg-blue-600/10 text-[#1D4ED8] dark:bg-sky-500/20 dark:text-sky-300">
-                            <svg aria-hidden="true" class="h-9 w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                            </svg>
-                        </span>
-                        <div class="min-w-0 flex-1">
-                            <p class="text-xs text-ink-secondary lg:text-sm dark:text-slate-300">Total Mahasiswa Diajar</p>
-                            <p class="mt-1 text-[30px] font-medium leading-none text-ink lg:text-[36px] dark:text-white">0</p>
-                            <p class="mt-1.5 text-xs text-ink-muted lg:text-[13px] dark:text-slate-400">Semester ini</p>
-                        </div>
-                    </div>
-
-                    <div class="mt-4 border-t border-line pt-4 dark:border-slate-700">
-                        <div class="flex items-center justify-between text-sm">
-                            <span class="text-ink dark:text-slate-200">Detail</span>
-                            <span class="font-medium text-[#1D4ED8] group-hover:underline dark:text-sky-300">Lihat &rsaquo;</span>
-                        </div>
-                        <div class="mt-3 h-1 w-full rounded-full bg-gradient-to-r from-[#0EA5E9] to-[#2563EB]"></div>
-                    </div>
-                </button>
-
-                {{-- Card 3: Total SKS Diampu --}}
-                <button
-                    type="button"
-                    x-on:click="selectFeature('review-krs', 'Review & Approve KRS')"
-                    class="card-interactive group flex w-full flex-col justify-between rounded-md border border-line bg-white p-5 text-left hover:border-emerald-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-700 dark:bg-slate-900 dark:hover:border-emerald-400"
-                >
-                    <div class="flex items-start gap-4">
-                        <span class="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-md bg-emerald-600/10 text-[#047857] dark:bg-emerald-500/20 dark:text-emerald-300">
-                            <svg aria-hidden="true" class="h-9 w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                        </span>
-                        <div class="min-w-0 flex-1">
-                            <p class="text-xs text-ink-secondary lg:text-sm dark:text-slate-300">Total SKS Diampu</p>
-                            <p class="mt-1 text-[30px] font-medium leading-none text-ink lg:text-[36px] dark:text-white">0</p>
-                            <p class="mt-1.5 text-xs text-ink-muted lg:text-[13px] dark:text-slate-400">Semester ini</p>
-                        </div>
-                    </div>
-
-                    <div class="mt-4 border-t border-line pt-4 dark:border-slate-700">
-                        <div class="flex items-center justify-between text-sm">
-                            <span class="text-ink dark:text-slate-200">Detail</span>
-                            <span class="font-medium text-[#047857] group-hover:underline dark:text-emerald-300">Lihat &rsaquo;</span>
-                        </div>
-                        <div class="mt-3 h-1 w-full rounded-full bg-gradient-to-r from-[#10B981] to-[#14B8A6]"></div>
-                    </div>
-                </button>
-
-                {{-- Card 4: Total Materi Diunggah --}}
-                <button
-                    type="button"
-                    x-on:click="selectFeature('kelola-materi', 'Kelola Materi & Presensi')"
-                    class="card-interactive group flex w-full flex-col justify-between rounded-md border border-line bg-white p-5 text-left hover:border-rose-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-700 dark:bg-slate-900 dark:hover:border-rose-400"
-                >
-                    <div class="flex items-start gap-4">
-                        <span class="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-md bg-rose-600/10 text-[#BE123C] dark:bg-rose-500/20 dark:text-rose-300">
-                            <svg aria-hidden="true" class="h-9 w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                            </svg>
-                        </span>
-                        <div class="min-w-0 flex-1">
-                            <p class="text-xs text-ink-secondary lg:text-sm dark:text-slate-300">Total Materi Diunggah</p>
-                            <p class="mt-1 text-[30px] font-medium leading-none text-ink lg:text-[36px] dark:text-white">0</p>
-                            <p class="mt-1.5 text-xs text-ink-muted lg:text-[13px] dark:text-slate-400">Semester ini</p>
-                        </div>
-                    </div>
-
-                    <div class="mt-4 border-t border-line pt-4 dark:border-slate-700">
-                        <div class="flex items-center justify-between text-sm">
-                            <span class="text-ink dark:text-slate-200">Detail</span>
-                            <span class="font-medium text-[#BE123C] group-hover:underline dark:text-rose-300">Lihat &rsaquo;</span>
-                        </div>
-                        <div class="mt-3 h-1 w-full rounded-full bg-gradient-to-r from-[#F43F5E] to-[#EC4899]"></div>
-                    </div>
-                </button>
-            </div>
+        {{-- Statistik semester: data akademik belum terhubung, jadi angka tidak ditampilkan --}}
+        <section aria-label="Ringkasan Statistik Semester Ini" class="grid grid-cols-1 gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2 xl:grid-cols-4 dark:border-slate-800 dark:bg-slate-800">
+            <x-stat-tile label="Mata Kuliah Diampu" value="Belum tersedia" caption="Data semester belum terhubung" action="Lihat jadwal" x-on:click="selectFeature('jadwal', 'Jadwal Perkuliahan')" />
+            <x-stat-tile label="Mahasiswa Diajar" value="Belum tersedia" caption="Data semester belum terhubung" action="Lihat data mahasiswa" x-on:click="selectFeature('data-mahasiswa', 'Data Mahasiswa')" />
+            <x-stat-tile label="SKS Diampu" value="Belum tersedia" caption="Data semester belum terhubung" action="Review KRS" x-on:click="selectFeature('review-krs', 'Review & Approve KRS')" />
+            <x-stat-tile label="Materi Diunggah" value="Belum tersedia" caption="Data semester belum terhubung" action="Kelola materi" x-on:click="selectFeature('kelola-materi', 'Kelola Materi & Presensi')" />
         </section>
 
         {{-- Section 8: Jadwal Kuliah Hari Ini per spesifikasi-desain-ui.md --}}
-        <section aria-labelledby="jadwal-heading" class="rounded-lg border border-line bg-white p-5 shadow-sm lg:p-[30px] dark:border-slate-800 dark:bg-slate-900">
+        <section aria-labelledby="jadwal-heading" class="rounded-md border border-line bg-white p-5 lg:p-[30px] dark:border-slate-800 dark:bg-slate-900">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                     <h2 id="jadwal-heading" class="text-base font-medium text-ink lg:text-xl dark:text-white">
@@ -973,171 +1033,35 @@
             <div class="mt-5 h-1 w-full rounded-full bg-[#EEF2F7] dark:bg-slate-800"></div>
         </section>
 
-        {{-- Section 9: Presensi Mahasiswa & Kegiatan Perkuliahan --}}
-        <section aria-label="Presensi dan Kegiatan Perkuliahan" class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-[30px]">
-            {{-- Card 1: Presensi Mahasiswa --}}
-            <div class="flex flex-col justify-between rounded-lg border border-line bg-white p-[22px] shadow-sm lg:p-[30px] dark:border-slate-800 dark:bg-slate-900">
-                <div>
-                    <div class="flex items-start justify-between gap-4">
-                        <div>
-                            <h2 class="text-base font-medium text-ink lg:text-xl dark:text-white">
-                                Presensi Mahasiswa
-                            </h2>
-                            <p class="mt-1 text-[13px] text-ink-secondary lg:text-base dark:text-slate-300">
-                                Persentase kehadiran mahasiswa pada semester aktif.
-                            </p>
-                        </div>
-
-                        <div class="flex min-w-[78px] flex-col items-center justify-center rounded-sm border border-[#EDE9FE] bg-[#F5F3FF] px-3 py-2 text-[#6D28D9] dark:border-purple-800 dark:bg-purple-950 dark:text-purple-200">
-                            <span class="text-[11px] lg:text-[13px]">Kehadiran</span>
-                            <span class="text-lg font-semibold lg:text-2xl">0%</span>
-                        </div>
-                    </div>
-
-                    <div class="mt-6">
-                        <div class="flex items-center justify-between text-xs font-medium text-ink-secondary lg:text-sm dark:text-slate-300">
-                            <span>Progress</span>
-                            <span>0%</span>
-                        </div>
-                        <div
-                            role="progressbar"
-                            aria-label="Persentase kehadiran mahasiswa"
-                            aria-valuenow="0"
-                            aria-valuemin="0"
-                            aria-valuemax="100"
-                            class="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#EEF2F7] dark:bg-slate-800"
-                        >
-                            <div class="h-full w-0 rounded-full bg-[#6D28D9]"></div>
-                        </div>
-                        <p class="mt-2 text-xs text-ink-muted lg:text-[13px] dark:text-slate-300">
-                            Belum ada mahasiswa yang melakukan presensi
-                        </p>
-                    </div>
-                </div>
-
-                <div class="mt-6">
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                        <button
-                            type="button"
-                            x-on:click="selectFeature('kelola-materi', 'Kelola Materi & Presensi')"
-                            class="btn-interactive inline-flex h-12 items-center justify-center rounded-[10px] bg-[#6D28D9] px-5 text-sm font-semibold text-white hover:bg-[#5B21B6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6D28D9] focus-visible:ring-offset-2 lg:text-base"
-                        >
-                            Rekap Presensi
-                        </button>
-                        <span class="text-xs text-ink-muted lg:text-sm dark:text-slate-300">
-                            Lihat ringkasan &amp; detail
-                        </span>
-                    </div>
-                    <div class="mt-4 h-1 w-full rounded-full bg-gradient-to-r from-[#7C3AED] to-[#D946EF]"></div>
-                </div>
+        {{-- Presensi & kegiatan: modul akademik belum mengirim data, jadi tidak ada persentase yang ditampilkan --}}
+        <section aria-labelledby="perkuliahan-heading" class="rounded-md border border-line bg-white dark:border-slate-800 dark:bg-slate-900">
+            <div class="border-b border-line p-5 lg:px-7 dark:border-slate-800">
+                <h2 id="perkuliahan-heading" class="text-base font-semibold text-ink lg:text-lg dark:text-white">Presensi &amp; kegiatan perkuliahan</h2>
+                <p class="mt-1 text-sm text-ink-secondary dark:text-slate-300">Persentase kehadiran dan realisasi pertemuan akan muncul setelah modul akademik terhubung.</p>
             </div>
-
-            {{-- Card 2: Kegiatan Perkuliahan --}}
-            <div class="flex flex-col justify-between rounded-lg border border-[#FED7AA] bg-white p-[22px] shadow-sm lg:p-[30px] dark:border-orange-900/70 dark:bg-slate-900">
-                <div>
-                    <div class="flex items-start justify-between gap-4">
-                        <div>
-                            <h2 class="text-base font-medium text-ink lg:text-xl dark:text-white">
-                                Kegiatan Perkuliahan
-                            </h2>
-                            <p class="mt-1 text-[13px] text-ink-secondary lg:text-base dark:text-slate-300">
-                                Realisasi pertemuan perkuliahan hingga akhir semester.
-                            </p>
-                        </div>
-
-                        <div class="flex min-w-[78px] flex-col items-center justify-center rounded-sm border border-[#FFEDD5] bg-[#FFF7ED] px-3 py-2 text-[#C2410C] dark:border-orange-800 dark:bg-orange-950 dark:text-orange-200">
-                            <span class="text-[11px] lg:text-[13px]">Terlaksana</span>
-                            <span class="text-lg font-semibold lg:text-2xl">0%</span>
-                        </div>
-                    </div>
-
-                    <div class="mt-6">
-                        <div class="flex items-center justify-between text-xs font-medium text-ink-secondary lg:text-sm dark:text-slate-300">
-                            <span>Progress</span>
-                            <span>0%</span>
-                        </div>
-                        <div
-                            role="progressbar"
-                            aria-label="Persentase kegiatan perkuliahan terlaksana"
-                            aria-valuenow="0"
-                            aria-valuemin="0"
-                            aria-valuemax="100"
-                            class="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#EEF2F7] dark:bg-slate-800"
-                        >
-                            <div class="h-full w-0 rounded-full bg-[#C2410C]"></div>
-                        </div>
-                        <p class="mt-2 text-xs text-ink-muted lg:text-[13px] dark:text-slate-300">
-                            Belum ada kegiatan perkuliahan
-                        </p>
-                    </div>
+            <dl class="grid grid-cols-1 gap-px bg-line sm:grid-cols-2 dark:bg-slate-800">
+                <div class="bg-white p-5 lg:px-7 dark:bg-slate-900">
+                    <dt class="text-sm font-medium text-ink-secondary dark:text-slate-300">Kehadiran mahasiswa</dt>
+                    <dd class="mt-1 text-sm text-ink dark:text-slate-100">Belum ada mahasiswa yang melakukan presensi.</dd>
+                    <dd class="mt-4">
+                        <button type="button" x-on:click="selectFeature('kelola-materi', 'Kelola Materi & Presensi')" class="inline-flex min-h-[44px] items-center rounded-md border border-slate-500 bg-white px-4 text-sm font-semibold text-ink transition-colors hover:bg-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-400 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800">Rekap presensi</button>
+                    </dd>
                 </div>
-
-                <div class="mt-6">
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                        <button
-                            type="button"
-                            x-on:click="selectFeature('input-rps', 'Input RPS')"
-                            class="btn-interactive inline-flex h-12 items-center justify-center rounded-[10px] bg-[#C2410C] px-5 text-sm font-semibold text-white hover:bg-[#9A3412] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C2410C] focus-visible:ring-offset-2 lg:text-base"
-                        >
-                            Lihat Detail
-                        </button>
-                        <span class="text-xs text-ink-muted lg:text-sm dark:text-slate-300">
-                            Pantau realisasi pertemuan
-                        </span>
-                    </div>
-                    <div class="mt-4 h-1 w-full rounded-full bg-gradient-to-r from-[#F97316] to-[#F59E0B]"></div>
+                <div class="bg-white p-5 lg:px-7 dark:bg-slate-900">
+                    <dt class="text-sm font-medium text-ink-secondary dark:text-slate-300">Pertemuan terlaksana</dt>
+                    <dd class="mt-1 text-sm text-ink dark:text-slate-100">Belum ada kegiatan perkuliahan tercatat.</dd>
+                    <dd class="mt-4">
+                        <button type="button" x-on:click="selectFeature('input-rps', 'Input RPS')" class="inline-flex min-h-[44px] items-center rounded-md border border-slate-500 bg-white px-4 text-sm font-semibold text-ink transition-colors hover:bg-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-400 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800">Buka Input RPS</button>
+                    </dd>
                 </div>
-            </div>
+            </dl>
         </section>
 
-        {{-- Section 10: Quick Action (3 shortcut cards) per spesifikasi-desain-ui.md --}}
-        <section aria-label="Pintasan Cepat" class="grid grid-cols-1 gap-5 md:grid-cols-3 lg:gap-[30px]">
-            <a
-                href="#input-nilai"
-                x-on:click.prevent="selectFeature('input-nilai', 'Input Nilai')"
-                class="card-interactive flex h-[130px] flex-col items-center justify-center rounded-md border border-line bg-white p-4 text-center shadow-sm hover:border-purple-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:h-[155px] dark:border-slate-800 dark:bg-slate-900 dark:hover:border-purple-400"
-            >
-                <span class="mb-3 flex h-[52px] w-[52px] items-center justify-center rounded-md bg-purple-600/10 text-[#6B21A8] dark:bg-purple-500/20 dark:text-purple-300">
-                    <svg aria-hidden="true" class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                    </svg>
-                </span>
-                <span class="text-lg font-medium text-[#6B21A8] lg:text-[22px] dark:text-purple-300">
-                    Input Nilai
-                </span>
-            </a>
-
-            <a
-                href="#kelola-materi"
-                x-on:click.prevent="selectFeature('kelola-materi', 'Kelola Materi & Presensi')"
-                class="card-interactive flex h-[130px] flex-col items-center justify-center rounded-md border border-line bg-white p-4 text-center shadow-sm hover:border-orange-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:h-[155px] dark:border-slate-800 dark:bg-slate-900 dark:hover:border-orange-400"
-            >
-                <span class="mb-3 flex h-[52px] w-[52px] items-center justify-center rounded-md bg-orange-600/10 text-[#C2410C] dark:bg-orange-500/20 dark:text-orange-300">
-                    <svg aria-hidden="true" class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <rect x="2" y="3" width="20" height="14" rx="2" />
-                        <path stroke-linecap="round" d="M8 21h8M12 17v4" />
-                    </svg>
-                </span>
-                <span class="text-lg font-medium text-[#C2410C] lg:text-[22px] dark:text-orange-300">
-                    Kelola Materi
-                </span>
-            </a>
-
-            <a
-                href="#laporan-bkd"
-                x-on:click.prevent="selectFeature('laporan-bkd', 'Generate Laporan BKD')"
-                class="card-interactive flex h-[130px] flex-col items-center justify-center rounded-md border border-line bg-white p-4 text-center shadow-sm hover:border-teal-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:h-[155px] dark:border-slate-800 dark:bg-slate-900 dark:hover:border-teal-400"
-            >
-                <span class="mb-3 flex h-[52px] w-[52px] items-center justify-center rounded-md bg-teal-600/10 text-[#1F6E7A] dark:bg-teal-500/20 dark:text-teal-300">
-                    <svg aria-hidden="true" class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                </span>
-                <span class="text-lg font-medium text-[#1F6E7A] lg:text-[22px] dark:text-teal-300">
-                    Laporan BKD
-                </span>
-            </a>
-        </section>
+        <nav aria-label="Pintasan cepat" class="flex flex-wrap gap-3">
+            <button type="button" x-on:click="selectFeature('input-nilai', 'Input Nilai')" class="inline-flex min-h-[44px] items-center rounded-md bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300">Input nilai</button>
+            <button type="button" x-on:click="selectFeature('kelola-materi', 'Kelola Materi & Presensi')" class="inline-flex min-h-[44px] items-center rounded-md border border-slate-500 bg-white px-4 text-sm font-semibold text-ink transition-colors hover:bg-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-400 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800">Kelola materi</button>
+            <button type="button" x-on:click="selectFeature('laporan-bkd', 'Generate Laporan BKD')" class="inline-flex min-h-[44px] items-center rounded-md border border-slate-500 bg-white px-4 text-sm font-semibold text-ink transition-colors hover:bg-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-400 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800">Laporan BKD</button>
+        </nav>
     </div>
     @endif
 </x-app-layout>

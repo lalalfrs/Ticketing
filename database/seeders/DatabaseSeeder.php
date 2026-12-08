@@ -39,7 +39,7 @@ class DatabaseSeeder extends Seeder
                 'password' => Hash::make('password123'),
             ],
             [
-                'name' => 'Dewan (Kepala KSR)',
+                'name' => 'Kepala KSR',
                 'username' => 'dewan',
                 'email' => 'dewan@ticketing.test',
                 'role' => User::ROLE_DEWAN,
@@ -64,5 +64,7 @@ class DatabaseSeeder extends Seeder
                 $user->forceFill(['email_verified_at' => now()])->save();
             }
         }
+
+        $this->call(ApplicationSeeder::class);
     }
 }

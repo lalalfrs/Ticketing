@@ -98,7 +98,7 @@ class ProfileController extends Controller
             ],
             'staff' => [
                 'label' => 'Staf Ticketing & Akademik',
-                'scope' => 'Pantau tiket layanan mahasiswa, jadwal perkuliahan harian, serta materi dan presensi.',
+                'scope' => 'Pantau ticket layanan mahasiswa, jadwal perkuliahan harian, serta materi dan presensi.',
             ],
             default => [
                 'label' => 'Pengguna Internal',

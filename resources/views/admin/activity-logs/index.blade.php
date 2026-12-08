@@ -2,7 +2,7 @@
     <x-slot name="header">
         <x-page-banner
             title="Activity Logs"
-            subtitle="Pilih aktivitas yang ingin dilihat: progres tiket, aktivitas login dan logout user, atau history ticket."
+            subtitle="Pilih aktivitas yang ingin dilihat: progres ticket, aktivitas login dan logout user, atau history ticket."
             badge="Administrator"
         >
             <x-slot name="actions">
@@ -18,7 +18,7 @@
 
     <div class="space-y-6 lg:space-y-8">
         {{-- Pilih aktivitas yang ingin dilihat (3 exact branches from flowchart) --}}
-        <section aria-labelledby="pilih-aktivitas-heading" class="rounded-lg border border-line bg-white p-5 shadow-sm md:p-6 dark:border-slate-800 dark:bg-slate-900">
+        <section aria-labelledby="pilih-aktivitas-heading" class="rounded-md border border-line bg-white p-5 md:p-6 dark:border-slate-800 dark:bg-slate-900">
             <h2 id="pilih-aktivitas-heading" class="text-base font-semibold text-ink lg:text-lg dark:text-white">
                 Pilih Aktivitas yang Ingin Dilihat
             </h2>
@@ -28,8 +28,8 @@
                     href="{{ route('admin.tickets.tracking') }}"
                     class="btn-interactive flex min-h-[56px] flex-col justify-center rounded-md border border-slate-400 bg-subtle px-4 py-3 hover:border-primary hover:bg-primary-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-600 dark:bg-slate-800 dark:hover:border-sky-400 dark:hover:bg-slate-700"
                 >
-                    <span class="text-sm font-semibold text-primary dark:text-sky-300">Progres Tiket</span>
-                    <span class="mt-0.5 text-xs text-slate-600 dark:text-slate-300">Lihat semua progres tiket yang ada</span>
+                    <span class="text-sm font-semibold text-primary dark:text-sky-300">Progres Ticket</span>
+                    <span class="mt-0.5 text-xs text-slate-600 dark:text-slate-300">Lihat semua progres ticket yang ada</span>
                 </a>
 
                 <div
@@ -45,13 +45,13 @@
                     class="btn-interactive flex min-h-[56px] flex-col justify-center rounded-md border border-slate-400 bg-subtle px-4 py-3 hover:border-primary hover:bg-primary-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-600 dark:bg-slate-800 dark:hover:border-sky-400 dark:hover:bg-slate-700"
                 >
                     <span class="text-sm font-semibold text-primary dark:text-sky-300">History Ticket</span>
-                    <span class="mt-0.5 text-xs text-slate-600 dark:text-slate-300">Lihat seluruh tiket yang pernah dibuat</span>
+                    <span class="mt-0.5 text-xs text-slate-600 dark:text-slate-300">Lihat seluruh ticket yang pernah dibuat</span>
                 </a>
             </div>
         </section>
 
         {{-- Aktivitas login dan logout user --}}
-        <section aria-labelledby="log-auth-heading" class="rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 dark:border-slate-800 dark:bg-slate-900">
+        <section aria-labelledby="log-auth-heading" class="rounded-md border border-line bg-white p-5 md:p-7 dark:border-slate-800 dark:bg-slate-900">
             <div class="border-b border-line pb-4 dark:border-slate-800">
                 <h2 id="log-auth-heading" class="text-lg font-semibold text-ink lg:text-xl dark:text-white">
                     Aktivitas Login dan Logout User

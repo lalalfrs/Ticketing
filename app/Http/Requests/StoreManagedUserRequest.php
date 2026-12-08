@@ -29,7 +29,13 @@ class StoreManagedUserRequest extends FormRequest
                 Rule::unique(User::class, 'username'),
             ],
             'password' => ['required', 'string', 'min:8', 'max:255'],
-            'role' => ['required', 'string', Rule::in([User::ROLE_ADMIN, User::ROLE_STAFF, User::ROLE_USER])],
+            'role' => ['required', 'string', Rule::in([
+                User::ROLE_ADMIN,
+                User::ROLE_HEAD_OF_IT,
+                User::ROLE_DEWAN,
+                User::ROLE_STAFF,
+                User::ROLE_USER,
+            ])],
         ];
     }
 

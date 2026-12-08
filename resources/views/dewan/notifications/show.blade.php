@@ -1,9 +1,9 @@
-<x-app-layout title="Detail Notifikasi Dewan">
+<x-app-layout title="Detail Notifikasi Kepala KSR">
     <x-slot name="header">
         <x-page-banner
             title="Detail Notifikasi"
-            subtitle="Informasi lengkap notifikasi yang diterima Dewan."
-            badge="Dewan (Kepala KSR)"
+            subtitle="Informasi lengkap notifikasi yang diterima Kepala KSR."
+            badge="Kepala KSR"
         >
             <x-slot name="actions">
                 <a
@@ -16,10 +16,10 @@
         </x-page-banner>
     </x-slot>
 
-    <section aria-labelledby="dewan-detail-notif-heading" class="rounded-lg border border-line bg-white p-5 shadow-sm md:p-7 dark:border-slate-800 dark:bg-slate-900">
+    <section aria-labelledby="dewan-detail-notif-heading" class="rounded-md border border-line bg-white p-5 md:p-7 dark:border-slate-800 dark:bg-slate-900">
         <div class="border-b border-line pb-4 dark:border-slate-800">
             <h2 id="dewan-detail-notif-heading" class="text-lg font-semibold text-ink lg:text-xl dark:text-white">
-                {{ $notification->ticket?->ticket_code ? 'Notifikasi Tiket '.$notification->ticket->ticket_code : 'Detail Notifikasi' }}
+                {{ $notification->ticket?->ticket_code ? 'Notifikasi Ticket '.$notification->ticket->ticket_code : 'Detail Notifikasi' }}
             </h2>
         </div>
 
@@ -38,7 +38,7 @@
 
             @if ($notification->ticket)
                 <div class="rounded-md border border-line bg-subtle p-4 md:col-span-2 dark:border-slate-700 dark:bg-slate-800/70">
-                    <dt class="text-xs font-medium text-slate-600 dark:text-slate-300">Tiket Terkait</dt>
+                    <dt class="text-xs font-medium text-slate-600 dark:text-slate-300">Ticket Terkait</dt>
                     <dd class="mt-1 text-sm font-semibold text-ink md:text-base dark:text-white">
                         {{ $notification->ticket->ticket_code }} ({{ $notification->ticket->title }})
                     </dd>

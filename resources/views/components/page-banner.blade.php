@@ -5,7 +5,40 @@
     'meta' => null,
 ])
 
-<div class="institutional-banner relative overflow-hidden rounded-lg border border-[#1E3A8A] border-b-4 border-b-amber-400 p-5 text-white shadow-md md:p-7 lg:p-8 dark:border-slate-700 dark:border-b-amber-400">
+@if (Auth::user()?->isStaff())
+    <div class="flex flex-col gap-3 border-b border-ws-light-border pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-ws-border">
+        <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+                <h1 class="text-lg font-semibold tracking-tight text-mnc-navy dark:text-slate-100">
+                    {{ $title }}
+                </h1>
+                @if ($badge)
+                    <span class="inline-flex items-center rounded-ws-md border border-ws-light-border bg-white px-2 py-0.5 text-xs font-medium text-mnc-navy dark:border-ws-border dark:bg-ws-surface dark:text-sky-300">
+                        {{ $badge }}
+                    </span>
+                @endif
+                @if ($meta)
+                    <span class="inline-flex items-center rounded-ws-md border border-ws-light-border bg-ws-light-hover px-2 py-0.5 font-mono text-xs text-mnc-navy dark:border-ws-border dark:bg-ws-surface dark:text-sky-300">
+                        {{ $meta }}
+                    </span>
+                @endif
+            </div>
+
+            @if ($subtitle)
+                <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                    {{ $subtitle }}
+                </p>
+            @endif
+        </div>
+
+        @isset($actions)
+            <div class="flex shrink-0 flex-wrap items-center gap-2">
+                {{ $actions }}
+            </div>
+        @endisset
+    </div>
+@else
+<div class="institutional-banner relative overflow-hidden rounded-md border border-[#1E3A8A] border-b-4 border-b-amber-400 p-5 text-white md:p-7 dark:border-slate-700 dark:border-b-amber-400">
     {{-- Subtle heraldic MNC Eagle watermark on the right side --}}
     <svg
         aria-hidden="true"
@@ -61,3 +94,4 @@
         </div>
     @endisset
 </div>
+@endif

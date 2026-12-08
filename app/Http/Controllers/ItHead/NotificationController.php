@@ -10,9 +10,10 @@ use Illuminate\View\View;
 
 class NotificationController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         $notifications = TicketNotification::query()
+            ->forUser($request->user())
             ->with(['ticket', 'sender'])
             ->latest('sent_at')
             ->get();
