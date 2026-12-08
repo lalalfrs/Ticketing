@@ -199,25 +199,6 @@
                                 </kbd>
                             </form>
 
-                            {{-- Compact Flat Theme Toggle --}}
-                            <button
-                                type="button"
-                                role="switch"
-                                x-on:click="toggleTheme()"
-                                x-bind:aria-checked="dark.toString()"
-                                x-bind:aria-label="dark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'"
-                                title="Ubah tema"
-                                class="btn-interactive inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-ws-md border border-ws-light-border bg-white text-mnc-navy hover:bg-ws-light-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:border-ws-border dark:bg-ws-surface dark:text-sky-300 dark:hover:bg-ws-hover dark:focus-visible:ring-sky-400"
-                            >
-                                <svg x-show="dark" x-cloak aria-hidden="true" class="h-4 w-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                    <circle cx="12" cy="12" r="4" />
-                                    <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
-                                </svg>
-                                <svg x-show="!dark" aria-hidden="true" class="h-4 w-4 text-mnc-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
-                                </svg>
-                            </button>
-
                             {{-- Compact User Profile Pill & Dropdown --}}
                             <div class="relative" x-on:click.outside="userMenuOpen = false">
                                 <button
@@ -299,6 +280,9 @@
                                     </div>
                                 </div>
                             </div>
+
+                            {{-- Tombol toggle Dark/Light Mode MNC Eagle seperti sebelumnya --}}
+                            <x-theme-toggle />
                         </div>
                     </header>
 
