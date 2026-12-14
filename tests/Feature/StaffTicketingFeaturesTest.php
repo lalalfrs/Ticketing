@@ -67,7 +67,7 @@ class StaffTicketingFeaturesTest extends TestCase
 
         $this->actingAs($staff)->get('/staff/service-katalog')->assertNotFound();
 
-        $sia = Application::query()->where('name', 'SIA')->firstOrFail();
+        $sia = Application::query()->where('name', 'Sistem Informasi Akademik')->firstOrFail();
 
         $this->actingAs($staff)
             ->post('/staff/membuat-tiket', [
@@ -85,14 +85,14 @@ class StaffTicketingFeaturesTest extends TestCase
         $this->assertSame('Sedang diajukan kepada Kepala Staff IT', $ticket->progress_note);
         $this->assertSame(Ticket::CATEGORY_BANTUAN_ERP, $ticket->service_category);
         $this->assertSame($sia->id, $ticket->application_id);
-        $this->assertSame('SIA', $ticket->application_name);
+        $this->assertSame('Sistem Informasi Akademik', $ticket->application_name);
 
         $this->actingAs($staff)
             ->get('/staff/membuat-tiket')
             ->assertOk()
             ->assertSee('Kendala akses jadwal kuliah di SIA')
             ->assertSee('Bantuan ERP')
-            ->assertSee('Aplikasi: SIA')
+            ->assertSee('Aplikasi: Sistem Informasi Akademik')
             ->assertSee('Sedang Diajukan kepada Kepala Staff IT');
     }
 
@@ -256,7 +256,7 @@ class StaffTicketingFeaturesTest extends TestCase
         $this->actingAs($user)->get('/staff/akun')->assertOk();
         $this->actingAs($user)->get('/staff/notifikasi')->assertOk();
 
-        $sik = Application::query()->where('name', 'SIK')->firstOrFail();
+        $sik = Application::query()->where('name', 'Sistem Informasi Keuangan')->firstOrFail();
 
         $this->actingAs($user)
             ->post('/staff/membuat-tiket', [

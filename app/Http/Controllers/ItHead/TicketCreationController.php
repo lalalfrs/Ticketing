@@ -23,7 +23,7 @@ class TicketCreationController extends Controller
             ->get();
 
         $applications = Application::query()
-            ->orderBy('name')
+            ->orderBy('id')
             ->get(['id', 'name', 'description']);
 
         return view('it-head.tickets.create', [

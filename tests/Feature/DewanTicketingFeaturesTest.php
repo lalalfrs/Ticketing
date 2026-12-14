@@ -242,7 +242,7 @@ class DewanTicketingFeaturesTest extends TestCase
         $itHead = User::factory()->create(['username' => 'HeadOfIT', 'role' => User::ROLE_HEAD_OF_IT]);
         $dewan = $this->createDewan();
 
-        $website = Application::query()->where('name', 'Website Utama')->firstOrFail();
+        $website = Application::query()->where('name', 'Sistem MNCU Press')->firstOrFail();
 
         $this->actingAs($itHead)
             ->post(route('it-head.tickets.store'), [

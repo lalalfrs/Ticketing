@@ -25,7 +25,7 @@ class ApplicationController extends Controller
                         ->orWhere('description', 'like', $like);
                 });
             })
-            ->orderBy('name')
+            ->orderBy('id')
             ->get();
 
         $totalApplications = Application::query()->count();
@@ -80,7 +80,7 @@ class ApplicationController extends Controller
                         ->orWhere('description', 'like', $like);
                 });
             })
-            ->orderBy('name')
+            ->orderBy('id')
             ->get(['id', 'name', 'description']);
 
         return response()->json([

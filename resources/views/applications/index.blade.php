@@ -48,11 +48,11 @@
         </div>
     @endif
 
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
-        {{-- Form Tambah Aplikasi --}}
+    <div class="space-y-6 lg:space-y-8">
+        {{-- Form Tambah Aplikasi (Full Width) --}}
         <section
             aria-labelledby="tambah-aplikasi-heading"
-            class="rounded-md border border-line bg-white p-5 md:p-7 lg:col-span-4 dark:border-slate-800 dark:bg-slate-900"
+            class="w-full rounded-md border border-line bg-white p-5 md:p-7 dark:border-slate-800 dark:bg-slate-900"
         >
             <div class="border-b border-line pb-4 dark:border-slate-800">
                 <h2 id="tambah-aplikasi-heading" class="text-lg font-semibold text-ink lg:text-xl dark:text-white">
@@ -78,7 +78,7 @@
                         required
                         maxlength="100"
                         autocomplete="off"
-                        placeholder="Contoh: SIMPEG, LMS, E-Library"
+                        placeholder="Contoh: Sistem Informasi Perpustakaan, Sistem E-Learning"
                         class="mt-1.5 block min-h-[44px] w-full rounded-sm border border-slate-500 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-slate-500 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary dark:border-slate-400 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-sky-400 dark:focus:ring-sky-400"
                     />
                     <x-input-error class="mt-2" :messages="$errors->get('name')" />
@@ -108,10 +108,10 @@
             </form>
         </section>
 
-        {{-- Daftar Aplikasi + Search + Edit/Delete --}}
+        {{-- Daftar Aplikasi + Search + Edit/Delete (Di bawah form, full width) --}}
         <section
             aria-labelledby="daftar-aplikasi-heading"
-            class="rounded-md border border-line bg-white p-5 md:p-7 lg:col-span-8 dark:border-slate-800 dark:bg-slate-900"
+            class="w-full rounded-md border border-line bg-white p-5 md:p-7 dark:border-slate-800 dark:bg-slate-900"
         >
             <div class="flex flex-col gap-4 border-b border-line pb-4 sm:flex-row sm:items-end sm:justify-between dark:border-slate-800">
                 <div>
@@ -131,7 +131,7 @@
                         type="search"
                         value="{{ $search }}"
                         placeholder="Cari nama atau deskripsi..."
-                        class="block min-h-[44px] min-w-0 flex-1 rounded-sm border border-slate-500 bg-white px-3.5 py-2 text-sm text-ink placeholder:text-slate-500 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary sm:w-56 dark:border-slate-400 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-sky-400 dark:focus:ring-sky-400"
+                        class="block min-h-[44px] min-w-0 flex-1 rounded-sm border border-slate-500 bg-white px-3.5 py-2 text-sm text-ink placeholder:text-slate-500 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary sm:w-72 dark:border-slate-400 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-sky-400 dark:focus:ring-sky-400"
                     />
                     <button
                         type="submit"
@@ -156,7 +156,7 @@
                         Belum ada aplikasi yang terdaftar.
                     </p>
                     <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                        Isi formulir Tambah Aplikasi Baru di samping agar pengguna dapat memilih aplikasi saat membuat ticket.
+                        Isi formulir Tambah Aplikasi Baru di atas agar pengguna dapat memilih aplikasi saat membuat ticket.
                     </p>
                 </div>
             @elseif ($applications->isEmpty())
@@ -178,19 +178,27 @@
                 <div class="mt-5 space-y-3">
                     @foreach ($applications as $application)
                         <article class="flex flex-col gap-4 rounded-md border border-line bg-subtle p-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700 dark:bg-slate-800/70">
-                            <div class="min-w-0 space-y-1">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <h3 class="break-words text-base font-semibold text-ink dark:text-white">
-                                        {{ $application->name }}
-                                    </h3>
-                                    <span class="inline-flex rounded-sm border border-primary/30 bg-primary-soft px-2 py-0.5 text-xs font-medium text-primary dark:border-sky-400/40 dark:bg-slate-700 dark:text-sky-300">
-                                        {{ $application->tickets_count }} ticket terkait
-                                    </span>
-                                </div>
+                            <div class="flex min-w-0 items-start gap-3.5">
+                                <span
+                                    aria-hidden="true"
+                                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary font-mono text-xs font-semibold tabular-nums text-white dark:bg-[#1D4ED8]/35 dark:text-sky-200"
+                                >
+                                    {{ $loop->iteration }}
+                                </span>
+                                <div class="min-w-0 space-y-1">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <h3 class="break-words text-base font-semibold text-ink dark:text-white">
+                                            {{ $application->name }}
+                                        </h3>
+                                        <span class="inline-flex rounded-sm border border-primary/30 bg-primary-soft px-2 py-0.5 text-xs font-medium text-primary dark:border-sky-400/40 dark:bg-slate-700 dark:text-sky-300">
+                                            {{ $application->tickets_count }} ticket terkait
+                                        </span>
+                                    </div>
 
-                                <p class="break-words text-sm text-ink-secondary dark:text-slate-300">
-                                    {{ $application->description ?: 'Tidak ada deskripsi tambahan.' }}
-                                </p>
+                                    <p class="break-words text-sm text-ink-secondary dark:text-slate-300">
+                                        {{ $application->description ?: 'Tidak ada deskripsi tambahan.' }}
+                                    </p>
+                                </div>
                             </div>
 
                             <div class="flex shrink-0 flex-wrap items-center gap-2">

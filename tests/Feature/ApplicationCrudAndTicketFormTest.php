@@ -14,8 +14,27 @@ class ApplicationCrudAndTicketFormTest extends TestCase
 
     public function test_default_applications_are_seeded_by_migration(): void
     {
-        foreach (['SIA', 'SIK', 'Website Utama', 'PMB', 'DLL'] as $name) {
+        $expectedSystems = [
+            'Sistem Penerimaan Mahasiswa Baru',
+            'Sistem Informasi Akademik',
+            'Sistem Informasi HRIS',
+            'Sistem Informasi Keuangan',
+            'Sistem Informasi Task Management',
+            'Sistem Informasi Kedosenan Terpadu',
+            'Sistem Informasi Kemahasiswaan & Alumni',
+            'Sistem Informasi Kemitraan',
+            'Sistem Informasi Penjaminan Mutu',
+            'Sistem Informasi Riset & Inovasi',
+            'Sistem MNCU Press',
+            'Sistem Job Match',
+        ];
+
+        foreach ($expectedSystems as $name) {
             $this->assertDatabaseHas('applications', ['name' => $name]);
+        }
+
+        foreach (['SIA', 'SIK', 'Website Utama', 'PMB', 'DLL'] as $legacyName) {
+            $this->assertDatabaseMissing('applications', ['name' => $legacyName]);
         }
     }
 
@@ -137,7 +156,7 @@ class ApplicationCrudAndTicketFormTest extends TestCase
         $staff = User::factory()->create(['username' => 'staff', 'role' => User::ROLE_STAFF]);
         $user = User::factory()->create(['username' => 'user', 'role' => User::ROLE_USER]);
         $dewan = User::factory()->create(['username' => 'dewan', 'role' => User::ROLE_DEWAN]);
-        $sia = Application::query()->where('name', 'SIA')->firstOrFail();
+        $sia = Application::query()->where('name', 'Sistem Informasi Akademik')->firstOrFail();
 
         foreach ([$staff, $user, $dewan] as $actor) {
             $this->actingAs($actor)->get('/manajemen-aplikasi')->assertForbidden();
@@ -148,7 +167,7 @@ class ApplicationCrudAndTicketFormTest extends TestCase
             $this->actingAs($actor)
                 ->getJson('/aplikasi/daftar?q=SIA')
                 ->assertOk()
-                ->assertJsonFragment(['name' => 'SIA']);
+                ->assertJsonFragment(['name' => 'Sistem Informasi Akademik']);
         }
     }
 
@@ -157,7 +176,7 @@ class ApplicationCrudAndTicketFormTest extends TestCase
         $admin = User::factory()->create(['username' => 'admin', 'role' => User::ROLE_ADMIN]);
         $staff = User::factory()->create(['username' => 'staff', 'role' => User::ROLE_STAFF]);
         $itHead = User::factory()->create(['username' => 'HeadOfIT', 'role' => User::ROLE_HEAD_OF_IT]);
-        $sia = Application::query()->where('name', 'SIA')->firstOrFail();
+        $sia = Application::query()->where('name', 'Sistem Informasi Akademik')->firstOrFail();
 
         $this->actingAs($staff)->post('/staff/membuat-tiket', [
             'service_category' => Ticket::CATEGORY_BANTUAN_ERP,
@@ -198,7 +217,7 @@ class ApplicationCrudAndTicketFormTest extends TestCase
     {
         $staff = User::factory()->create(['username' => 'staff', 'role' => User::ROLE_STAFF]);
         $otherStaff = User::factory()->create(['username' => 'staff2', 'role' => User::ROLE_STAFF]);
-        $sia = Application::query()->where('name', 'SIA')->firstOrFail();
+        $sia = Application::query()->where('name', 'Sistem Informasi Akademik')->firstOrFail();
 
         $ownTicket = Ticket::factory()->create([
             'user_id' => $staff->id,
@@ -221,7 +240,7 @@ class ApplicationCrudAndTicketFormTest extends TestCase
             ->assertOk()
             ->assertSee('Detail Ticket TKT-STF-01')
             ->assertSee('Detail tiket milik staff')
-            ->assertSee('SIA')
+            ->assertSee('Sistem Informasi Akademik')
             ->assertSee('Complex')
             ->assertSee('Komentar Penyelesaian');
 

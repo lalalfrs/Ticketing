@@ -259,7 +259,7 @@ class ItHeadTicketingFeaturesTest extends TestCase
     {
         $itHead = User::factory()->create(['username' => 'HeadOfIT', 'role' => User::ROLE_HEAD_OF_IT]);
 
-        $pmb = Application::query()->where('name', 'PMB')->firstOrFail();
+        $pmb = Application::query()->where('name', 'Sistem Penerimaan Mahasiswa Baru')->firstOrFail();
 
         $this->actingAs($itHead)
             ->post('/it-head/pembuatan-tiket', [
@@ -274,7 +274,7 @@ class ItHeadTicketingFeaturesTest extends TestCase
         $ticket = Ticket::query()->where('user_id', $itHead->id)->firstOrFail();
         $this->assertSame('Audit integrasi pendaftaran PMB', $ticket->title);
         $this->assertSame($pmb->id, $ticket->application_id);
-        $this->assertSame('PMB', $ticket->application_name);
+        $this->assertSame('Sistem Penerimaan Mahasiswa Baru', $ticket->application_name);
         $this->assertSame(Ticket::STATUS_PENDING_KSR, $ticket->status);
         $this->assertNotNull($ticket->it_head_decided_at);
 

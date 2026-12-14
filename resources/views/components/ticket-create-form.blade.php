@@ -12,12 +12,13 @@
     $resolvedCategory = old('service_category', $selectedCategory);
     $resolvedApplicationId = old('application_id');
     $applicationsPayload = $applications
-        ->map(fn ($app): array => [
+        ->values()
+        ->map(fn ($app, int $idx): array => [
             'id' => (int) $app->id,
+            'number' => $idx + 1,
             'name' => (string) $app->name,
             'description' => (string) ($app->description ?? ''),
         ])
-        ->values()
         ->all();
     $canManageApplications = Auth::user()?->isAdmin() || Auth::user()?->isHeadOfIt();
     $categoryDescriptions = [
@@ -180,8 +181,9 @@
                     }
                     const payload = await response.json();
                     if (Array.isArray(payload.applications)) {
-                        this.applications = payload.applications.map((item) => ({
+                        this.applications = payload.applications.map((item, idx) => ({
                             id: Number(item.id),
+                            number: idx + 1,
                             name: String(item.name || ''),
                             description: String(item.description || ''),
                         }));
@@ -271,7 +273,7 @@
                 <div
                     x-ref="modalPanel"
                     x-on:keydown.tab="trapFocus($event)"
-                    class="relative z-10 flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-lg border border-line bg-white shadow-xl sm:max-w-lg sm:rounded-md dark:border-slate-700 dark:bg-slate-900"
+                    class="relative z-10 flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-lg border border-line bg-white shadow-xl sm:max-w-2xl sm:rounded-md dark:border-slate-700 dark:bg-slate-900"
                 >
                     {{-- Header Modal --}}
                     <div class="flex items-start justify-between gap-3 border-b border-line px-5 py-4 dark:border-slate-800">
@@ -318,7 +320,7 @@
                                     type="search"
                                     x-model="query"
                                     autocomplete="off"
-                                    placeholder="Cari SIA, SIK, Website Utama, PMB..."
+                                    placeholder="Cari Sistem Informasi Akademik, HRIS, MNCU Press..."
                                     class="block min-h-[44px] w-full rounded-sm border border-slate-500 bg-white pl-9 pr-3 text-sm text-ink placeholder:text-slate-500 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary dark:border-slate-400 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-sky-400 dark:focus:ring-sky-400"
                                 />
                             </div>
@@ -405,9 +407,9 @@
                             x-show="!loading && filteredApplications.length > 0"
                             role="listbox"
                             aria-label="Daftar aplikasi"
-                            class="space-y-2"
+                            class="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
                         >
-                            <template x-for="app in filteredApplications" :key="app.id">
+                            <template x-for="(app, idx) in filteredApplications" :key="app.id">
                                 <li>
                                     <button
                                         type="button"
@@ -416,26 +418,32 @@
                                         x-on:click="selectApplication(app)"
                                         x-bind:class="Number(selectedId) === Number(app.id)
                                             ? 'border-2 border-primary bg-primary-soft dark:border-sky-400 dark:bg-slate-800'
-                                            : 'border border-slate-300 bg-white hover:border-primary hover:bg-subtle dark:border-slate-700 dark:bg-slate-950 dark:hover:border-sky-400 dark:hover:bg-slate-800/70'"
-                                        class="btn-interactive flex min-h-[48px] w-full items-center justify-between gap-3 rounded-md px-4 py-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:focus-visible:ring-sky-400"
+                                            : 'border border-slate-200 bg-subtle hover:border-primary hover:bg-primary-soft/50 dark:border-slate-700 dark:bg-slate-950 dark:hover:border-sky-400 dark:hover:bg-slate-800/70'"
+                                        class="btn-interactive flex h-full min-h-[64px] w-full items-center gap-3 rounded-md px-3.5 py-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:focus-visible:ring-sky-400"
                                     >
+                                        <span
+                                            aria-hidden="true"
+                                            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary font-mono text-xs font-semibold tabular-nums text-white dark:bg-[#1D4ED8]/35 dark:text-sky-200"
+                                            x-text="app.number ?? (idx + 1)"
+                                        ></span>
+
                                         <span class="min-w-0 flex-1">
-                                            <span class="block text-sm font-semibold text-ink dark:text-white" x-text="app.name"></span>
+                                            <span class="block text-sm font-semibold leading-snug text-ink dark:text-white" x-text="app.name"></span>
                                             <span
                                                 x-show="app.description"
-                                                class="mt-0.5 block text-xs text-slate-600 dark:text-slate-300"
+                                                class="mt-0.5 block line-clamp-1 text-xs text-slate-600 dark:text-slate-300"
                                                 x-text="app.description"
                                             ></span>
                                         </span>
 
                                         <span
                                             x-show="Number(selectedId) === Number(app.id)"
-                                            class="inline-flex shrink-0 items-center gap-1 rounded-sm bg-primary px-2.5 py-1 text-xs font-semibold text-white dark:bg-sky-400 dark:text-slate-950"
+                                            class="inline-flex shrink-0 items-center gap-1 rounded-sm bg-primary px-2 py-1 text-[11px] font-semibold text-white dark:bg-sky-400 dark:text-slate-950"
                                         >
                                             <svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
                                                 <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.42l-7.5 7.5a1 1 0 01-1.414 0l-3.5-3.5a1 1 0 011.414-1.42L8.5 12.086l6.79-6.796a1 1 0 011.414 0z" clip-rule="evenodd" />
                                             </svg>
-                                            <span>Terpilih</span>
+                                            <span class="sr-only sm:not-sr-only">Terpilih</span>
                                         </span>
                                     </button>
                                 </li>

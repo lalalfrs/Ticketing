@@ -14,24 +14,52 @@ class ApplicationSeeder extends Seeder
     {
         return [
             [
-                'name' => 'SIA',
-                'description' => 'Sistem Informasi Akademik',
+                'name' => 'Sistem Penerimaan Mahasiswa Baru',
+                'description' => 'PMB, pendaftaran dan seleksi mahasiswa baru',
             ],
             [
-                'name' => 'SIK',
-                'description' => 'Sistem Informasi Keuangan',
+                'name' => 'Sistem Informasi Akademik',
+                'description' => 'SIA, pengelolaan perkuliahan, KRS, dan nilai akademik',
             ],
             [
-                'name' => 'Website Utama',
-                'description' => 'Portal website utama MNC University',
+                'name' => 'Sistem Informasi HRIS',
+                'description' => 'HRIS, pengelolaan data kepegawaian dan SDM',
             ],
             [
-                'name' => 'PMB',
-                'description' => 'Penerimaan Mahasiswa Baru',
+                'name' => 'Sistem Informasi Keuangan',
+                'description' => 'SIK, pengelolaan tagihan, pembayaran, dan keuangan',
             ],
             [
-                'name' => 'DLL',
-                'description' => 'Aplikasi atau sistem lainnya di luar daftar utama',
+                'name' => 'Sistem Informasi Task Management',
+                'description' => 'Pengelolaan tugas, proyek, dan tindak lanjut pekerjaan',
+            ],
+            [
+                'name' => 'Sistem Informasi Kedosenan Terpadu',
+                'description' => 'Layanan administrasi, BKD, dan aktivitas dosen',
+            ],
+            [
+                'name' => 'Sistem Informasi Kemahasiswaan & Alumni',
+                'description' => 'Kegiatan kemahasiswaan, beasiswa, dan jaringan alumni',
+            ],
+            [
+                'name' => 'Sistem Informasi Kemitraan',
+                'description' => 'Pengelolaan kerja sama institusi dan mitra industri',
+            ],
+            [
+                'name' => 'Sistem Informasi Penjaminan Mutu',
+                'description' => 'SPMI, audit mutu internal, dan akreditasi',
+            ],
+            [
+                'name' => 'Sistem Informasi Riset & Inovasi',
+                'description' => 'LPPM, penelitian, pengabdian, dan inovasi kampus',
+            ],
+            [
+                'name' => 'Sistem MNCU Press',
+                'description' => 'Penerbitan buku, jurnal, dan publikasi MNC University',
+            ],
+            [
+                'name' => 'Sistem Job Match',
+                'description' => 'Pusat karir, lowongan kerja, dan penyaluran lulusan',
             ],
         ];
     }
@@ -39,7 +67,7 @@ class ApplicationSeeder extends Seeder
     public function run(): void
     {
         foreach (self::defaultApplications() as $app) {
-            Application::firstOrCreate(
+            Application::updateOrCreate(
                 ['name' => $app['name']],
                 ['description' => $app['description']]
             );
