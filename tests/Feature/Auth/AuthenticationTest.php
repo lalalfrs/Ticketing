@@ -146,8 +146,9 @@ class AuthenticationTest extends TestCase
 
         $this->actingAs($staff)->get('/dashboard')
             ->assertOk()
-            ->assertSee('Selamat Datang, Staff Ticketing!')
-            ->assertSee('Staf Ticketing & Akademik');
+            ->assertSee('Staff Ticketing')
+            ->assertSee('Staf Ticketing & Akademik')
+            ->assertSee('Ticket Aktif &amp; Terbaru', false);
     }
 
     public function test_users_can_authenticate_directly_from_index_route(): void

@@ -184,4 +184,62 @@ class Ticket extends Model
             default => 'border-slate-400 bg-slate-100 text-slate-800 dark:border-slate-500 dark:bg-slate-700 dark:text-slate-100',
         };
     }
+
+    /**
+     * @return array{percent: int, step: string, barClass: string, dotClass: string, filterGroup: string}
+     */
+    public function workflowStage(): array
+    {
+        return match ($this->status) {
+            self::STATUS_PENDING_APPROVAL => [
+                'percent' => 25,
+                'step' => 'Tahap 1/4',
+                'barClass' => 'bg-sky-600 dark:bg-sky-400',
+                'dotClass' => 'bg-sky-500',
+                'filterGroup' => 'pending',
+            ],
+            self::STATUS_PENDING_KSR => [
+                'percent' => 50,
+                'step' => 'Tahap 2/4',
+                'barClass' => 'bg-mnc-blue dark:bg-sky-400',
+                'dotClass' => 'bg-mnc-blue dark:bg-sky-400',
+                'filterGroup' => 'pending',
+            ],
+            self::STATUS_BELUM_DIKERJAKAN => [
+                'percent' => 50,
+                'step' => 'Tahap 2/4',
+                'barClass' => 'bg-amber-600 dark:bg-amber-400',
+                'dotClass' => 'bg-amber-500',
+                'filterGroup' => 'in_progress',
+            ],
+            self::STATUS_IN_PROGRESS => [
+                'percent' => 75,
+                'step' => 'Tahap 3/4',
+                'barClass' => 'bg-amber-600 dark:bg-amber-400',
+                'dotClass' => 'bg-amber-500',
+                'filterGroup' => 'in_progress',
+            ],
+            self::STATUS_SELESAI => [
+                'percent' => 100,
+                'step' => 'Tahap 4/4',
+                'barClass' => 'bg-emerald-600 dark:bg-emerald-400',
+                'dotClass' => 'bg-emerald-500',
+                'filterGroup' => 'completed',
+            ],
+            self::STATUS_REJECTED_IT_HEAD, 'rejected_ksr' => [
+                'percent' => 100,
+                'step' => 'Ditolak',
+                'barClass' => 'bg-rose-600 dark:bg-rose-400',
+                'dotClass' => 'bg-rose-500',
+                'filterGroup' => 'rejected',
+            ],
+            default => [
+                'percent' => 25,
+                'step' => 'Aktif',
+                'barClass' => 'bg-slate-500 dark:bg-slate-400',
+                'dotClass' => 'bg-slate-500',
+                'filterGroup' => 'pending',
+            ],
+        };
+    }
 }

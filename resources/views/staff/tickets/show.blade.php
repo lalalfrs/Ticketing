@@ -1,3 +1,7 @@
+@php
+    $stage = $ticket->workflowStage();
+@endphp
+
 <x-app-layout :title="'Detail Ticket '.$ticket->ticket_code">
     <x-slot name="header">
         <x-page-banner
@@ -8,7 +12,7 @@
             <x-slot name="actions">
                 <a
                     href="{{ route('dashboard') }}"
-                    class="btn-interactive inline-flex min-h-[38px] shrink-0 items-center justify-center rounded-ws-md border border-ws-light-border bg-white px-3.5 py-2 text-xs font-medium text-mnc-navy hover:bg-ws-light-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:border-ws-border dark:bg-ws-surface dark:text-sky-300 dark:hover:bg-ws-hover dark:focus-visible:ring-sky-400"
+                    class="btn-interactive inline-flex min-h-[38px] shrink-0 items-center justify-center rounded-xl border border-ws-light-border bg-ws-light-canvas px-3.5 py-2 text-xs font-semibold text-mnc-navy hover:bg-ws-light-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:border-ws-border dark:bg-ws-canvas dark:text-sky-300 dark:hover:bg-ws-hover dark:focus-visible:ring-sky-400"
                 >
                     ← Kembali ke Dashboard
                 </a>
@@ -20,7 +24,7 @@
         <div
             role="status"
             aria-live="polite"
-            class="mb-6 rounded-md border border-emerald-600 bg-emerald-50 p-4 text-sm font-medium text-emerald-900 dark:border-emerald-400 dark:bg-emerald-950/60 dark:text-emerald-200"
+            class="mb-5 rounded-xl border border-emerald-600 bg-emerald-50 p-4 text-sm font-medium text-emerald-900 dark:border-emerald-400 dark:bg-emerald-950/60 dark:text-emerald-200"
         >
             {{ session('status') }}
         </div>
@@ -29,117 +33,147 @@
     @if ($errors->any())
         <div
             role="alert"
-            class="mb-6 rounded-md border border-rose-600 bg-rose-50 p-4 text-sm font-medium text-rose-900 dark:border-rose-400 dark:bg-rose-950/60 dark:text-rose-200"
+            class="mb-5 rounded-xl border border-rose-600 bg-rose-50 p-4 text-sm font-medium text-rose-900 dark:border-rose-400 dark:bg-rose-950/60 dark:text-rose-200"
         >
             {{ $errors->first() }}
         </div>
     @endif
 
-    <section aria-labelledby="staff-detail-tiket-heading" class="rounded-ws-lg border border-ws-light-border bg-white p-5 md:p-6 dark:border-ws-border dark:bg-ws-surface">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ws-light-border pb-4 dark:border-ws-border">
-            <h2 id="staff-detail-tiket-heading" class="break-words text-base font-semibold text-slate-900 lg:text-lg dark:text-slate-100">
-                {{ $ticket->title }}
-            </h2>
-
-            <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium {{ $ticket->workStatusBadgeClass() }}">
-                {{ $ticket->workStatusLabel() }}
-            </span>
-        </div>
-
-        <dl class="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
-            <div class="rounded-ws-md border border-ws-light-border bg-ws-light-canvas p-3.5 dark:border-ws-border dark:bg-ws-canvas/60">
-                <dt class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Kode Ticket</dt>
-                <dd class="mt-1 font-mono text-sm font-semibold tabular-nums text-mnc-navy dark:text-sky-300">#{{ $ticket->ticket_code }}</dd>
-            </div>
-
-            <div class="rounded-ws-md border border-ws-light-border bg-ws-light-canvas p-3.5 dark:border-ws-border dark:bg-ws-canvas/60">
-                <dt class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Kategori Ticket</dt>
-                <dd class="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">{{ $ticket->service_category ?: 'Umum' }}</dd>
-            </div>
-
-            <div class="rounded-ws-md border border-ws-light-border bg-ws-light-canvas p-3.5 dark:border-ws-border dark:bg-ws-canvas/60">
-                <dt class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Aplikasi Terkait</dt>
-                <dd class="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">{{ $ticket->resolvedApplicationName() ?? 'Tidak tercatat' }}</dd>
-            </div>
-
-            <div class="rounded-ws-md border border-ws-light-border bg-ws-light-canvas p-3.5 dark:border-ws-border dark:bg-ws-canvas/60">
-                <dt class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Tanggal Diajukan</dt>
-                <dd class="mt-1 font-mono text-sm tabular-nums text-slate-900 dark:text-slate-100">
-                    {{ $ticket->created_at?->locale('id')->translatedFormat('d F Y, H:i') ?? 'Tidak tercatat' }}
-                </dd>
-            </div>
-
-            <div class="rounded-ws-md border border-ws-light-border bg-ws-light-canvas p-3.5 dark:border-ws-border dark:bg-ws-canvas/60">
-                <dt class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Estimasi &amp; Urgensi</dt>
-                <dd class="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">
-                    {{ $ticket->estimated_duration ?: 'Belum ditentukan' }}
-                    @if ($ticket->urgencyLabel())
-                        ({{ $ticket->urgencyLabel() }})
-                    @endif
-                </dd>
-            </div>
-
-            <div class="rounded-ws-md border border-ws-light-border bg-ws-light-canvas p-3.5 dark:border-ws-border dark:bg-ws-canvas/60">
-                <dt class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Level Complexity</dt>
-                <dd class="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">
-                    {{ $ticket->complexityLabel() ?? 'Belum ditentukan' }}
-                </dd>
-            </div>
-
-            @if ($ticket->completed_at)
-                <div class="rounded-ws-md border border-ws-light-border bg-ws-light-canvas p-3.5 md:col-span-2 dark:border-ws-border dark:bg-ws-canvas/60">
-                    <dt class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Tanggal Selesai</dt>
-                    <dd class="mt-1 font-mono text-sm tabular-nums text-slate-900 dark:text-slate-100">
-                        {{ $ticket->completed_at->locale('id')->translatedFormat('d F Y, H:i') }}
-                    </dd>
+    <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
+        {{-- Left Column: Primary Ticket Description, Status & Comments --}}
+        <section
+            aria-labelledby="staff-detail-tiket-heading"
+            class="min-w-0 space-y-5 rounded-2xl border border-ws-light-border bg-white p-5 sm:p-6 xl:col-span-8 dark:border-ws-border dark:bg-ws-surface"
+        >
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-ws-light-border pb-4 dark:border-ws-border">
+                <div class="min-w-0">
+                    <span class="font-mono text-xs font-semibold tabular-nums text-mnc-navy dark:text-sky-300">
+                        #{{ $ticket->ticket_code }}
+                    </span>
+                    <h2 id="staff-detail-tiket-heading" class="mt-1 break-words text-lg font-semibold text-slate-900 dark:text-slate-100">
+                        {{ $ticket->title }}
+                    </h2>
                 </div>
-            @endif
+
+                <span class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold {{ $ticket->workStatusBadgeClass() }}">
+                    <span aria-hidden="true" class="h-1.5 w-1.5 rounded-full {{ $stage['dotClass'] }}"></span>
+                    <span>{{ $ticket->workStatusLabel() }}</span>
+                </span>
+            </div>
+
+            {{-- Real Workflow Stage Progress --}}
+            <div class="rounded-xl border border-ws-light-border bg-ws-light-canvas/60 p-4 dark:border-ws-border dark:bg-ws-canvas/60">
+                <div class="mb-2 flex items-center justify-between text-xs">
+                    <span class="font-semibold text-mnc-navy dark:text-sky-300">Progres Alur Ticket ({{ $stage['step'] }})</span>
+                    <span class="font-mono font-semibold tabular-nums text-slate-700 dark:text-slate-200">{{ $stage['percent'] }}%</span>
+                </div>
+                <div class="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                    <div class="h-full rounded-full {{ $stage['barClass'] }}" style="width: {{ $stage['percent'] }}%;"></div>
+                </div>
+            </div>
 
             @if ($ticket->rejection_reason)
-                <div class="rounded-ws-md border border-rose-300 bg-rose-50 p-3.5 md:col-span-2 dark:border-rose-800 dark:bg-rose-950/40">
-                    <dt class="text-xs font-medium uppercase tracking-wider text-rose-900 dark:text-rose-300">Alasan Penolakan</dt>
-                    <dd class="mt-1 whitespace-pre-line text-sm leading-relaxed text-rose-900 dark:text-rose-100">
+                <div class="rounded-xl border border-rose-300 bg-rose-50 p-4 dark:border-rose-800 dark:bg-rose-950/40">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-rose-900 dark:text-rose-300">Alasan Penolakan</p>
+                    <p class="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-rose-900 dark:text-rose-100">
                         {{ $ticket->rejection_reason }}
-                    </dd>
+                    </p>
                 </div>
             @endif
 
-            <div class="rounded-ws-md border border-ws-light-border bg-ws-light-canvas p-3.5 md:col-span-2 dark:border-ws-border dark:bg-ws-canvas/60">
-                <dt class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Deskripsi Permintaan</dt>
-                <dd class="mt-1 whitespace-pre-line text-sm leading-relaxed text-slate-900 dark:text-slate-100">
+            <div class="rounded-xl border border-ws-light-border bg-ws-light-canvas/60 p-4 dark:border-ws-border dark:bg-ws-canvas/60">
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Deskripsi Permintaan</p>
+                <p class="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-slate-900 dark:text-slate-100">
                     {{ $ticket->description ?: 'Tidak ada deskripsi tambahan.' }}
-                </dd>
+                </p>
             </div>
 
-            <div class="rounded-ws-md border border-ws-light-border bg-ws-light-canvas p-3.5 md:col-span-2 dark:border-ws-border dark:bg-ws-canvas/60">
-                <dt class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <div class="rounded-xl border border-ws-light-border bg-ws-light-canvas/60 p-4 dark:border-ws-border dark:bg-ws-canvas/60">
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     {{ $ticket->isPendingApproval() || $ticket->isApprovedByItHead() ? 'Status Pengajuan' : 'Catatan Progres' }}
-                </dt>
-                <dd class="mt-1 whitespace-pre-line text-sm leading-relaxed text-slate-900 dark:text-slate-100">
+                </p>
+                <p class="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-slate-900 dark:text-slate-100">
                     {{ $ticket->progress_note ?: $ticket->workStatusLabel() }}
-                </dd>
+                </p>
             </div>
 
             @if ($ticket->completion_comment)
-                <div class="rounded-ws-md border border-emerald-300 bg-emerald-50 p-3.5 md:col-span-2 dark:border-emerald-800 dark:bg-emerald-950/40">
-                    <dt class="text-xs font-medium uppercase tracking-wider text-emerald-900 dark:text-emerald-300">Komentar Penyelesaian</dt>
-                    <dd class="mt-1 whitespace-pre-line text-sm leading-relaxed text-emerald-950 dark:text-emerald-100">
+                <div class="rounded-xl border border-emerald-300 bg-emerald-50 p-4 dark:border-emerald-800 dark:bg-emerald-950/40">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-emerald-900 dark:text-emerald-300">Komentar Penyelesaian</p>
+                    <p class="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-emerald-950 dark:text-emerald-100">
                         {{ $ticket->completion_comment }}
-                    </dd>
+                    </p>
                 </div>
             @endif
-        </dl>
 
-        @if ($ticket->isInProgress())
-            <div class="mt-6 border-t border-line pt-5 dark:border-slate-800">
-                <x-complete-ticket-modal
-                    :ticket="$ticket"
-                    :action="route('staff.tickets.complete', $ticket)"
-                    :modal-name="'confirm-complete-staff-detail-'.$ticket->id"
-                    redirect-to="show"
-                    trigger-class="btn-interactive inline-flex min-h-[44px] items-center justify-center rounded-md bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
-                />
-            </div>
-        @endif
-    </section>
+            @if ($ticket->isInProgress())
+                <div class="border-t border-ws-light-border pt-4 dark:border-ws-border">
+                    <x-complete-ticket-modal
+                        :ticket="$ticket"
+                        :action="route('staff.tickets.complete', $ticket)"
+                        :modal-name="'confirm-complete-staff-detail-'.$ticket->id"
+                        redirect-to="show"
+                        trigger-class="btn-interactive inline-flex min-h-[44px] items-center justify-center rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                    />
+                </div>
+            @endif
+        </section>
+
+        {{-- Right Column: Contrasting Framed Metadata Panel --}}
+        <aside class="min-w-0 rounded-2xl border border-[#C9DAF5] bg-[#EAF1FC] p-5 xl:col-span-4 dark:border-[#243B64] dark:bg-[#121F38]">
+            <h3 class="text-sm font-semibold text-mnc-navy dark:text-slate-100">
+                Informasi Ticket
+            </h3>
+
+            <dl class="mt-4 space-y-3">
+                <div class="rounded-xl border border-[#D6E2F5] bg-white p-3.5 dark:border-[#22365A] dark:bg-[#0B1325]">
+                    <dt class="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Kode Ticket</dt>
+                    <dd class="mt-1 font-mono text-sm font-semibold tabular-nums text-mnc-navy dark:text-sky-300">#{{ $ticket->ticket_code }}</dd>
+                </div>
+
+                <div class="rounded-xl border border-[#D6E2F5] bg-white p-3.5 dark:border-[#22365A] dark:bg-[#0B1325]">
+                    <dt class="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Kategori Ticket</dt>
+                    <dd class="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">{{ $ticket->service_category ?: 'Umum' }}</dd>
+                </div>
+
+                <div class="rounded-xl border border-[#D6E2F5] bg-white p-3.5 dark:border-[#22365A] dark:bg-[#0B1325]">
+                    <dt class="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Aplikasi Terkait</dt>
+                    <dd class="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">{{ $ticket->resolvedApplicationName() ?? 'Tidak tercatat' }}</dd>
+                </div>
+
+                <div class="rounded-xl border border-[#D6E2F5] bg-white p-3.5 dark:border-[#22365A] dark:bg-[#0B1325]">
+                    <dt class="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Estimasi &amp; Urgensi</dt>
+                    <dd class="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        {{ $ticket->estimated_duration ?: 'Belum ditentukan' }}
+                        @if ($ticket->urgencyLabel())
+                            ({{ $ticket->urgencyLabel() }})
+                        @endif
+                    </dd>
+                </div>
+
+                <div class="rounded-xl border border-[#D6E2F5] bg-white p-3.5 dark:border-[#22365A] dark:bg-[#0B1325]">
+                    <dt class="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Level Complexity</dt>
+                    <dd class="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        {{ $ticket->complexityLabel() ?? 'Belum ditentukan' }}
+                    </dd>
+                </div>
+
+                <div class="rounded-xl border border-[#D6E2F5] bg-white p-3.5 dark:border-[#22365A] dark:bg-[#0B1325]">
+                    <dt class="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Tanggal Diajukan</dt>
+                    <dd class="mt-1 font-mono text-xs font-medium tabular-nums text-slate-900 dark:text-slate-100">
+                        {{ $ticket->created_at?->locale('id')->translatedFormat('d F Y, H:i') ?? 'Tidak tercatat' }}
+                    </dd>
+                </div>
+
+                @if ($ticket->completed_at)
+                    <div class="rounded-xl border border-[#D6E2F5] bg-white p-3.5 dark:border-[#22365A] dark:bg-[#0B1325]">
+                        <dt class="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Tanggal Selesai</dt>
+                        <dd class="mt-1 font-mono text-xs font-medium tabular-nums text-slate-900 dark:text-slate-100">
+                            {{ $ticket->completed_at->locale('id')->translatedFormat('d F Y, H:i') }}
+                        </dd>
+                    </div>
+                @endif
+            </dl>
+        </aside>
+    </div>
 </x-app-layout>

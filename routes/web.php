@@ -71,7 +71,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
 
         Route::get('/history-ticket', [TicketHistoryController::class, 'index'])->name('tickets.history');
-        Route::delete('/history-ticket/{ticket}', [TicketHistoryController::class, 'destroy'])->name('tickets.history.destroy');
 
         Route::get('/notifikasi', [NotificationManagementController::class, 'index'])->name('notifications.index');
         Route::post('/notifikasi', [NotificationManagementController::class, 'store'])->name('notifications.store');
@@ -89,7 +88,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::patch('/tiket/{ticket}/complete', [StaffTicketController::class, 'complete'])->name('tickets.complete');
 
         Route::get('/history-ticket', [StaffTicketHistoryController::class, 'index'])->name('tickets.history');
-        Route::delete('/history-ticket/{ticket}', [StaffTicketHistoryController::class, 'destroy'])->name('tickets.history.destroy');
 
         Route::get('/pusat-bantuan', [StaffHelpCenterController::class, 'index'])->name('help-center.index');
 

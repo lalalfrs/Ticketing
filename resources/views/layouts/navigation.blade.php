@@ -1,80 +1,225 @@
-@if (Auth::user()?->isStaff())
-    @include('staff.partials.sidebar')
-@else
-{{-- Mobile backdrop overlay per spesifikasi-desain-ui.md section 5.2 --}}
+@php
+    $navUser = Auth::user();
+    $navItems = [];
+
+    $navItems[] = [
+        'label' => 'Dashboard',
+        'route' => route('dashboard'),
+        'active' => request()->routeIs('dashboard', 'dewan.dashboard'),
+        'icon' => 'dashboard',
+        'chip' => 'bg-indigo-50 text-mnc-navy dark:bg-[#1D4ED8]/20 dark:text-sky-300',
+    ];
+
+    if ($navUser?->isAdmin()) {
+        $navItems = array_merge($navItems, [
+            [
+                'label' => 'Ticket Tracking',
+                'route' => route('admin.tickets.tracking'),
+                'active' => request()->routeIs('admin.tickets.tracking', 'admin.tickets.show'),
+                'icon' => 'ticket',
+                'chip' => 'bg-sky-50 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300',
+            ],
+            [
+                'label' => 'Activity Logs',
+                'route' => route('admin.activity-logs.index'),
+                'active' => request()->routeIs('admin.activity-logs.*'),
+                'icon' => 'logs',
+                'chip' => 'bg-purple-50 text-purple-800 dark:bg-purple-500/15 dark:text-purple-300',
+            ],
+            [
+                'label' => 'History Ticket',
+                'route' => route('admin.tickets.history'),
+                'active' => request()->routeIs('admin.tickets.history*'),
+                'icon' => 'history',
+                'chip' => 'bg-teal-50 text-teal-800 dark:bg-teal-500/15 dark:text-teal-300',
+            ],
+            [
+                'label' => 'Notifikasi',
+                'route' => route('admin.notifications.index'),
+                'active' => request()->routeIs('admin.notifications.*'),
+                'icon' => 'notifications',
+                'chip' => 'bg-orange-50 text-orange-800 dark:bg-orange-500/15 dark:text-orange-300',
+            ],
+            [
+                'label' => 'Manajemen Pengguna',
+                'route' => route('admin.users.index'),
+                'active' => request()->routeIs('admin.users.*'),
+                'icon' => 'users',
+                'chip' => 'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300',
+            ],
+            [
+                'label' => 'Manajemen Aplikasi',
+                'route' => route('applications.index'),
+                'active' => request()->routeIs('applications.*'),
+                'icon' => 'apps',
+                'chip' => 'bg-indigo-50 text-mnc-navy dark:bg-[#1D4ED8]/20 dark:text-sky-300',
+            ],
+        ]);
+    } elseif ($navUser?->isStaff()) {
+        $navItems = array_merge($navItems, [
+            [
+                'label' => 'Membuat Ticket',
+                'route' => route('staff.tickets.create'),
+                'active' => request()->routeIs('staff.tickets.create', 'staff.tickets.show'),
+                'icon' => 'create',
+                'chip' => 'bg-sky-50 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300',
+            ],
+            [
+                'label' => 'History Ticket',
+                'route' => route('staff.tickets.history'),
+                'active' => request()->routeIs('staff.tickets.history*'),
+                'icon' => 'history',
+                'chip' => 'bg-teal-50 text-teal-800 dark:bg-teal-500/15 dark:text-teal-300',
+            ],
+            [
+                'label' => 'Manajemen Notifikasi',
+                'route' => route('staff.notifications.index'),
+                'active' => request()->routeIs('staff.notifications.*'),
+                'icon' => 'notifications',
+                'chip' => 'bg-orange-50 text-orange-800 dark:bg-orange-500/15 dark:text-orange-300',
+            ],
+            [
+                'label' => 'Pusat Bantuan',
+                'route' => route('staff.help-center.index'),
+                'active' => request()->routeIs('staff.help-center.*'),
+                'icon' => 'help',
+                'chip' => 'bg-blue-50 text-blue-800 dark:bg-blue-500/15 dark:text-blue-300',
+            ],
+            [
+                'label' => 'Akun',
+                'route' => route('staff.account.index'),
+                'active' => request()->routeIs('staff.account.*'),
+                'icon' => 'lock',
+                'chip' => 'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300',
+            ],
+        ]);
+    } elseif ($navUser?->isHeadOfIt()) {
+        $navItems = array_merge($navItems, [
+            [
+                'label' => 'Manajemen Ticket',
+                'route' => route('it-head.tickets.index'),
+                'active' => request()->routeIs('it-head.tickets.index', 'it-head.tickets.rejected'),
+                'icon' => 'check-circle',
+                'chip' => 'bg-sky-50 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300',
+            ],
+            [
+                'label' => 'Monitoring Ticket',
+                'route' => route('it-head.monitoring.index'),
+                'active' => request()->routeIs('it-head.monitoring.*'),
+                'icon' => 'monitor',
+                'chip' => 'bg-purple-50 text-purple-800 dark:bg-purple-500/15 dark:text-purple-300',
+            ],
+            [
+                'label' => 'Persetujuan Permintaan',
+                'route' => route('it-head.approvals.index'),
+                'active' => request()->routeIs('it-head.approvals.*'),
+                'icon' => 'approval',
+                'chip' => 'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300',
+            ],
+            [
+                'label' => 'Pembuatan Ticket',
+                'route' => route('it-head.tickets.create'),
+                'active' => request()->routeIs('it-head.tickets.create'),
+                'icon' => 'create',
+                'chip' => 'bg-teal-50 text-teal-800 dark:bg-teal-500/15 dark:text-teal-300',
+            ],
+            [
+                'label' => 'Manajemen Notifikasi',
+                'route' => route('it-head.notifications.index'),
+                'active' => request()->routeIs('it-head.notifications.*'),
+                'icon' => 'notifications',
+                'chip' => 'bg-orange-50 text-orange-800 dark:bg-orange-500/15 dark:text-orange-300',
+            ],
+            [
+                'label' => 'Manajemen Aplikasi',
+                'route' => route('applications.index'),
+                'active' => request()->routeIs('applications.*'),
+                'icon' => 'apps',
+                'chip' => 'bg-indigo-50 text-mnc-navy dark:bg-[#1D4ED8]/20 dark:text-sky-300',
+            ],
+        ]);
+    } elseif ($navUser?->isDewan()) {
+        $navItems = array_merge($navItems, [
+            [
+                'label' => 'Manajemen Ticket',
+                'route' => route('dewan.tickets.index'),
+                'active' => request()->routeIs('dewan.tickets.*'),
+                'icon' => 'ticket',
+                'chip' => 'bg-sky-50 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300',
+            ],
+            [
+                'label' => 'Persetujuan Permintaan',
+                'route' => route('dewan.approvals.index'),
+                'active' => request()->routeIs('dewan.approvals.*'),
+                'icon' => 'approval',
+                'chip' => 'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300',
+            ],
+            [
+                'label' => 'History Ticket',
+                'route' => route('dewan.history.index'),
+                'active' => request()->routeIs('dewan.history.*'),
+                'icon' => 'history',
+                'chip' => 'bg-teal-50 text-teal-800 dark:bg-teal-500/15 dark:text-teal-300',
+            ],
+            [
+                'label' => 'Manajemen Notifikasi',
+                'route' => route('dewan.notifications.index'),
+                'active' => request()->routeIs('dewan.notifications.*'),
+                'icon' => 'notifications',
+                'chip' => 'bg-orange-50 text-orange-800 dark:bg-orange-500/15 dark:text-orange-300',
+            ],
+        ]);
+    }
+@endphp
+
+{{-- Mobile drawer backdrop --}}
 <div
     x-show="mobileDrawerOpen"
     x-cloak
-    x-transition.opacity.duration.200ms
     x-on:click="mobileDrawerOpen = false"
     aria-hidden="true"
-    class="fixed inset-0 z-40 bg-slate-900/45 lg:hidden"
+    class="fixed inset-0 z-40 bg-ws-canvas/70 lg:hidden"
 ></div>
 
-{{--
-    Sidebar per user instruction & spesifikasi-desain-ui.md section 5:
-    1. MNC University Logo at the very top
-    2. Burger button directly below the logo to expand/collapse the sidebar
-    3. Feature menu buttons with hover & click transitions below
---}}
 <aside
     id="erp-sidebar"
-    aria-label="Navigasi Modul ERP"
+    aria-label="Navigasi Portal ERP"
     x-bind:class="{
         'translate-x-0': mobileDrawerOpen,
         '-translate-x-full lg:translate-x-0': !mobileDrawerOpen,
-        'lg:w-[320px] xl:w-[360px]': sidebarOpen,
-        'lg:w-[88px]': !sidebarOpen
+        'lg:w-64': sidebarOpen,
+        'lg:w-[76px]': !sidebarOpen
     }"
-    class="fixed inset-y-0 left-0 z-50 flex w-[82vw] max-w-[320px] shrink-0 flex-col border-r border-line bg-white shadow-[4px_0_24px_rgba(0,0,0,0.12)] transition-all duration-250 ease-out motion-reduce:transition-none lg:sticky lg:top-0 lg:z-30 lg:h-dvh lg:max-w-none dark:border-slate-800 dark:bg-slate-900"
+    class="fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col border-r border-ws-light-border bg-white transition-[width,transform] duration-150 ease-out motion-reduce:transition-none lg:sticky lg:top-0 lg:z-30 lg:h-dvh dark:border-ws-border dark:bg-ws-surface"
 >
-    {{-- Top Section: Logo at the very top, followed by the Burger Button directly underneath --}}
-    <div class="flex flex-col items-center border-b border-[#2563EB] px-4 pb-4 pt-5">
-        <div class="relative flex w-full items-center justify-center">
-            <a
-                href="{{ route('dashboard') }}"
-                x-on:click="selectFeature('dashboard', 'Dashboard Utama')"
-                class="btn-interactive flex flex-col items-center rounded-md p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-                <img
-                    x-show="sidebarOpen"
-                    src="{{ asset('images/mnc-logo-text.png') }}"
-                    alt="MNC University"
-                    width="529"
-                    height="472"
-                    class="h-20 w-auto lg:h-[96px] dark:brightness-0 dark:invert"
-                >
-                <img
-                    x-show="!sidebarOpen"
-                    x-cloak
-                    src="{{ asset('images/mnc-logo.png') }}"
-                    alt="MNC University"
-                    width="557"
-                    height="448"
-                    class="h-11 w-auto dark:brightness-0 dark:invert"
-                >
-            </a>
-
-            <button
-                type="button"
-                x-on:click="mobileDrawerOpen = false"
-                aria-label="Tutup menu"
-                class="btn-interactive absolute right-0 top-0 inline-flex h-11 w-11 items-center justify-center rounded-md text-ink-muted hover:bg-slate-100 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden dark:text-slate-300 dark:hover:bg-slate-800"
-            >
-                <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-            </button>
-        </div>
-
-        <p
+    {{-- Top Brand Section + Compact Collapse Rail Toggle --}}
+    <div
+        class="flex h-16 shrink-0 items-center border-b border-ws-light-border px-3 dark:border-ws-border"
+        x-bind:class="sidebarOpen ? 'justify-between gap-2' : 'justify-center'"
+    >
+        <a
+            href="{{ route('dashboard') }}"
+            aria-label="Beranda Portal ERP MNC University"
+            class="inline-flex min-w-0 items-center gap-2.5 rounded-xl p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:focus-visible:ring-sky-400"
             x-show="sidebarOpen"
-            class="mt-2 text-center text-[17px] font-semibold text-ink lg:text-lg dark:text-white"
         >
-            Menu Portal ERP
-        </p>
+            <img
+                src="{{ asset('images/mnc-logo.png') }}"
+                alt="MNC University"
+                width="557"
+                height="448"
+                class="h-8 w-auto shrink-0 dark:brightness-0 dark:invert"
+            >
+            <span class="min-w-0 leading-tight">
+                <span class="block truncate text-sm font-semibold tracking-tight text-mnc-navy dark:text-slate-100">
+                    MNC University
+                </span>
+                <span class="block truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    ERP Ticketing
+                </span>
+            </span>
+        </a>
 
-        {{-- Burger button directly below the logo --}}
         <button
             id="sidebar-burger-btn"
             type="button"
@@ -82,524 +227,227 @@
             x-bind:aria-expanded="sidebarOpen.toString()"
             aria-controls="erp-sidebar"
             x-bind:aria-label="sidebarOpen ? 'Ciutkan sidebar' : 'Bentangkan sidebar'"
-            aria-label="Toggle sidebar"
-            class="btn-interactive mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-md border border-slate-400 bg-subtle px-3.5 py-2 text-sm font-medium text-primary hover:border-primary hover:bg-primary-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-600 dark:bg-slate-800 dark:text-sky-300 dark:hover:border-sky-400 dark:hover:bg-slate-700"
+            x-bind:title="sidebarOpen ? 'Ciutkan sidebar' : 'Bentangkan sidebar'"
+            class="btn-interactive hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-ws-light-hover hover:text-mnc-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue lg:inline-flex dark:text-slate-400 dark:hover:bg-ws-hover dark:hover:text-sky-300 dark:focus-visible:ring-sky-400"
         >
-            <svg aria-hidden="true" class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            <svg
+                aria-hidden="true"
+                class="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+            >
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <path stroke-linecap="round" d="M9 4v16" />
+                <path x-show="sidebarOpen" stroke-linecap="round" stroke-linejoin="round" d="m15 10-2 2 2 2" />
+                <path x-show="!sidebarOpen" x-cloak stroke-linecap="round" stroke-linejoin="round" d="m13 10 2 2-2 2" />
             </svg>
-            <span x-show="sidebarOpen" class="truncate">Ciutkan Menu</span>
+        </button>
+
+        <button
+            type="button"
+            x-on:click="mobileDrawerOpen = false"
+            aria-label="Tutup menu"
+            class="btn-interactive inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-ws-light-hover hover:text-mnc-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue lg:hidden dark:text-slate-400 dark:hover:bg-ws-hover dark:hover:text-sky-300 dark:focus-visible:ring-sky-400"
+        >
+            <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
         </button>
     </div>
 
-    {{-- Feature navigation buttons per spesifikasi-desain-ui.md section 5.4 & 5.5 --}}
-    <nav aria-label="Daftar fitur ERP" class="scrollbar-none flex-1 space-y-1 overflow-y-auto py-4">
-        {{-- 1. Dashboard --}}
-        <button
-            type="button"
-            aria-label="Dashboard"
-            title="Dashboard"
-            x-on:click="selectFeature('dashboard', 'Dashboard Utama')"
-            x-bind:aria-current="activeMenu === 'dashboard' ? 'page' : false"
-            x-bind:class="activeMenu === 'dashboard'
-                ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300'
-                : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70'"
-            class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px]"
-        >
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-indigo-50 text-primary dark:bg-slate-800 dark:text-sky-300">
-                <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <rect x="3" y="3" width="7" height="9" rx="1.5" />
-                    <rect x="14" y="3" width="7" height="5" rx="1.5" />
-                    <rect x="14" y="12" width="7" height="9" rx="1.5" />
-                    <rect x="3" y="16" width="7" height="5" rx="1.5" />
-                </svg>
-            </span>
-            <span x-show="sidebarOpen" class="flex-1 truncate">Dashboard</span>
-        </button>
-
-        @if (Auth::user()?->isAdmin())
-            {{-- Admin Ticketing features --}}
-            <a
-                href="{{ route('admin.tickets.tracking') }}"
-                aria-label="Ticket Tracking"
-                title="Ticket Tracking"
-                @if (request()->routeIs('admin.tickets.tracking', 'admin.tickets.show')) aria-current="page" @endif
-                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('admin.tickets.tracking', 'admin.tickets.show') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
-            >
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-sky-50 text-sky-800 dark:bg-slate-800 dark:text-sky-300">
-                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h14a2 2 0 012 2v3a2 2 0 100 4v3a2 2 0 01-2 2H5a2 2 0 01-2-2v-3a2 2 0 100-4V7z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8" />
-                    </svg>
-                </span>
-                <span x-show="sidebarOpen" class="flex-1 truncate">Ticket Tracking</span>
-            </a>
-
-            <a
-                href="{{ route('admin.activity-logs.index') }}"
-                aria-label="Activity Logs"
-                title="Activity Logs"
-                @if (request()->routeIs('admin.activity-logs.*')) aria-current="page" @endif
-                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('admin.activity-logs.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
-            >
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-purple-50 text-purple-800 dark:bg-slate-800 dark:text-purple-300">
-                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" />
-                        <rect x="9" y="3" width="6" height="4" rx="1" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6M9 16h4" />
-                    </svg>
-                </span>
-                <span x-show="sidebarOpen" class="flex-1 truncate">Activity Logs</span>
-            </a>
-
-            <a
-                href="{{ route('admin.tickets.history') }}"
-                aria-label="History Ticket"
-                title="History Ticket"
-                @if (request()->routeIs('admin.tickets.history*')) aria-current="page" @endif
-                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('admin.tickets.history*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
-            >
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-teal-50 text-teal-800 dark:bg-slate-800 dark:text-teal-300">
-                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 2" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.05 11a9 9 0 111.45 5.45M3 16v-5h5" />
-                    </svg>
-                </span>
-                <span x-show="sidebarOpen" class="flex-1 truncate">History Ticket</span>
-            </a>
-
-            <a
-                href="{{ route('admin.notifications.index') }}"
-                aria-label="Notifikasi"
-                title="Notifikasi"
-                @if (request()->routeIs('admin.notifications.*')) aria-current="page" @endif
-                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('admin.notifications.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
-            >
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-orange-50 text-orange-800 dark:bg-slate-800 dark:text-orange-300">
-                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                    </svg>
-                </span>
-                <span x-show="sidebarOpen" class="flex-1 truncate">Notifikasi</span>
-            </a>
-
-            <a
-                href="{{ route('admin.users.index') }}"
-                aria-label="Manajemen Pengguna"
-                title="Manajemen Pengguna"
-                @if (request()->routeIs('admin.users.*')) aria-current="page" @endif
-                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('admin.users.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
-            >
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-emerald-50 text-emerald-800 dark:bg-slate-800 dark:text-emerald-300">
-                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                </span>
-                <span x-show="sidebarOpen" class="flex-1 truncate">Manajemen Pengguna</span>
-            </a>
-
-            <a
-                href="{{ route('applications.index') }}"
-                aria-label="Manajemen Aplikasi"
-                title="Manajemen Aplikasi"
-                @if (request()->routeIs('applications.*')) aria-current="page" @endif
-                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('applications.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
-            >
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-indigo-50 text-primary dark:bg-slate-800 dark:text-sky-300">
-                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <rect x="3" y="4" width="8" height="7" rx="1.5" />
-                        <rect x="13" y="4" width="8" height="7" rx="1.5" />
-                        <rect x="3" y="13" width="8" height="7" rx="1.5" />
-                        <rect x="13" y="13" width="8" height="7" rx="1.5" />
-                    </svg>
-                </span>
-                <span x-show="sidebarOpen" class="flex-1 truncate">Manajemen Aplikasi</span>
-            </a>
-        @elseif (Auth::user()?->isStaff())
-            {{-- Staff / Karyawan Ticketing features --}}
-            <a
-                href="{{ route('staff.tickets.create') }}"
-                aria-label="Membuat Ticket"
-                title="Membuat Ticket"
-                @if (request()->routeIs('staff.tickets.create')) aria-current="page" @endif
-                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('staff.tickets.create') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
-            >
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-sky-50 text-sky-800 dark:bg-slate-800 dark:text-sky-300">
-                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                    </svg>
-                </span>
-                <span x-show="sidebarOpen" class="flex-1 truncate">Membuat Ticket</span>
-            </a>
-
-            <a
-                href="{{ route('staff.tickets.history') }}"
-                aria-label="History Ticket"
-                title="History Ticket"
-                @if (request()->routeIs('staff.tickets.history*')) aria-current="page" @endif
-                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('staff.tickets.history*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
-            >
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-teal-50 text-teal-800 dark:bg-slate-800 dark:text-teal-300">
-                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 2" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.05 11a9 9 0 111.45 5.45M3 16v-5h5" />
-                    </svg>
-                </span>
-                <span x-show="sidebarOpen" class="flex-1 truncate">History Ticket</span>
-            </a>
-
-            <a
-                href="{{ route('staff.help-center.index') }}"
-                aria-label="Pusat Bantuan"
-                title="Pusat Bantuan"
-                @if (request()->routeIs('staff.help-center.*')) aria-current="page" @endif
-                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('staff.help-center.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
-            >
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-blue-50 text-blue-800 dark:bg-slate-800 dark:text-blue-300">
-                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <circle cx="12" cy="12" r="9" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 9a2.5 2.5 0 014.9.8c0 1.6-2.4 2-2.4 3.4M12 17h.01" />
-                    </svg>
-                </span>
-                <span x-show="sidebarOpen" class="flex-1 truncate">Pusat Bantuan</span>
-            </a>
-
-            <a
-                href="{{ route('staff.account.index') }}"
-                aria-label="Akun"
-                title="Akun"
-                @if (request()->routeIs('staff.account.*')) aria-current="page" @endif
-                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('staff.account.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
-            >
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-emerald-50 text-emerald-800 dark:bg-slate-800 dark:text-emerald-300">
-                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <rect x="4" y="11" width="16" height="9" rx="2" />
-                        <path stroke-linecap="round" d="M8 11V7a4 4 0 118 0v4" />
-                    </svg>
-                </span>
-                <span x-show="sidebarOpen" class="flex-1 truncate">Akun</span>
-            </a>
-
-            <a
-                href="{{ route('staff.notifications.index') }}"
-                aria-label="Manajemen Notifikasi"
-                title="Manajemen Notifikasi"
-                @if (request()->routeIs('staff.notifications.*')) aria-current="page" @endif
-                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('staff.notifications.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
-            >
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-orange-50 text-orange-800 dark:bg-slate-800 dark:text-orange-300">
-                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                    </svg>
-                </span>
-                <span x-show="sidebarOpen" class="flex-1 truncate">Manajemen Notifikasi</span>
-            </a>
-        @elseif (Auth::user()?->isHeadOfIt())
-            {{-- IT Head (Kepala Staff IT) 2 main features --}}
-            <a
-                href="{{ route('it-head.tickets.index') }}"
-                aria-label="Manajemen Ticket"
-                title="Manajemen Ticket"
-                @if (request()->routeIs('it-head.tickets.*')) aria-current="page" @endif
-                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('it-head.tickets.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
-            >
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-sky-50 text-sky-800 dark:bg-slate-800 dark:text-sky-300">
-                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                </span>
-                <span x-show="sidebarOpen" class="flex-1 truncate">Manajemen Ticket</span>
-            </a>
-
-            <a
-                href="{{ route('it-head.monitoring.index') }}"
-                aria-label="Monitoring Ticket"
-                title="Monitoring Ticket"
-                @if (request()->routeIs('it-head.monitoring.*')) aria-current="page" @endif
-                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('it-head.monitoring.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
-            >
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-purple-50 text-purple-800 dark:bg-slate-800 dark:text-purple-300">
-                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <rect x="2" y="3" width="20" height="14" rx="2" />
-                        <path stroke-linecap="round" d="M8 21h8M12 17v4" />
-                    </svg>
-                </span>
-                <span x-show="sidebarOpen" class="flex-1 truncate">Monitoring Ticket</span>
-            </a>
-
-            <a
-                href="{{ route('it-head.approvals.index') }}"
-                aria-label="Persetujuan Permintaan"
-                title="Persetujuan Permintaan"
-                @if (request()->routeIs('it-head.approvals.*')) aria-current="page" @endif
-                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('it-head.approvals.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
-            >
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-emerald-50 text-emerald-800 dark:bg-slate-800 dark:text-emerald-300">
-                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                    </svg>
-                </span>
-                <span x-show="sidebarOpen" class="flex-1 truncate">Persetujuan Permintaan</span>
-            </a>
-
-            <a
-                href="{{ route('it-head.tickets.create') }}"
-                aria-label="Pembuatan Ticket"
-                title="Pembuatan Ticket"
-                @if (request()->routeIs('it-head.tickets.create')) aria-current="page" @endif
-                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('it-head.tickets.create') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
-            >
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-teal-50 text-teal-800 dark:bg-slate-800 dark:text-teal-300">
-                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                    </svg>
-                </span>
-                <span x-show="sidebarOpen" class="flex-1 truncate">Pembuatan Ticket</span>
-            </a>
-
-            <a
-                href="{{ route('it-head.notifications.index') }}"
-                aria-label="Manajemen Notifikasi"
-                title="Manajemen Notifikasi"
-                @if (request()->routeIs('it-head.notifications.*')) aria-current="page" @endif
-                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('it-head.notifications.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
-            >
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-orange-50 text-orange-800 dark:bg-slate-800 dark:text-orange-300">
-                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                    </svg>
-                </span>
-                <span x-show="sidebarOpen" class="flex-1 truncate">Manajemen Notifikasi</span>
-            </a>
-
-            <a
-                href="{{ route('applications.index') }}"
-                aria-label="Manajemen Aplikasi"
-                title="Manajemen Aplikasi"
-                @if (request()->routeIs('applications.*')) aria-current="page" @endif
-                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px] {{ request()->routeIs('applications.*') ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300' : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70' }}"
-            >
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-indigo-50 text-primary dark:bg-slate-800 dark:text-sky-300">
-                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <rect x="3" y="4" width="8" height="7" rx="1.5" />
-                        <rect x="13" y="4" width="8" height="7" rx="1.5" />
-                        <rect x="3" y="13" width="8" height="7" rx="1.5" />
-                        <rect x="13" y="13" width="8" height="7" rx="1.5" />
-                    </svg>
-                </span>
-                <span x-show="sidebarOpen" class="flex-1 truncate">Manajemen Aplikasi</span>
-            </a>
-        @elseif (Auth::user()?->isDewan())
-            @include('dewan.partials.sidebar-links')
-        @else
-            {{-- 2. Jadwal Perkuliahan (// TODO: connect to academic schedule module) --}}
-        <button
-            type="button"
-            x-on:click="selectFeature('jadwal', 'Jadwal Perkuliahan')"
-            x-bind:aria-current="activeMenu === 'jadwal' ? 'page' : false"
-            x-bind:class="activeMenu === 'jadwal'
-                ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300'
-                : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70'"
-            class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px]"
-        >
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-sky-50 text-sky-800 dark:bg-slate-800 dark:text-sky-300">
-                <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <rect x="3" y="5" width="18" height="16" rx="2" />
-                    <path stroke-linecap="round" d="M16 3v4M8 3v4M3 10h18" />
-                </svg>
-            </span>
-            <span x-show="sidebarOpen" class="flex-1 truncate">Jadwal Perkuliahan</span>
-        </button>
-
-        {{-- 3. Perkuliahan (Collapsible Group) --}}
-        <div>
-            <button
-                type="button"
-                x-on:click="toggleGroup('perkuliahan')"
-                x-bind:aria-expanded="openGroups.perkuliahan.toString()"
-                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] text-ink hover:bg-[#F3F4F6] lg:min-h-[52px] lg:px-7 lg:text-[17px] dark:text-slate-100 dark:hover:bg-slate-800/70"
-            >
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-purple-50 text-purple-800 dark:bg-slate-800 dark:text-purple-300">
-                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                    </svg>
-                </span>
-                <span x-show="sidebarOpen" class="flex-1 truncate">Perkuliahan</span>
-                <svg
-                    x-show="sidebarOpen"
-                    aria-hidden="true"
-                    class="h-[18px] w-[18px] shrink-0 text-ink-muted transition-transform duration-200 dark:text-slate-300"
-                    x-bind:class="{ 'rotate-180': openGroups.perkuliahan }"
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                >
-                    <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
-                </svg>
-            </button>
-
-            <div
-                x-show="sidebarOpen && openGroups.perkuliahan"
-                x-cloak
-                class="space-y-1 py-1"
-            >
-                @php
-                    // TODO: Replace dummy submenu views with dedicated controllers when academic modules ship.
-                    $perkuliahanItems = [
-                        ['key' => 'input-rps', 'label' => 'Input RPS'],
-                        ['key' => 'kelola-materi', 'label' => 'Kelola Materi & Presensi'],
-                        ['key' => 'input-nilai', 'label' => 'Input Nilai'],
-                        ['key' => 'forum-perkuliahan', 'label' => 'Forum Perkuliahan'],
-                    ];
-                @endphp
-                @foreach ($perkuliahanItems as $item)
-                    <button
-                        type="button"
-                        x-on:click="selectFeature('{{ $item['key'] }}', '{{ $item['label'] }}')"
-                        x-bind:aria-current="activeMenu === '{{ $item['key'] }}' ? 'page' : false"
-                        x-bind:class="activeMenu === '{{ $item['key'] }}'
-                            ? 'bg-[#EEF2FF] font-medium text-primary dark:bg-slate-800 dark:text-sky-300'
-                            : 'text-[#4B5563] hover:bg-[#F3F4F6] hover:text-primary dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white'"
-                        class="btn-interactive flex min-h-[44px] w-full items-center gap-2.5 pl-[62px] pr-5 text-left text-sm lg:pl-[74px] lg:text-base"
+    {{-- Middle Navigation Links --}}
+    <nav aria-label="Daftar fitur ERP" class="scrollbar-none flex-1 overflow-y-auto px-3 py-4">
+        <ul class="space-y-1.5">
+            @foreach ($navItems as $item)
+                <li>
+                    <a
+                        href="{{ $item['route'] }}"
+                        aria-label="{{ $item['label'] }}"
+                        title="{{ $item['label'] }}"
+                        @if ($item['active']) aria-current="page" @endif
+                        x-bind:class="sidebarOpen ? 'px-2.5 justify-start' : 'px-0 justify-center'"
+                        class="btn-interactive flex min-h-[44px] items-center gap-3 rounded-xl py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:focus-visible:ring-sky-400 {{ $item['active'] ? 'bg-mnc-navy font-semibold text-white dark:bg-mnc-blue dark:text-white' : 'text-slate-700 hover:bg-ws-light-hover hover:text-mnc-navy dark:text-slate-300 dark:hover:bg-ws-hover dark:hover:text-slate-100' }}"
                     >
-                        <span aria-hidden="true" class="h-1.5 w-1.5 shrink-0 rounded-full bg-current"></span>
-                        <span class="truncate">{{ $item['label'] }}</span>
-                    </button>
-                @endforeach
-            </div>
-        </div>
+                        <span
+                            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg {{ $item['active'] ? 'bg-white/15 text-white' : $item['chip'] }}"
+                        >
+                            @if ($item['icon'] === 'dashboard')
+                                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                                    <rect x="3" y="3" width="7" height="9" rx="1.5" />
+                                    <rect x="14" y="3" width="7" height="5" rx="1.5" />
+                                    <rect x="14" y="12" width="7" height="9" rx="1.5" />
+                                    <rect x="3" y="16" width="7" height="5" rx="1.5" />
+                                </svg>
+                            @elseif ($item['icon'] === 'ticket')
+                                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 1 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 1 0 0-4V7z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8" />
+                                </svg>
+                            @elseif ($item['icon'] === 'logs')
+                                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+                                    <rect x="9" y="3" width="6" height="4" rx="1" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6M9 16h4" />
+                                </svg>
+                            @elseif ($item['icon'] === 'history')
+                                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 2" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.05 11a9 9 0 1 1 1.45 5.45M3 16v-5h5" />
+                                </svg>
+                            @elseif ($item['icon'] === 'notifications')
+                                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 1 1-6 0v-1m6 0H9" />
+                                </svg>
+                            @elseif ($item['icon'] === 'users')
+                                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 0 0-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 0 1 5.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 0 1 9.288 0M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
+                                </svg>
+                            @elseif ($item['icon'] === 'apps')
+                                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                                    <rect x="3" y="4" width="8" height="7" rx="1.5" />
+                                    <rect x="13" y="4" width="8" height="7" rx="1.5" />
+                                    <rect x="3" y="13" width="8" height="7" rx="1.5" />
+                                    <rect x="13" y="13" width="8" height="7" rx="1.5" />
+                                </svg>
+                            @elseif ($item['icon'] === 'create')
+                                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5" />
+                                </svg>
+                            @elseif ($item['icon'] === 'help')
+                                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                                    <circle cx="12" cy="12" r="9" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.6-2.4 2-2.4 3.4M12 17h.01" />
+                                </svg>
+                            @elseif ($item['icon'] === 'lock')
+                                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                                    <rect x="4" y="11" width="16" height="9" rx="2" />
+                                    <path stroke-linecap="round" d="M8 11V7a4 4 0 1 1 8 0v4" />
+                                </svg>
+                            @elseif ($item['icon'] === 'check-circle')
+                                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
+                                </svg>
+                            @elseif ($item['icon'] === 'monitor')
+                                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                                    <rect x="2" y="3" width="20" height="14" rx="2" />
+                                    <path stroke-linecap="round" d="M8 21h8M12 17v4" />
+                                </svg>
+                            @elseif ($item['icon'] === 'approval')
+                                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 9 2 2 4-4" />
+                                </svg>
+                            @endif
+                        </span>
 
-        {{-- 4. Generate Laporan BKD (// TODO: connect to BKD reporting controller) --}}
-        <button
-            type="button"
-            x-on:click="selectFeature('laporan-bkd', 'Generate Laporan BKD')"
-            x-bind:aria-current="activeMenu === 'laporan-bkd' ? 'page' : false"
-            x-bind:class="activeMenu === 'laporan-bkd'
-                ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300'
-                : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70'"
-            class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px]"
-        >
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-teal-50 text-teal-800 dark:bg-slate-800 dark:text-teal-300">
-                <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-            </span>
-            <span x-show="sidebarOpen" class="flex-1 truncate">Generate Laporan BKD</span>
-        </button>
+                        <span x-show="sidebarOpen" class="flex-1 truncate">{{ $item['label'] }}</span>
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+    </nav>
 
-        {{-- 5. Review & Approve KRS (// TODO: connect to KRS approval controller) --}}
-        <button
-            type="button"
-            x-on:click="selectFeature('review-krs', 'Review & Approve KRS')"
-            x-bind:aria-current="activeMenu === 'review-krs' ? 'page' : false"
-            x-bind:class="activeMenu === 'review-krs'
-                ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300'
-                : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70'"
-            class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px]"
-        >
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-emerald-50 text-emerald-800 dark:bg-slate-800 dark:text-emerald-300">
-                <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-            </span>
-            <span x-show="sidebarOpen" class="flex-1 truncate">Review &amp; Approve KRS</span>
-        </button>
-
-        {{-- 6. Layanan Mahasiswa (Collapsible Group) --}}
-        <div>
+    {{-- Bottom Section: Account Profile + Log Out pinned at the bottom of sidebar --}}
+    <div class="mt-auto shrink-0 border-t border-ws-light-border p-3 dark:border-ws-border">
+        {{-- Account / Profile Popover Trigger --}}
+        <div class="relative" x-on:click.outside="userMenuOpen = false">
             <button
                 type="button"
-                x-on:click="toggleGroup('layanan')"
-                x-bind:aria-expanded="openGroups.layanan.toString()"
-                class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] text-ink hover:bg-[#F3F4F6] lg:min-h-[52px] lg:px-7 lg:text-[17px] dark:text-slate-100 dark:hover:bg-slate-800/70"
+                x-on:click="userMenuOpen = !userMenuOpen"
+                aria-haspopup="menu"
+                x-bind:aria-expanded="userMenuOpen.toString()"
+                aria-label="Profil akun {{ $navUser?->name }}"
+                title="{{ $navUser?->name }} (ID: {{ strtoupper($navUser?->username ?? 'USER') }})"
+                x-bind:class="sidebarOpen ? 'px-2.5 justify-between' : 'px-0 justify-center'"
+                class="btn-interactive flex min-h-[44px] w-full items-center gap-2.5 rounded-xl py-2 text-left hover:bg-ws-light-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:hover:bg-ws-hover dark:focus-visible:ring-sky-400"
             >
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-amber-50 text-amber-800 dark:bg-slate-800 dark:text-amber-300">
-                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
+                <span class="flex min-w-0 items-center gap-2.5">
+                    <span
+                        aria-hidden="true"
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-mnc-navy/25 bg-mnc-navy text-xs font-semibold text-white dark:border-sky-400/40 dark:bg-[#1D4ED8]/35 dark:text-sky-200"
+                    >
+                        {{ strtoupper(substr($navUser?->name ?? 'US', 0, 2)) }}
+                    </span>
+
+                    <span x-show="sidebarOpen" class="min-w-0 leading-tight">
+                        <span class="block truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+                            {{ $navUser?->name }}
+                        </span>
+                        <span class="block truncate font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                            ID: {{ strtoupper($navUser?->username ?? 'USER') }}
+                        </span>
+                    </span>
                 </span>
-                <span x-show="sidebarOpen" class="flex-1 truncate">Layanan Mahasiswa</span>
+
                 <svg
                     x-show="sidebarOpen"
                     aria-hidden="true"
-                    class="h-[18px] w-[18px] shrink-0 text-ink-muted transition-transform duration-200 dark:text-slate-300"
-                    x-bind:class="{ 'rotate-180': openGroups.layanan }"
+                    class="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-150"
+                    x-bind:class="{ 'rotate-180': userMenuOpen }"
                     viewBox="0 0 20 20"
                     fill="currentColor"
                 >
-                    <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                    <path fill-rule="evenodd" d="M14.77 12.79a.75.75 0 0 1-1.06-.02L10 8.832 6.29 12.77a.75.75 0 1 1-1.08-1.04l4.25-4.5a.75.75 0 0 1 1.08 0l4.25 4.5a.75.75 0 0 1-.02 1.06Z" clip-rule="evenodd" />
                 </svg>
             </button>
 
-            <div x-show="sidebarOpen && openGroups.layanan" x-cloak class="space-y-1 py-1">
-                <button
-                    type="button"
-                    x-on:click="selectFeature('tiket-layanan', 'Ticket Layanan Mahasiswa')"
-                    x-bind:class="activeMenu === 'tiket-layanan'
-                        ? 'bg-[#EEF2FF] font-medium text-primary dark:bg-slate-800 dark:text-sky-300'
-                        : 'text-[#4B5563] hover:bg-[#F3F4F6] hover:text-primary dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white'"
-                    class="btn-interactive flex min-h-[44px] w-full items-center gap-2.5 pl-[62px] pr-5 text-left text-sm lg:pl-[74px] lg:text-base"
-                >
-                    <span aria-hidden="true" class="h-1.5 w-1.5 shrink-0 rounded-full bg-current"></span>
-                    <span class="truncate">Ticket Bantuan &amp; Konsultasi</span>
-                </button>
+            {{-- Upward Profile Menu --}}
+            <div
+                x-show="userMenuOpen"
+                x-cloak
+                role="menu"
+                x-bind:class="sidebarOpen ? 'bottom-full left-0 mb-2 w-full' : 'bottom-0 left-full ml-2 w-56'"
+                class="absolute z-50 overflow-hidden rounded-xl border border-ws-light-border bg-white shadow-md dark:border-ws-border dark:bg-ws-surface"
+            >
+                <div class="border-b border-ws-light-border px-3.5 py-2.5 dark:border-ws-border">
+                    <p class="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{{ $navUser?->name }}</p>
+                    <p class="truncate text-xs text-slate-500 dark:text-slate-400">{{ $navUser?->roleLabel() }}</p>
+                </div>
+
+                <div class="p-1.5">
+                    <a
+                        href="{{ route('profile.show') }}"
+                        role="menuitem"
+                        class="btn-interactive flex min-h-[38px] items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-slate-700 hover:bg-ws-light-hover hover:text-mnc-navy dark:text-slate-200 dark:hover:bg-ws-hover dark:hover:text-sky-200"
+                    >
+                        <span>Detail Profil</span>
+                    </a>
+                    <a
+                        href="{{ route('profile.edit') }}"
+                        role="menuitem"
+                        class="btn-interactive flex min-h-[38px] items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-slate-700 hover:bg-ws-light-hover hover:text-mnc-navy dark:text-slate-200 dark:hover:bg-ws-hover dark:hover:text-sky-200"
+                    >
+                        <span>Edit Profil</span>
+                    </a>
+                    <a
+                        href="{{ route('profile.edit') }}#update-password"
+                        role="menuitem"
+                        class="btn-interactive flex min-h-[38px] items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-slate-700 hover:bg-ws-light-hover hover:text-mnc-navy dark:text-slate-200 dark:hover:bg-ws-hover dark:hover:text-sky-200"
+                    >
+                        <span>Ubah Kata Sandi</span>
+                    </a>
+                </div>
             </div>
         </div>
 
-        {{-- 7. Lihat Transkrip Mahasiswa --}}
-        <button
-            type="button"
-            x-on:click="selectFeature('transkrip', 'Lihat Transkrip Mahasiswa')"
-            x-bind:aria-current="activeMenu === 'transkrip' ? 'page' : false"
-            x-bind:class="activeMenu === 'transkrip'
-                ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300'
-                : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70'"
-            class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px]"
-        >
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-blue-50 text-blue-800 dark:bg-slate-800 dark:text-blue-300">
-                <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                </svg>
-            </span>
-            <span x-show="sidebarOpen" class="flex-1 truncate">Lihat Transkrip Mahasiswa</span>
-        </button>
-
-        {{-- 8. Data Mahasiswa --}}
-        <button
-            type="button"
-            x-on:click="selectFeature('data-mahasiswa', 'Data Mahasiswa')"
-            x-bind:aria-current="activeMenu === 'data-mahasiswa' ? 'page' : false"
-            x-bind:class="activeMenu === 'data-mahasiswa'
-                ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300'
-                : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70'"
-            class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px]"
-        >
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-rose-50 text-rose-800 dark:bg-slate-800 dark:text-rose-300">
-                <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-                </svg>
-            </span>
-            <span x-show="sidebarOpen" class="flex-1 truncate">Data Mahasiswa</span>
-        </button>
-
-        {{-- 9. Pengumuman & Informasi Akademik --}}
-        <button
-            type="button"
-            x-on:click="selectFeature('pengumuman', 'Pengumuman & Informasi Akademik')"
-            x-bind:aria-current="activeMenu === 'pengumuman' ? 'page' : false"
-            x-bind:class="activeMenu === 'pengumuman'
-                ? 'border-l-[3px] border-primary bg-[#EEF2FF] font-medium text-primary dark:border-sky-400 dark:bg-slate-800 dark:text-sky-300'
-                : 'text-ink hover:bg-[#F3F4F6] dark:text-slate-100 dark:hover:bg-slate-800/70'"
-            class="btn-interactive flex min-h-[46px] w-full items-center gap-4 px-5 text-left text-[15px] lg:min-h-[52px] lg:px-7 lg:text-[17px]"
-        >
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-orange-50 text-orange-800 dark:bg-slate-800 dark:text-orange-300">
-                <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
-                </svg>
-            </span>
-            <span x-show="sidebarOpen" class="flex-1 truncate">Pengumuman &amp; Info Akademik</span>
-        </button>
-        @endif
-    </nav>
+        {{-- Log Out Button right beneath Account --}}
+        <form method="POST" action="{{ route('logout') }}" class="mt-1.5">
+            @csrf
+            <button
+                type="submit"
+                aria-label="Keluar"
+                title="Keluar"
+                x-bind:class="sidebarOpen ? 'px-2.5 justify-start' : 'px-0 justify-center'"
+                class="btn-interactive flex min-h-[44px] w-full items-center gap-3 rounded-xl py-2 text-sm font-medium text-rose-700 hover:bg-rose-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 dark:text-rose-300 dark:hover:bg-rose-950/50 dark:focus-visible:ring-rose-400"
+            >
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
+                    <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6A2.25 2.25 0 0 0 5.25 5.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3-3 3-3m0 0-3-3m3 3H9" />
+                    </svg>
+                </span>
+                <span x-show="sidebarOpen" class="truncate">Keluar</span>
+            </button>
+        </form>
+    </div>
 </aside>
-@endif

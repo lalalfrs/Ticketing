@@ -4,29 +4,25 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Ticket;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class TicketHistoryController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         $tickets = Ticket::query()
-            ->with('user')
+            ->with(['user', 'application:id,name'])
             ->latest()
             ->get();
 
+        $allowedStatuses = ['all', 'pending', 'in_progress', 'completed', 'rejected'];
+        $requestedStatus = (string) $request->query('status', 'all');
+        $initialStatus = in_array($requestedStatus, $allowedStatuses, true) ? $requestedStatus : 'all';
+
         return view('admin.tickets.history', [
             'tickets' => $tickets,
+            'initialStatus' => $initialStatus,
         ]);
-    }
-
-    public function destroy(Ticket $ticket): RedirectResponse
-    {
-        $ticket->delete();
-
-        return redirect()
-            ->route('admin.tickets.history')
-            ->with('status', 'History berhasil dihapus');
     }
 }

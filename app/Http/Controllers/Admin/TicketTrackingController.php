@@ -7,19 +7,25 @@ use App\Http\Requests\CompleteTicketRequest;
 use App\Http\Requests\UpdateTicketProgressRequest;
 use App\Models\Ticket;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class TicketTrackingController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         $tickets = Ticket::query()
-            ->with('user')
+            ->with(['user', 'application:id,name'])
             ->latest()
             ->get();
 
+        $allowedStatuses = ['all', 'pending', 'in_progress', 'completed', 'rejected'];
+        $requestedStatus = (string) $request->query('status', 'all');
+        $initialStatus = in_array($requestedStatus, $allowedStatuses, true) ? $requestedStatus : 'all';
+
         return view('admin.tickets.tracking', [
             'tickets' => $tickets,
+            'initialStatus' => $initialStatus,
         ]);
     }
 

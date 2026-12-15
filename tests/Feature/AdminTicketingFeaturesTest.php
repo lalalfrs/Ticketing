@@ -118,12 +118,17 @@ class AdminTicketingFeaturesTest extends TestCase
             ->assertSee('Logout');
     }
 
-    public function test_admin_can_view_all_history_tickets_and_delete_history(): void
+    public function test_admin_history_ticket_lists_all_created_tickets_and_cannot_be_deleted(): void
     {
         $admin = User::factory()->create(['username' => 'admin']);
-        $ticket = Ticket::factory()->completed()->create([
+        $completedTicket = Ticket::factory()->completed()->create([
             'ticket_code' => 'TKT-0099',
             'title' => 'Permintaan reset akun',
+        ]);
+        $pendingTicket = Ticket::factory()->create([
+            'ticket_code' => 'TKT-0100',
+            'title' => 'Pengajuan integrasi baru',
+            'status' => Ticket::STATUS_PENDING_APPROVAL,
         ]);
 
         $this->actingAs($admin)
@@ -131,15 +136,16 @@ class AdminTicketingFeaturesTest extends TestCase
             ->assertOk()
             ->assertSee('TKT-0099')
             ->assertSee('Permintaan reset akun')
-            ->assertSee('Hapus History')
-            ->assertSee('Validasi Penghapusan History');
+            ->assertSee('TKT-0100')
+            ->assertSee('Pengajuan integrasi baru')
+            ->assertDontSee('Hapus History')
+            ->assertDontSee('Validasi Penghapusan History');
 
-        $this->actingAs($admin)
-            ->delete("/admin/history-ticket/{$ticket->id}")
-            ->assertRedirect('/admin/history-ticket')
-            ->assertSessionHas('status', 'History berhasil dihapus');
+        $deleteResponse = $this->actingAs($admin)->delete("/admin/history-ticket/{$completedTicket->id}");
+        $this->assertTrue(in_array($deleteResponse->status(), [404, 405], true));
 
-        $this->assertDatabaseMissing('tickets', ['id' => $ticket->id]);
+        $this->assertDatabaseHas('tickets', ['id' => $completedTicket->id]);
+        $this->assertDatabaseHas('tickets', ['id' => $pendingTicket->id]);
     }
 
     public function test_admin_can_view_push_and_delete_notifications_for_pending_projects(): void
@@ -237,6 +243,8 @@ class AdminTicketingFeaturesTest extends TestCase
             ->assertSee('Ticket Selesai')
             ->assertSee('Total Notifikasi')
             ->assertSee('Total Pengguna')
+            ->assertSee(route('admin.tickets.tracking', ['status' => 'in_progress']), false)
+            ->assertSee(route('admin.tickets.history', ['status' => 'completed']), false)
             ->assertSee('TKT-0555')
             ->assertSee('Manajemen Pengguna')
             ->assertDontSee('Total Mata Kuliah Diampu')

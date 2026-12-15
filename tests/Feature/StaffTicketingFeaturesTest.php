@@ -43,10 +43,17 @@ class StaffTicketingFeaturesTest extends TestCase
         $this->actingAs($staff)
             ->get('/dashboard')
             ->assertOk()
-            ->assertSee('Portal ERP')
-            ->assertSee('Cari nomor atau subjek ticket...')
+            ->assertSee('Portal ERP Internal MNC University')
+            ->assertDontSee('Cari nomor atau subjek ticket...')
             ->assertSee('Buat Ticket Baru')
+            ->assertSee('Distribusi Status Ticket')
+            ->assertSee('Notifikasi Terbaru')
             ->assertSee('Ticket Aktif &amp; Terbaru', false)
+            ->assertSee(route('staff.tickets.history', ['status' => 'pending']), false)
+            ->assertSee(route('staff.tickets.history', ['status' => 'in_progress']), false)
+            ->assertSee(route('staff.tickets.history', ['status' => 'completed']), false)
+            ->assertSee(route('staff.tickets.history', ['status' => 'rejected']), false)
+            ->assertSee('Filter kode, subjek, kategori, aplikasi...')
             ->assertSee('TKT-9001')
             ->assertSee('Integrasi data presensi SIA')
             ->assertSee('Membuat Ticket')
@@ -55,6 +62,8 @@ class StaffTicketingFeaturesTest extends TestCase
             ->assertSee('Pusat Bantuan')
             ->assertSee('Akun')
             ->assertSee('Manajemen Notifikasi')
+            ->assertSee('Detail Profil')
+            ->assertSee('Keluar')
             ->assertDontSee('Selamat Datang, Staff Ticketing!')
             ->assertDontSee('Menu Portal ERP')
             ->assertDontSee('Ciutkan Menu')
@@ -96,7 +105,7 @@ class StaffTicketingFeaturesTest extends TestCase
             ->assertSee('Sedang Diajukan kepada Kepala Staff IT');
     }
 
-    public function test_staff_history_ticket_only_lists_own_completed_tickets_and_allows_delete(): void
+    public function test_staff_history_ticket_tracks_all_own_tickets_and_cannot_be_deleted(): void
     {
         $staff = User::factory()->create(['username' => 'staff', 'role' => User::ROLE_STAFF]);
         $otherStaff = User::factory()->create(['username' => 'staff2', 'role' => User::ROLE_STAFF]);
@@ -106,11 +115,24 @@ class StaffTicketingFeaturesTest extends TestCase
             'ticket_code' => 'TKT-0201',
             'title' => 'Tiket selesai milik sendiri',
         ]);
-        $ownPending = Ticket::factory()->create([
+        $ownInProgress = Ticket::factory()->create([
             'user_id' => $staff->id,
             'ticket_code' => 'TKT-0202',
-            'title' => 'Tiket belum selesai',
+            'title' => 'Tiket sedang dikerjakan milik sendiri',
             'status' => Ticket::STATUS_IN_PROGRESS,
+        ]);
+        $ownPending = Ticket::factory()->create([
+            'user_id' => $staff->id,
+            'ticket_code' => 'TKT-0204',
+            'title' => 'Tiket menunggu approval milik sendiri',
+            'status' => Ticket::STATUS_PENDING_APPROVAL,
+        ]);
+        $ownRejected = Ticket::factory()->create([
+            'user_id' => $staff->id,
+            'ticket_code' => 'TKT-0205',
+            'title' => 'Tiket ditolak milik sendiri',
+            'status' => Ticket::STATUS_REJECTED_IT_HEAD,
+            'rejection_reason' => 'Perlu revisi detail kebutuhan.',
         ]);
         $otherCompleted = Ticket::factory()->completed()->create([
             'user_id' => $otherStaff->id,
@@ -121,21 +143,35 @@ class StaffTicketingFeaturesTest extends TestCase
         $this->actingAs($staff)
             ->get('/staff/history-ticket')
             ->assertOk()
+            ->assertSee('History &amp; Ticket Tracker', false)
             ->assertSee('TKT-0201')
-            ->assertDontSee('TKT-0202')
-            ->assertDontSee('TKT-0203');
+            ->assertSee('TKT-0202')
+            ->assertSee('TKT-0204')
+            ->assertSee('TKT-0205')
+            ->assertSee('Pelacakan Alur')
+            ->assertSee('Tandai Selesai')
+            ->assertDontSee('TKT-0203')
+            ->assertDontSee('Hapus History');
 
-        // Cannot delete unfinished or other user's ticket.
-        $this->actingAs($staff)->delete("/staff/history-ticket/{$ownPending->id}")->assertForbidden();
-        $this->actingAs($staff)->delete("/staff/history-ticket/{$otherCompleted->id}")->assertForbidden();
-
-        // Can delete own completed ticket.
         $this->actingAs($staff)
-            ->delete("/staff/history-ticket/{$ownCompleted->id}")
-            ->assertRedirect('/staff/history-ticket')
-            ->assertSessionHas('status', 'Ticket berhasil dihapus.');
+            ->get('/staff/history-ticket?status=in_progress')
+            ->assertOk()
+            ->assertSee('TKT-0202');
 
-        $this->assertDatabaseMissing('tickets', ['id' => $ownCompleted->id]);
+        // Fitur hapus history ticket telah dihapus sehingga tidak dapat menghapus riwayat.
+        $deleteResponse = $this->actingAs($staff)->delete("/staff/history-ticket/{$ownCompleted->id}");
+        $this->assertTrue(in_array($deleteResponse->status(), [404, 405], true));
+        $this->assertDatabaseHas('tickets', ['id' => $ownCompleted->id]);
+
+        // Staff dapat menyelesaikan tiket in_progress langsung dari halaman History & Ticket Tracker.
+        $this->actingAs($staff)
+            ->patch("/staff/tiket/{$ownInProgress->id}/complete", [
+                'completion_comment' => 'Selesai terverifikasi melalui tracker.',
+                'redirect_to' => 'history',
+            ])
+            ->assertRedirect('/staff/history-ticket');
+
+        $this->assertSame(Ticket::STATUS_SELESAI, $ownInProgress->refresh()->status);
     }
 
     public function test_staff_can_access_help_center_account_password_and_all_notifications(): void

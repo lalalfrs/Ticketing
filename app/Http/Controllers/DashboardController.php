@@ -23,12 +23,20 @@ class DashboardController extends Controller
         if ($user?->isAdmin()) {
             return view('dashboard', [
                 'adminStats' => [
+                    'pending_tickets' => Ticket::query()->whereIn('status', [
+                        Ticket::STATUS_PENDING_APPROVAL,
+                        Ticket::STATUS_PENDING_KSR,
+                    ])->count(),
                     'in_progress_tickets' => Ticket::query()->where('status', Ticket::STATUS_IN_PROGRESS)->count(),
                     'completed_tickets' => Ticket::query()->where('status', Ticket::STATUS_SELESAI)->count(),
+                    'rejected_tickets' => Ticket::query()->whereIn('status', [
+                        Ticket::STATUS_REJECTED_IT_HEAD,
+                        'rejected_ksr',
+                    ])->count(),
                     'total_notifications' => TicketNotification::query()->count(),
                     'total_users' => User::query()->count(),
                 ],
-                'recentTickets' => Ticket::query()->with('user')->latest()->limit(5)->get(),
+                'recentTickets' => Ticket::query()->with(['user', 'application:id,name'])->latest()->limit(8)->get(),
                 'recentLogs' => ActivityLog::query()->with('user')->latest('created_at')->limit(5)->get(),
                 'recentNotifications' => TicketNotification::query()->with(['ticket', 'sender'])->latest('sent_at')->limit(5)->get(),
             ]);
@@ -52,6 +60,11 @@ class DashboardController extends Controller
                 Ticket::STATUS_IN_PROGRESS,
             ];
 
+            $rejectedStatuses = [
+                Ticket::STATUS_REJECTED_IT_HEAD,
+                'rejected_ksr',
+            ];
+
             $requestedStatus = (string) $request->query('status', 'all');
             $allowedStatusFilters = ['all', 'pending', 'in_progress', 'completed'];
 
@@ -69,6 +82,10 @@ class DashboardController extends Controller
                         ->where('user_id', $user->id)
                         ->where('status', Ticket::STATUS_SELESAI)
                         ->count(),
+                    'rejected' => Ticket::query()
+                        ->where('user_id', $user->id)
+                        ->whereIn('status', $rejectedStatuses)
+                        ->count(),
                     'notifications' => TicketNotification::query()->forUser($user)->count(),
                     'total_tickets' => Ticket::query()->where('user_id', $user->id)->count(),
                 ],
@@ -80,10 +97,25 @@ class DashboardController extends Controller
         }
 
         if ($user?->isHeadOfIt()) {
+            $trackedTickets = Ticket::query()->with(['user', 'application:id,name'])->latest()->get();
+
             return view('dashboard', [
-                'itHeadTrackedTickets' => Ticket::query()->with('user')->latest()->get(),
+                'itHeadTrackedTickets' => $trackedTickets,
+                'itHeadStats' => [
+                    'pending_approval' => $trackedTickets->where('status', Ticket::STATUS_PENDING_APPROVAL)->count(),
+                    'pending_ksr' => $trackedTickets->where('status', Ticket::STATUS_PENDING_KSR)->count(),
+                    'in_progress' => $trackedTickets->whereIn('status', [
+                        Ticket::STATUS_BELUM_DIKERJAKAN,
+                        Ticket::STATUS_IN_PROGRESS,
+                    ])->count(),
+                    'completed' => $trackedTickets->where('status', Ticket::STATUS_SELESAI)->count(),
+                    'rejected' => $trackedTickets->whereIn('status', [
+                        Ticket::STATUS_REJECTED_IT_HEAD,
+                        'rejected_ksr',
+                    ])->count(),
+                ],
                 'itHeadHistoryTasks' => Ticket::query()
-                    ->with('user')
+                    ->with(['user', 'application:id,name'])
                     ->where('status', Ticket::STATUS_SELESAI)
                     ->latest('completed_at')
                     ->get(),

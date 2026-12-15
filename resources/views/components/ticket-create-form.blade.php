@@ -28,15 +28,15 @@
     ];
 @endphp
 
-<form method="POST" action="{{ $action }}" class="mt-5 space-y-6">
+<form method="POST" action="{{ $action }}" class="mt-5 space-y-5">
     @csrf
 
     {{-- 1. Kategori Ticket (3 pilihan tetap) --}}
     <fieldset x-data="{ selectedCategory: @js($resolvedCategory) }">
-        <legend class="block text-sm font-semibold text-ink dark:text-slate-100">
-            Kategori Ticket <span class="text-rose-700 dark:text-rose-400" aria-hidden="true">*</span>
+        <legend class="block text-xs font-semibold uppercase tracking-wider text-mnc-navy dark:text-sky-300">
+            1. Kategori Ticket <span class="text-rose-700 dark:text-rose-400" aria-hidden="true">*</span>
         </legend>
-        <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">
+        <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
             Pilih satu kategori yang paling sesuai dengan jenis permintaan Anda.
         </p>
 
@@ -49,9 +49,9 @@
                 <label
                     for="{{ $radioId }}"
                     x-bind:class="selectedCategory === @js($category)
-                        ? 'border-2 border-primary bg-primary-soft dark:border-sky-400 dark:bg-slate-800'
-                        : 'border border-slate-400 bg-white hover:border-primary hover:bg-subtle dark:border-slate-600 dark:bg-slate-950 dark:hover:border-sky-400 dark:hover:bg-slate-800/70'"
-                    class="btn-interactive flex min-h-[44px] cursor-pointer items-start gap-3 rounded-md p-3.5 focus-within:ring-2 focus-within:ring-primary dark:focus-within:ring-sky-400 {{ $isChecked ? 'border-2 border-primary bg-primary-soft dark:border-sky-400 dark:bg-slate-800' : 'border border-slate-400 bg-white hover:border-primary hover:bg-subtle dark:border-slate-600 dark:bg-slate-950 dark:hover:border-sky-400 dark:hover:bg-slate-800/70' }}"
+                        ? 'border-mnc-navy bg-ws-light-hover ring-1 ring-mnc-navy dark:border-sky-400 dark:bg-[#172554]/50 dark:ring-sky-400'
+                        : 'border-ws-light-border bg-ws-light-canvas/60 hover:border-mnc-blue hover:bg-ws-light-hover dark:border-ws-border dark:bg-ws-canvas/60 dark:hover:border-sky-400 dark:hover:bg-ws-hover'"
+                    class="btn-interactive flex min-h-[44px] cursor-pointer items-start gap-3 rounded-xl border p-3.5 focus-within:ring-2 focus-within:ring-mnc-blue dark:focus-within:ring-sky-400 {{ $isChecked ? 'border-mnc-navy bg-ws-light-hover ring-1 ring-mnc-navy dark:border-sky-400 dark:bg-[#172554]/50 dark:ring-sky-400' : 'border-ws-light-border bg-ws-light-canvas/60 hover:border-mnc-blue hover:bg-ws-light-hover dark:border-ws-border dark:bg-ws-canvas/60 dark:hover:border-sky-400 dark:hover:bg-ws-hover' }}"
                 >
                     <input
                         id="{{ $radioId }}"
@@ -61,14 +61,14 @@
                         x-model="selectedCategory"
                         @checked($isChecked)
                         required
-                        class="mt-0.5 h-4 w-4 shrink-0 border-slate-500 text-primary focus:ring-2 focus:ring-primary dark:border-slate-400 dark:bg-slate-900 dark:text-sky-400 dark:focus:ring-sky-400"
+                        class="mt-0.5 h-4 w-4 shrink-0 border-[#758AA9] text-mnc-navy focus:ring-2 focus:ring-mnc-blue dark:border-[#5271A3] dark:bg-ws-canvas dark:text-sky-400 dark:focus:ring-sky-400"
                     />
                     <span class="min-w-0 flex-1">
-                        <span class="block text-sm font-semibold text-ink dark:text-white">
+                        <span class="block text-sm font-semibold text-slate-900 dark:text-slate-100">
                             {{ $category }}
                         </span>
                         @if (isset($categoryDescriptions[$category]))
-                            <span class="mt-0.5 block text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                            <span class="mt-0.5 block text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                                 {{ $categoryDescriptions[$category] }}
                             </span>
                         @endif
@@ -81,8 +81,8 @@
 
     {{-- 2. Judul Permintaan Ticket --}}
     <div>
-        <label for="{{ $idPrefix }}_title" class="block text-sm font-semibold text-ink dark:text-slate-100">
-            Judul Permintaan Ticket <span class="text-rose-700 dark:text-rose-400" aria-hidden="true">*</span>
+        <label for="{{ $idPrefix }}_title" class="block text-xs font-semibold uppercase tracking-wider text-mnc-navy dark:text-sky-300">
+            2. Judul Permintaan Ticket <span class="text-rose-700 dark:text-rose-400" aria-hidden="true">*</span>
         </label>
         <input
             id="{{ $idPrefix }}_title"
@@ -91,7 +91,7 @@
             value="{{ old('title') }}"
             required
             placeholder="{{ $titlePlaceholder }}"
-            class="mt-1.5 block min-h-[44px] w-full rounded-sm border border-slate-500 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-slate-500 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary dark:border-slate-400 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-sky-400 dark:focus:ring-sky-400"
+            class="mt-1.5 block min-h-[44px] w-full rounded-xl border border-[#758AA9] bg-ws-light-canvas/60 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-mnc-blue focus:bg-white focus:outline-none focus:ring-2 focus:ring-mnc-blue/30 dark:border-[#5271A3] dark:bg-ws-canvas dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-sky-400 dark:focus:ring-sky-400/30"
         />
         <x-input-error class="mt-2" :messages="$errors->get('title')" />
     </div>
@@ -198,14 +198,14 @@
         x-on:keydown.escape.window="if (open) closeModal()"
     >
         <div class="flex flex-wrap items-center justify-between gap-2">
-            <label for="{{ $idPrefix }}_application_trigger" class="block text-sm font-semibold text-ink dark:text-slate-100">
-                Aplikasi Terkait <span class="text-rose-700 dark:text-rose-400" aria-hidden="true">*</span>
+            <label for="{{ $idPrefix }}_application_trigger" class="block text-xs font-semibold uppercase tracking-wider text-mnc-navy dark:text-sky-300">
+                3. Aplikasi Terkait <span class="text-rose-700 dark:text-rose-400" aria-hidden="true">*</span>
             </label>
 
             @if ($canManageApplications)
                 <a
                     href="{{ route('applications.index') }}"
-                    class="text-xs font-semibold text-primary underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-sky-300"
+                    class="text-xs font-semibold text-mnc-navy underline-offset-2 hover:text-mnc-blue hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:text-sky-300"
                 >
                     Kelola Daftar Aplikasi
                 </a>
@@ -222,27 +222,27 @@
             aria-haspopup="dialog"
             x-bind:aria-expanded="open.toString()"
             aria-controls="{{ $idPrefix }}_application_modal"
-            class="btn-interactive mt-1.5 flex min-h-[48px] w-full items-center justify-between gap-3 rounded-sm border border-slate-500 bg-white px-3.5 py-2.5 text-left text-sm hover:border-primary hover:bg-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-400 dark:bg-slate-950 dark:hover:border-sky-400 dark:hover:bg-slate-900 dark:focus-visible:ring-sky-400"
+            class="btn-interactive mt-1.5 flex min-h-[48px] w-full items-center justify-between gap-3 rounded-xl border border-[#758AA9] bg-ws-light-canvas/60 px-3.5 py-2.5 text-left text-sm hover:border-mnc-blue hover:bg-ws-light-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:border-[#5271A3] dark:bg-ws-canvas dark:hover:border-sky-400 dark:hover:bg-ws-hover dark:focus-visible:ring-sky-400"
         >
             <span class="min-w-0 flex-1">
                 <template x-if="selectedApp">
                     <span class="block">
-                        <span class="block font-semibold text-ink dark:text-white" x-text="selectedApp.name"></span>
+                        <span class="block font-semibold text-slate-900 dark:text-slate-100" x-text="selectedApp.name"></span>
                         <span
                             x-show="selectedApp.description"
-                            class="mt-0.5 block truncate text-xs text-slate-600 dark:text-slate-300"
+                            class="mt-0.5 block truncate text-xs text-slate-600 dark:text-slate-400"
                             x-text="selectedApp.description"
                         ></span>
                     </span>
                 </template>
                 <template x-if="!selectedApp">
-                    <span class="block text-slate-600 dark:text-slate-300">
+                    <span class="block text-slate-500 dark:text-slate-400">
                         Pilih aplikasi melalui pencarian...
                     </span>
                 </template>
             </span>
 
-            <span class="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-primary/30 bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary dark:border-sky-400/40 dark:bg-slate-800 dark:text-sky-300">
+            <span class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-mnc-navy px-3 py-1.5 text-xs font-semibold text-white dark:bg-mnc-blue">
                 <svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="11" cy="11" r="7" />
                     <path stroke-linecap="round" d="m20 20-3.5-3.5" />
@@ -267,24 +267,24 @@
                 <div
                     x-on:click="closeModal()"
                     aria-hidden="true"
-                    class="fixed inset-0 bg-slate-950/60"
+                    class="fixed inset-0 bg-ws-canvas/75"
                 ></div>
 
                 <div
                     x-ref="modalPanel"
                     x-on:keydown.tab="trapFocus($event)"
-                    class="relative z-10 flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-lg border border-line bg-white shadow-xl sm:max-w-2xl sm:rounded-md dark:border-slate-700 dark:bg-slate-900"
+                    class="relative z-10 flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-ws-light-border bg-white shadow-md sm:max-w-2xl sm:rounded-2xl dark:border-ws-border dark:bg-ws-surface"
                 >
                     {{-- Header Modal --}}
-                    <div class="flex items-start justify-between gap-3 border-b border-line px-5 py-4 dark:border-slate-800">
+                    <div class="flex items-start justify-between gap-3 border-b border-ws-light-border px-5 py-4 dark:border-ws-border">
                         <div>
                             <h3
                                 id="{{ $idPrefix }}_application_modal_title"
-                                class="text-base font-semibold text-ink sm:text-lg dark:text-white"
+                                class="text-base font-semibold text-mnc-navy sm:text-lg dark:text-slate-100"
                             >
                                 Pilih Aplikasi Terkait
                             </h3>
-                            <p class="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
+                            <p class="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
                                 Cari berdasarkan nama singkat atau keterangan aplikasi, lalu klik untuk memilih.
                             </p>
                         </div>
@@ -293,7 +293,7 @@
                             type="button"
                             x-on:click="closeModal()"
                             aria-label="Tutup modal pilihan aplikasi"
-                            class="btn-interactive inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white text-ink hover:bg-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 dark:focus-visible:ring-sky-400"
+                            class="btn-interactive inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-ws-light-border bg-ws-light-canvas text-slate-700 hover:bg-ws-light-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:border-ws-border dark:bg-ws-canvas dark:text-slate-200 dark:hover:bg-ws-hover dark:focus-visible:ring-sky-400"
                         >
                             <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -302,13 +302,13 @@
                     </div>
 
                     {{-- Search Bar --}}
-                    <div class="border-b border-line bg-subtle px-5 py-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+                    <div class="border-b border-ws-light-border bg-[#EAF1FC] px-5 py-3.5 dark:border-ws-border dark:bg-[#121F38]">
                         <label for="{{ $idPrefix }}_application_search" class="sr-only">
                             Cari nama aplikasi
                         </label>
                         <div class="flex items-center gap-2">
                             <div class="relative flex-1">
-                                <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-600 dark:text-slate-300">
+                                <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-500 dark:text-slate-400">
                                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <circle cx="11" cy="11" r="7" />
                                         <path stroke-linecap="round" d="m20 20-3.5-3.5" />
@@ -321,7 +321,7 @@
                                     x-model="query"
                                     autocomplete="off"
                                     placeholder="Cari Sistem Informasi Akademik, HRIS, MNCU Press..."
-                                    class="block min-h-[44px] w-full rounded-sm border border-slate-500 bg-white pl-9 pr-3 text-sm text-ink placeholder:text-slate-500 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary dark:border-slate-400 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-sky-400 dark:focus:ring-sky-400"
+                                    class="block min-h-[42px] w-full rounded-xl border border-[#C9DAF5] bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-mnc-blue focus:outline-none focus:ring-2 focus:ring-mnc-blue/30 dark:border-[#243B64] dark:bg-[#0B1325] dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-sky-400 dark:focus:ring-sky-400/30"
                                 />
                             </div>
 
@@ -329,7 +329,7 @@
                                 type="button"
                                 x-show="query.trim() !== ''"
                                 x-on:click="query = ''; $refs.searchInput.focus()"
-                                class="btn-interactive inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-sm border border-slate-500 bg-white px-3 text-xs font-semibold text-ink hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-500 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                                class="btn-interactive inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-xl border border-ws-light-border bg-white px-3 text-xs font-semibold text-mnc-navy hover:bg-ws-light-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:border-ws-border dark:bg-ws-surface dark:text-sky-300 dark:hover:bg-ws-hover"
                             >
                                 Bersihkan
                             </button>
@@ -341,13 +341,13 @@
                         <div
                             x-show="errorMessage !== ''"
                             role="alert"
-                            class="rounded-md border border-rose-600 bg-rose-50 p-3 text-xs text-rose-900 dark:border-rose-400 dark:bg-rose-950/60 dark:text-rose-200"
+                            class="rounded-xl border border-rose-600 bg-rose-50 p-3 text-xs text-rose-900 dark:border-rose-400 dark:bg-rose-950/60 dark:text-rose-200"
                         >
                             <p x-text="errorMessage"></p>
                             <button
                                 type="button"
                                 x-on:click="refreshApplications(true)"
-                                class="btn-interactive mt-2 inline-flex min-h-[36px] items-center rounded-sm border border-rose-700 bg-white px-3 py-1 text-xs font-semibold text-rose-900 hover:bg-rose-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-700 dark:border-rose-400 dark:bg-slate-900 dark:text-rose-200 dark:hover:bg-slate-800"
+                                class="btn-interactive mt-2 inline-flex min-h-[36px] items-center rounded-lg border border-rose-700 bg-white px-3 py-1 text-xs font-semibold text-rose-900 hover:bg-rose-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-700 dark:border-rose-400 dark:bg-ws-surface dark:text-rose-200 dark:hover:bg-ws-hover"
                             >
                                 Coba Lagi
                             </button>
@@ -357,27 +357,27 @@
                             x-show="loading"
                             role="status"
                             aria-live="polite"
-                            class="rounded-md border border-line bg-subtle p-6 text-center dark:border-slate-700 dark:bg-slate-800/60"
+                            class="rounded-xl border border-ws-light-border bg-ws-light-canvas/60 p-6 text-center dark:border-ws-border dark:bg-ws-canvas/60"
                         >
-                            <p class="text-sm font-medium text-ink dark:text-slate-100">
+                            <p class="text-sm font-medium text-slate-900 dark:text-slate-100">
                                 Memuat daftar aplikasi...
                             </p>
                         </div>
 
                         <div
                             x-show="!loading && applications.length === 0"
-                            class="rounded-md border border-line bg-subtle p-6 text-center dark:border-slate-700 dark:bg-slate-800/60"
+                            class="rounded-xl border border-ws-light-border bg-ws-light-canvas/60 p-6 text-center dark:border-ws-border dark:bg-ws-canvas/60"
                         >
-                            <p class="text-sm font-semibold text-ink dark:text-white">
+                            <p class="text-sm font-semibold text-slate-900 dark:text-white">
                                 Belum ada aplikasi yang terdaftar.
                             </p>
-                            <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                            <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
                                 Hubungi Administrator atau Kepala Staff IT untuk menambahkan daftar aplikasi.
                             </p>
                             @if ($canManageApplications)
                                 <a
                                     href="{{ route('applications.index') }}"
-                                    class="btn-interactive mt-3 inline-flex min-h-[44px] items-center justify-center rounded-md bg-primary px-4 py-2 text-xs font-semibold text-white hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
+                                    class="btn-interactive mt-3 inline-flex min-h-[40px] items-center justify-center rounded-xl bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                                 >
                                     Buka Manajemen Aplikasi
                                 </a>
@@ -386,18 +386,18 @@
 
                         <div
                             x-show="!loading && applications.length > 0 && filteredApplications.length === 0"
-                            class="rounded-md border border-line bg-subtle p-6 text-center dark:border-slate-700 dark:bg-slate-800/60"
+                            class="rounded-xl border border-ws-light-border bg-ws-light-canvas/60 p-6 text-center dark:border-ws-border dark:bg-ws-canvas/60"
                         >
-                            <p class="text-sm font-semibold text-ink dark:text-white">
+                            <p class="text-sm font-semibold text-slate-900 dark:text-white">
                                 Aplikasi tidak ditemukan.
                             </p>
-                            <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                            <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
                                 Tidak ada aplikasi yang cocok dengan kata kunci "<span class="font-semibold" x-text="query"></span>".
                             </p>
                             <button
                                 type="button"
                                 x-on:click="query = ''; $refs.searchInput.focus()"
-                                class="btn-interactive mt-3 inline-flex min-h-[44px] items-center justify-center rounded-md border border-slate-500 bg-white px-4 py-2 text-xs font-semibold text-ink hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-400 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+                                class="btn-interactive mt-3 inline-flex min-h-[40px] items-center justify-center rounded-xl border border-ws-light-border bg-white px-4 py-2 text-xs font-semibold text-mnc-navy hover:bg-ws-light-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:border-ws-border dark:bg-ws-surface dark:text-sky-300 dark:hover:bg-ws-hover"
                             >
                                 Reset Pencarian
                             </button>
@@ -417,28 +417,28 @@
                                         x-bind:aria-selected="(Number(selectedId) === Number(app.id)).toString()"
                                         x-on:click="selectApplication(app)"
                                         x-bind:class="Number(selectedId) === Number(app.id)
-                                            ? 'border-2 border-primary bg-primary-soft dark:border-sky-400 dark:bg-slate-800'
-                                            : 'border border-slate-200 bg-subtle hover:border-primary hover:bg-primary-soft/50 dark:border-slate-700 dark:bg-slate-950 dark:hover:border-sky-400 dark:hover:bg-slate-800/70'"
-                                        class="btn-interactive flex h-full min-h-[64px] w-full items-center gap-3 rounded-md px-3.5 py-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:focus-visible:ring-sky-400"
+                                            ? 'border-mnc-navy bg-ws-light-hover ring-1 ring-mnc-navy dark:border-sky-400 dark:bg-[#172554]/50 dark:ring-sky-400'
+                                            : 'border-ws-light-border bg-ws-light-canvas/60 hover:border-mnc-blue hover:bg-ws-light-hover dark:border-ws-border dark:bg-ws-canvas/60 dark:hover:border-sky-400 dark:hover:bg-ws-hover'"
+                                        class="btn-interactive flex h-full min-h-[64px] w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:focus-visible:ring-sky-400"
                                     >
                                         <span
                                             aria-hidden="true"
-                                            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary font-mono text-xs font-semibold tabular-nums text-white dark:bg-[#1D4ED8]/35 dark:text-sky-200"
+                                            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mnc-navy font-mono text-xs font-semibold tabular-nums text-white dark:bg-mnc-blue"
                                             x-text="app.number ?? (idx + 1)"
                                         ></span>
 
                                         <span class="min-w-0 flex-1">
-                                            <span class="block text-sm font-semibold leading-snug text-ink dark:text-white" x-text="app.name"></span>
+                                            <span class="block text-sm font-semibold leading-snug text-slate-900 dark:text-slate-100" x-text="app.name"></span>
                                             <span
                                                 x-show="app.description"
-                                                class="mt-0.5 block line-clamp-1 text-xs text-slate-600 dark:text-slate-300"
+                                                class="mt-0.5 block line-clamp-1 text-xs text-slate-600 dark:text-slate-400"
                                                 x-text="app.description"
                                             ></span>
                                         </span>
 
                                         <span
                                             x-show="Number(selectedId) === Number(app.id)"
-                                            class="inline-flex shrink-0 items-center gap-1 rounded-sm bg-primary px-2 py-1 text-[11px] font-semibold text-white dark:bg-sky-400 dark:text-slate-950"
+                                            class="inline-flex shrink-0 items-center gap-1 rounded-lg bg-amber-400 px-2 py-1 text-[11px] font-semibold text-slate-950"
                                         >
                                             <svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
                                                 <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.42l-7.5 7.5a1 1 0 01-1.414 0l-3.5-3.5a1 1 0 011.414-1.42L8.5 12.086l6.79-6.796a1 1 0 011.414 0z" clip-rule="evenodd" />
@@ -452,15 +452,15 @@
                     </div>
 
                     {{-- Footer Modal --}}
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-subtle px-5 py-3 dark:border-slate-800 dark:bg-slate-950/60">
-                        <p class="text-xs text-slate-600 dark:text-slate-300">
-                            Menampilkan <span class="font-semibold text-ink dark:text-white" x-text="filteredApplications.length"></span> dari <span class="font-semibold text-ink dark:text-white" x-text="applications.length"></span> aplikasi
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-ws-light-border bg-ws-light-canvas/60 px-5 py-3 dark:border-ws-border dark:bg-ws-canvas/60">
+                        <p class="text-xs text-slate-600 dark:text-slate-400">
+                            Menampilkan <span class="font-mono font-semibold text-slate-900 dark:text-slate-100" x-text="filteredApplications.length"></span> dari <span class="font-mono font-semibold text-slate-900 dark:text-slate-100" x-text="applications.length"></span> aplikasi
                         </p>
 
                         <button
                             type="button"
                             x-on:click="closeModal()"
-                            class="btn-interactive inline-flex min-h-[44px] items-center justify-center rounded-md border border-slate-500 bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-400 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                            class="btn-interactive inline-flex min-h-[40px] items-center justify-center rounded-xl border border-ws-light-border bg-white px-4 py-2 text-xs font-semibold text-mnc-navy hover:bg-ws-light-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:border-ws-border dark:bg-ws-surface dark:text-sky-300 dark:hover:bg-ws-hover"
                         >
                             Tutup
                         </button>
@@ -472,8 +472,8 @@
 
     {{-- 4. Deskripsi Permintaan --}}
     <div>
-        <label for="{{ $idPrefix }}_description" class="block text-sm font-semibold text-ink dark:text-slate-100">
-            Deskripsi Permintaan <span class="text-rose-700 dark:text-rose-400" aria-hidden="true">*</span>
+        <label for="{{ $idPrefix }}_description" class="block text-xs font-semibold uppercase tracking-wider text-mnc-navy dark:text-sky-300">
+            4. Deskripsi Permintaan <span class="text-rose-700 dark:text-rose-400" aria-hidden="true">*</span>
         </label>
         <textarea
             id="{{ $idPrefix }}_description"
@@ -481,14 +481,14 @@
             rows="4"
             required
             placeholder="{{ $descriptionPlaceholder }}"
-            class="mt-1.5 block w-full rounded-sm border border-slate-500 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-slate-500 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary dark:border-slate-400 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-sky-400 dark:focus:ring-sky-400"
+            class="mt-1.5 block w-full rounded-xl border border-[#758AA9] bg-ws-light-canvas/60 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-mnc-blue focus:bg-white focus:outline-none focus:ring-2 focus:ring-mnc-blue/30 dark:border-[#5271A3] dark:bg-ws-canvas dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-sky-400 dark:focus:ring-sky-400/30"
         >{{ old('description') }}</textarea>
         <x-input-error class="mt-2" :messages="$errors->get('description')" />
     </div>
 
     <button
         type="submit"
-        class="btn-interactive inline-flex min-h-[44px] w-full items-center justify-center rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300 dark:focus-visible:ring-sky-300 dark:focus-visible:ring-offset-slate-900"
+        class="btn-interactive inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-ws-surface"
     >
         Kirim Ticket
     </button>

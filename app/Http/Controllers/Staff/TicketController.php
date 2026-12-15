@@ -78,9 +78,11 @@ class TicketController extends Controller
             abort(403, 'Anda hanya dapat menandai selesai ticket yang Anda ajukan sendiri.');
         }
 
-        $redirectRoute = $request->input('redirect_to') === 'show'
-            ? route('staff.tickets.show', $ticket)
-            : route('staff.tickets.create');
+        $redirectRoute = match ($request->input('redirect_to')) {
+            'show' => route('staff.tickets.show', $ticket),
+            'history' => route('staff.tickets.history'),
+            default => route('staff.tickets.create'),
+        };
 
         if ($ticket->isCompleted()) {
             return redirect()
