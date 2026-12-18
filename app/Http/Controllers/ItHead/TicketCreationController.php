@@ -7,6 +7,7 @@ use App\Http\Requests\CompleteTicketRequest;
 use App\Http\Requests\StoreItHeadTicketRequest;
 use App\Models\Application;
 use App\Models\Ticket;
+use App\Models\TicketNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -38,7 +39,9 @@ class TicketCreationController extends Controller
         $ticketCode = $this->generateTicketCode();
         $application = Application::query()->findOrFail($request->validated('application_id'));
 
-        Ticket::create([
+        $submittedAt = now();
+
+        $ticket = Ticket::create([
             'user_id' => $request->user()->id,
             'ticket_code' => $ticketCode,
             'service_category' => $request->validated('service_category'),
@@ -47,9 +50,11 @@ class TicketCreationController extends Controller
             'application_name' => $application->name,
             'description' => $request->validated('description'),
             'progress_note' => 'Sedang diajukan kepada Kepala KSR',
-            'it_head_decided_at' => now(),
+            'it_head_decided_at' => $submittedAt,
             'status' => Ticket::STATUS_PENDING_KSR,
         ]);
+
+        TicketNotification::notifySubmittedToDewan($ticket, $request->user(), $submittedAt);
 
         return redirect()
             ->route('it-head.tickets.create')
@@ -74,11 +79,16 @@ class TicketCreationController extends Controller
                 ->with('status', "Ticket {$ticket->ticket_code} belum dapat ditandai selesai sebelum berstatus In Progress.");
         }
 
+        $completedAt = now();
+        $completionComment = (string) $request->validated('completion_comment');
+
         $ticket->update([
             'status' => Ticket::STATUS_SELESAI,
-            'completion_comment' => $request->validated('completion_comment'),
-            'completed_at' => now(),
+            'completion_comment' => $completionComment,
+            'completed_at' => $completedAt,
         ]);
+
+        TicketNotification::notifyCompleted($ticket, $request->user(), $completionComment, $completedAt);
 
         return redirect()
             ->route('it-head.tickets.create')

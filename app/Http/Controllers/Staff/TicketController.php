@@ -7,6 +7,7 @@ use App\Http\Requests\CompleteTicketRequest;
 use App\Http\Requests\StoreStaffTicketRequest;
 use App\Models\Application;
 use App\Models\Ticket;
+use App\Models\TicketNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -42,7 +43,7 @@ class TicketController extends Controller
         $ticketCode = $this->generateTicketCode();
         $application = Application::query()->findOrFail($request->validated('application_id'));
 
-        Ticket::create([
+        $ticket = Ticket::create([
             'user_id' => $request->user()->id,
             'ticket_code' => $ticketCode,
             'service_category' => $request->validated('service_category'),
@@ -53,6 +54,8 @@ class TicketController extends Controller
             'progress_note' => 'Sedang diajukan kepada Kepala Staff IT',
             'status' => Ticket::STATUS_PENDING_APPROVAL,
         ]);
+
+        TicketNotification::notifySubmittedToItHead($ticket, $request->user());
 
         return redirect()
             ->route('staff.tickets.create')
@@ -96,11 +99,16 @@ class TicketController extends Controller
                 ->with('status', "Ticket {$ticket->ticket_code} belum dapat ditandai selesai sebelum berstatus In Progress.");
         }
 
+        $completedAt = now();
+        $completionComment = (string) $request->validated('completion_comment');
+
         $ticket->update([
             'status' => Ticket::STATUS_SELESAI,
-            'completion_comment' => $request->validated('completion_comment'),
-            'completed_at' => now(),
+            'completion_comment' => $completionComment,
+            'completed_at' => $completedAt,
         ]);
+
+        TicketNotification::notifyCompleted($ticket, $request->user(), $completionComment, $completedAt);
 
         return redirect()
             ->to($redirectRoute)

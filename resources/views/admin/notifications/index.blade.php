@@ -125,15 +125,23 @@
             @else
                 <div class="mt-4 space-y-3">
                     @foreach ($notifications as $notification)
-                        <article class="flex flex-col gap-3 rounded-xl border border-[#D6E2F5] bg-white p-4 sm:flex-row sm:items-start sm:justify-between dark:border-[#22365A] dark:bg-[#0B1325]">
+                        @php
+                            $isNew = in_array((int) $notification->id, $unreadNotificationIds ?? [], true);
+                        @endphp
+                        <article class="flex flex-col gap-3 rounded-xl border bg-white p-4 sm:flex-row sm:items-start sm:justify-between dark:bg-[#0B1325] {{ $isNew ? 'border-mnc-blue/70 dark:border-sky-400/70' : 'border-[#D6E2F5] dark:border-[#22365A]' }}">
                             <div class="min-w-0 space-y-1.5">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="font-mono text-xs font-semibold text-mnc-navy dark:text-sky-300">
                                         {{ $notification->ticket?->ticket_code ?? 'Projek Terhapus' }}
                                     </span>
+                                    @if ($isNew)
+                                        <span class="inline-flex items-center rounded-full bg-rose-700 px-2 py-0.5 text-[10px] font-semibold text-white dark:bg-rose-500 dark:text-slate-950">
+                                            Baru
+                                        </span>
+                                    @endif
                                     @if ($notification->ticket?->title)
                                         <span class="text-xs font-medium text-slate-600 dark:text-slate-400">
-                                            Â· {{ $notification->ticket->title }}
+                                            · {{ $notification->ticket->title }}
                                         </span>
                                     @endif
                                 </div>
@@ -143,7 +151,7 @@
                                 </p>
 
                                 <p class="font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
-                                    Dikirim oleh {{ $notification->sender?->name ?? 'Administrator' }} Â· {{ $notification->sent_at?->locale('id')->translatedFormat('d F Y, H:i') }}
+                                    Dikirim oleh {{ $notification->sender?->name ?? 'Administrator' }} · Penerima: {{ $notification->recipient?->name ?? 'Semua Pengguna' }} · {{ $notification->sent_at?->locale('id')->translatedFormat('d F Y, H:i') }}
                                 </p>
                             </div>
 

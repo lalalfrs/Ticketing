@@ -69,12 +69,7 @@ class TicketManagementController extends Controller
             'rejection_reason' => null,
         ]);
 
-        TicketNotification::notifyRequester(
-            $ticket,
-            $request->user(),
-            "Ticket {$ticket->ticket_code} ({$ticket->title}) diterima oleh Kepala Staff IT pada {$decidedAt->locale('id')->translatedFormat('d F Y, H:i')} dan diteruskan ke Kepala KSR. Estimasi: {$ticket->estimated_duration}, Urgensi: {$ticket->urgencyLabel()}, Complexity: {$ticket->complexityLabel()}.",
-            $decidedAt,
-        );
+        TicketNotification::notifyItHeadApproved($ticket, $request->user(), $decidedAt);
 
         return redirect()
             ->to($redirectToDetail ? route('it-head.monitoring.show', $ticket) : route('it-head.tickets.index', ['filter' => 'disetujui']))
@@ -101,12 +96,7 @@ class TicketManagementController extends Controller
             'it_head_decided_at' => $decidedAt,
         ]);
 
-        TicketNotification::notifyRequester(
-            $ticket,
-            $request->user(),
-            "Ticket {$ticket->ticket_code} ({$ticket->title}) ditolak oleh Kepala Staff IT pada {$decidedAt->locale('id')->translatedFormat('d F Y, H:i')}. Alasan: {$reason}",
-            $decidedAt,
-        );
+        TicketNotification::notifyItHeadRejected($ticket, $request->user(), $reason, $decidedAt);
 
         return redirect()
             ->to($redirectToDetail ? route('it-head.monitoring.show', $ticket) : route('it-head.tickets.rejected', $ticket))

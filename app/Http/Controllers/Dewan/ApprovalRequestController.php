@@ -42,12 +42,7 @@ class ApprovalRequestController extends Controller
             'rejection_reason' => null,
         ]);
 
-        TicketNotification::notifyRequester(
-            $ticket,
-            $request->user(),
-            "Ticket {$ticket->ticket_code} ({$ticket->title}) diterima oleh Kepala KSR pada {$decidedAt->locale('id')->translatedFormat('d F Y, H:i')}. Status ticket kini sedang dikerjakan (In Progress).",
-            $decidedAt,
-        );
+        TicketNotification::notifyDewanApproved($ticket, $request->user(), $decidedAt);
 
         return redirect()
             ->route('dewan.approvals.index')
@@ -79,12 +74,7 @@ class ApprovalRequestController extends Controller
             'dewan_approved_at' => null,
         ]);
 
-        TicketNotification::notifyRequester(
-            $ticket,
-            $request->user(),
-            "Ticket {$ticket->ticket_code} ({$ticket->title}) ditolak oleh Kepala KSR pada {$decidedAt->locale('id')->translatedFormat('d F Y, H:i')}. Alasan: {$finalReason}",
-            $decidedAt,
-        );
+        TicketNotification::notifyDewanRejected($ticket, $request->user(), $finalReason, $decidedAt);
 
         return redirect()
             ->route('dewan.tickets.rejected', $ticket)

@@ -31,6 +31,26 @@
                     {{ $notification->message }}
                 </p>
             </div>
+
+            @if ($notification->ticket)
+                @php
+                    $isPendingKsr = $notification->ticket->status === \App\Models\Ticket::STATUS_PENDING_KSR;
+                    $ticketActionUrl = $isPendingKsr
+                        ? route('dewan.approvals.index', ['ticket' => $notification->ticket->id])
+                        : route('dewan.history.show', $notification->ticket);
+                    $ticketActionLabel = $isPendingKsr
+                        ? 'Tinjau di Persetujuan Permintaan'
+                        : 'Lihat Detail Ticket';
+                @endphp
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <a
+                        href="{{ $ticketActionUrl }}"
+                        class="btn-interactive inline-flex min-h-[40px] items-center justify-center rounded-xl bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                    >
+                        {{ $ticketActionLabel }}
+                    </a>
+                </div>
+            @endif
         </section>
 
         <aside class="min-w-0 rounded-2xl border border-[#C9DAF5] bg-[#EAF1FC] p-5 xl:col-span-4 dark:border-[#243B64] dark:bg-[#121F38]">

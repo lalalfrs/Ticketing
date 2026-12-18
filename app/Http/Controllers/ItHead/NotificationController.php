@@ -12,19 +12,27 @@ class NotificationController extends Controller
 {
     public function index(Request $request): View
     {
+        $user = $request->user();
+
         $notifications = TicketNotification::query()
-            ->forUser($request->user())
+            ->forUser($user)
             ->with(['ticket', 'sender'])
             ->latest('sent_at')
             ->get();
 
+        $unreadNotificationIds = TicketNotification::markAllAsReadFor($user);
+
         return view('it-head.notifications.index', [
             'notifications' => $notifications,
+            'unreadNotificationIds' => $unreadNotificationIds,
         ]);
     }
 
-    public function show(TicketNotification $notification): View
+    public function show(Request $request, TicketNotification $notification): View
     {
+        abort_unless($notification->isAccessibleBy($request->user()), 403);
+
+        $notification->markAsReadFor($request->user());
         $notification->load(['ticket.user', 'sender']);
 
         return view('it-head.notifications.show', [
@@ -34,6 +42,8 @@ class NotificationController extends Controller
 
     public function destroy(Request $request, TicketNotification $notification): RedirectResponse
     {
+        abort_unless($notification->isAccessibleBy($request->user()), 403);
+
         $notification->delete();
 
         if ($request->input('redirect_to') === 'dashboard') {

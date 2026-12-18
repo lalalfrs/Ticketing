@@ -38,7 +38,8 @@ class DashboardController extends Controller
                 ],
                 'recentTickets' => Ticket::query()->with(['user', 'application:id,name'])->latest()->limit(8)->get(),
                 'recentLogs' => ActivityLog::query()->with('user')->latest('created_at')->limit(5)->get(),
-                'recentNotifications' => TicketNotification::query()->with(['ticket', 'sender'])->latest('sent_at')->limit(5)->get(),
+                'recentNotifications' => TicketNotification::query()->with(['ticket', 'sender', 'recipient'])->latest('sent_at')->limit(5)->get(),
+                'unreadNotificationIds' => TicketNotification::unreadIdsFor($user),
             ]);
         }
 
@@ -93,6 +94,7 @@ class DashboardController extends Controller
                 'staffInitialQuery' => trim((string) $request->query('q', '')),
                 'staffInitialStatus' => in_array($requestedStatus, $allowedStatusFilters, true) ? $requestedStatus : 'all',
                 'staffRecentNotifications' => TicketNotification::query()->forUser($user)->with(['ticket', 'sender'])->latest('sent_at')->limit(5)->get(),
+                'unreadNotificationIds' => TicketNotification::unreadIdsFor($user),
             ]);
         }
 
@@ -124,6 +126,7 @@ class DashboardController extends Controller
                     ->with(['ticket', 'sender'])
                     ->latest('sent_at')
                     ->get(),
+                'unreadNotificationIds' => TicketNotification::unreadIdsFor($user),
             ]);
         }
 

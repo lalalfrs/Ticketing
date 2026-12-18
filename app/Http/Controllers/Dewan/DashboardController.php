@@ -53,6 +53,7 @@ class DashboardController extends Controller
             'stats' => $stats,
             'recentPendingApprovals' => $recentPendingApprovals,
             'recentNotifications' => $recentNotifications,
+            'unreadNotificationIds' => TicketNotification::unreadIdsFor($request->user()),
             'trackedTickets' => $trackedTickets,
         ]);
     }

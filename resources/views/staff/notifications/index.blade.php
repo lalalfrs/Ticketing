@@ -38,12 +38,22 @@
         @else
             <div class="mt-4 grid grid-cols-1 gap-3.5 md:grid-cols-2">
                 @foreach ($notifications as $notification)
-                    <article class="flex flex-col justify-between gap-3 rounded-xl border border-[#D6E2F5] bg-white p-4 dark:border-[#22365A] dark:bg-[#0B1325]">
+                    @php
+                        $isNew = in_array((int) $notification->id, $unreadNotificationIds ?? [], true);
+                    @endphp
+                    <article class="flex flex-col justify-between gap-3 rounded-xl border bg-white p-4 dark:bg-[#0B1325] {{ $isNew ? 'border-mnc-blue/70 dark:border-sky-400/70' : 'border-[#D6E2F5] dark:border-[#22365A]' }}">
                         <div class="space-y-2">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <span class="font-mono text-xs font-semibold tabular-nums text-mnc-navy dark:text-sky-300">
-                                    {{ $notification->ticket?->ticket_code ? '#'.$notification->ticket->ticket_code : 'Notifikasi Umum' }}
-                                </span>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-mono text-xs font-semibold tabular-nums text-mnc-navy dark:text-sky-300">
+                                        {{ $notification->ticket?->ticket_code ? '#'.$notification->ticket->ticket_code : 'Notifikasi Umum' }}
+                                    </span>
+                                    @if ($isNew)
+                                        <span class="inline-flex items-center rounded-full bg-rose-700 px-2 py-0.5 text-[10px] font-semibold text-white dark:bg-rose-500 dark:text-slate-950">
+                                            Baru
+                                        </span>
+                                    @endif
+                                </div>
                                 <span class="font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
                                     {{ $notification->sent_at?->locale('id')->translatedFormat('d M Y, H:i') }}
                                 </span>
@@ -60,9 +70,20 @@
                             </p>
                         </div>
 
-                        <p class="border-t border-ws-light-border pt-2.5 text-xs text-slate-500 dark:border-ws-border dark:text-slate-400">
-                            Pengirim: {{ $notification->sender?->name ?? 'Administrator' }}
-                        </p>
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-ws-light-border pt-2.5 dark:border-ws-border">
+                            <p class="text-xs text-slate-500 dark:text-slate-400">
+                                Pengirim: {{ $notification->sender?->name ?? 'Administrator' }}
+                            </p>
+
+                            @if ($notification->ticket && (int) $notification->ticket->user_id === (int) Auth::id())
+                                <a
+                                    href="{{ route('staff.tickets.show', $notification->ticket) }}"
+                                    class="btn-interactive inline-flex min-h-[34px] items-center justify-center rounded-lg border border-ws-light-border bg-ws-light-canvas px-3 py-1 text-xs font-semibold text-mnc-navy hover:bg-ws-light-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:border-ws-border dark:bg-ws-surface dark:text-sky-300 dark:hover:bg-ws-hover"
+                                >
+                                    Lihat Detail Ticket
+                                </a>
+                            @endif
+                        </div>
                     </article>
                 @endforeach
             </div>

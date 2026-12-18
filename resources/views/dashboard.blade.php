@@ -212,11 +212,21 @@
                     @else
                         <ul class="mt-2 divide-y divide-ws-light-border dark:divide-ws-border">
                             @foreach ($recentNotifications as $notification)
+                                @php
+                                    $isUnread = in_array((int) $notification->id, $unreadNotificationIds ?? [], true);
+                                @endphp
                                 <li class="py-3">
                                     <div class="flex items-center justify-between gap-2">
-                                        <span class="font-mono text-xs font-semibold text-mnc-navy dark:text-sky-300">
-                                            {{ $notification->ticket?->ticket_code ?? 'Projek Terhapus' }}
-                                        </span>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="font-mono text-xs font-semibold text-mnc-navy dark:text-sky-300">
+                                                {{ $notification->ticket?->ticket_code ?? 'Projek Terhapus' }}
+                                            </span>
+                                            @if ($isUnread)
+                                                <span class="inline-flex items-center rounded-full bg-rose-700 px-2 py-0.5 text-[10px] font-semibold text-white dark:bg-rose-500 dark:text-slate-950">
+                                                    Baru
+                                                </span>
+                                            @endif
+                                        </div>
                                         <span class="font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
                                             {{ $notification->sent_at?->locale('id')->translatedFormat('d M Y, H:i') }}
                                         </span>
@@ -608,11 +618,21 @@
                     @else
                         <ul class="mt-2 divide-y divide-ws-light-border dark:divide-ws-border">
                             @foreach ($staffRecentNotifications as $notification)
+                                @php
+                                    $isUnread = in_array((int) $notification->id, $unreadNotificationIds ?? [], true);
+                                @endphp
                                 <li class="py-3">
                                     <div class="flex items-center justify-between gap-2">
-                                        <span class="font-mono text-xs font-semibold text-mnc-navy dark:text-sky-300">
-                                            {{ $notification->ticket?->ticket_code ?? 'Notifikasi' }}
-                                        </span>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="font-mono text-xs font-semibold text-mnc-navy dark:text-sky-300">
+                                                {{ $notification->ticket?->ticket_code ?? 'Notifikasi' }}
+                                            </span>
+                                            @if ($isUnread)
+                                                <span class="inline-flex items-center rounded-full bg-rose-700 px-2 py-0.5 text-[10px] font-semibold text-white dark:bg-rose-500 dark:text-slate-950">
+                                                    Baru
+                                                </span>
+                                            @endif
+                                        </div>
                                         <span class="font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
                                             {{ $notification->sent_at?->locale('id')->translatedFormat('d M Y, H:i') }}
                                         </span>
@@ -1032,12 +1052,22 @@
                         @else
                             <div class="mt-3 space-y-2.5">
                                 @foreach ($itHeadNotifications as $notification)
-                                    <article class="space-y-2.5 rounded-xl border border-ws-light-border bg-ws-light-canvas/60 p-3.5 dark:border-ws-border dark:bg-ws-canvas/60">
+                                    @php
+                                        $isUnread = in_array((int) $notification->id, $unreadNotificationIds ?? [], true);
+                                    @endphp
+                                    <article class="space-y-2.5 rounded-xl border bg-ws-light-canvas/60 p-3.5 dark:bg-ws-canvas/60 {{ $isUnread ? 'border-mnc-blue/70 dark:border-sky-400/70' : 'border-ws-light-border dark:border-ws-border' }}">
                                         <div class="space-y-1">
                                             <div class="flex items-center justify-between gap-2">
-                                                <span class="font-mono text-xs font-semibold text-mnc-navy dark:text-sky-300">
-                                                    {{ $notification->ticket?->ticket_code ?? 'Notifikasi Sistem' }}
-                                                </span>
+                                                <div class="flex flex-wrap items-center gap-2">
+                                                    <span class="font-mono text-xs font-semibold text-mnc-navy dark:text-sky-300">
+                                                        {{ $notification->ticket?->ticket_code ?? 'Notifikasi Sistem' }}
+                                                    </span>
+                                                    @if ($isUnread)
+                                                        <span class="inline-flex items-center rounded-full bg-rose-700 px-2 py-0.5 text-[10px] font-semibold text-white dark:bg-rose-500 dark:text-slate-950">
+                                                            Baru
+                                                        </span>
+                                                    @endif
+                                                </div>
                                                 <span class="font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
                                                     {{ $notification->sent_at?->locale('id')->translatedFormat('d M Y, H:i') }}
                                                 </span>

@@ -1,5 +1,8 @@
 @php
     $navUser = Auth::user();
+    $badgeCounts = $sidebarBadges ?? ['approvals' => 0, 'notifications' => 0];
+    $approvalBadgeCount = (int) ($badgeCounts['approvals'] ?? 0);
+    $notificationBadgeCount = (int) ($badgeCounts['notifications'] ?? 0);
     $navItems = [];
 
     $navItems[] = [
@@ -39,6 +42,9 @@
                 'active' => request()->routeIs('admin.notifications.*'),
                 'icon' => 'notifications',
                 'chip' => 'bg-orange-50 text-orange-800 dark:bg-orange-500/15 dark:text-orange-300',
+                'badge' => $notificationBadgeCount,
+                'badge_type' => 'notifications',
+                'badge_label' => 'notifikasi belum dibaca',
             ],
             [
                 'label' => 'Manajemen Pengguna',
@@ -77,6 +83,9 @@
                 'active' => request()->routeIs('staff.notifications.*'),
                 'icon' => 'notifications',
                 'chip' => 'bg-orange-50 text-orange-800 dark:bg-orange-500/15 dark:text-orange-300',
+                'badge' => $notificationBadgeCount,
+                'badge_type' => 'notifications',
+                'badge_label' => 'notifikasi belum dibaca',
             ],
             [
                 'label' => 'Pusat Bantuan',
@@ -115,6 +124,9 @@
                 'active' => request()->routeIs('it-head.approvals.*'),
                 'icon' => 'approval',
                 'chip' => 'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300',
+                'badge' => $approvalBadgeCount,
+                'badge_type' => 'approvals',
+                'badge_label' => 'permintaan menunggu persetujuan',
             ],
             [
                 'label' => 'Pembuatan Ticket',
@@ -129,6 +141,9 @@
                 'active' => request()->routeIs('it-head.notifications.*'),
                 'icon' => 'notifications',
                 'chip' => 'bg-orange-50 text-orange-800 dark:bg-orange-500/15 dark:text-orange-300',
+                'badge' => $notificationBadgeCount,
+                'badge_type' => 'notifications',
+                'badge_label' => 'notifikasi belum dibaca',
             ],
             [
                 'label' => 'Manajemen Aplikasi',
@@ -153,6 +168,9 @@
                 'active' => request()->routeIs('dewan.approvals.*'),
                 'icon' => 'approval',
                 'chip' => 'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300',
+                'badge' => $approvalBadgeCount,
+                'badge_type' => 'approvals',
+                'badge_label' => 'permintaan menunggu persetujuan',
             ],
             [
                 'label' => 'History Ticket',
@@ -167,6 +185,9 @@
                 'active' => request()->routeIs('dewan.notifications.*'),
                 'icon' => 'notifications',
                 'chip' => 'bg-orange-50 text-orange-800 dark:bg-orange-500/15 dark:text-orange-300',
+                'badge' => $notificationBadgeCount,
+                'badge_type' => 'notifications',
+                'badge_label' => 'notifikasi belum dibaca',
             ],
         ]);
     }
@@ -261,17 +282,32 @@
     <nav aria-label="Daftar fitur ERP" class="scrollbar-none flex-1 overflow-y-auto px-3 py-4">
         <ul class="space-y-1.5">
             @foreach ($navItems as $item)
+                @php
+                    $badgeCount = (int) ($item['badge'] ?? 0);
+                    $badgeDisplay = $badgeCount > 99 ? '99+' : (string) $badgeCount;
+                    $badgeType = $item['badge_type'] ?? null;
+                    $badgeLabel = $item['badge_label'] ?? null;
+                    $accessibleLabel = $badgeCount > 0 && $badgeLabel
+                        ? $item['label'].' ('.$badgeCount.' '.$badgeLabel.')'
+                        : $item['label'];
+                    $badgeColorClasses = $item['active']
+                        ? 'bg-amber-400 text-slate-950'
+                        : 'bg-rose-700 text-white dark:bg-rose-500 dark:text-slate-950';
+                    $cornerRingClasses = $item['active']
+                        ? 'ring-2 ring-mnc-navy dark:ring-mnc-blue'
+                        : 'ring-2 ring-white dark:ring-ws-surface';
+                @endphp
                 <li>
                     <a
                         href="{{ $item['route'] }}"
-                        aria-label="{{ $item['label'] }}"
-                        title="{{ $item['label'] }}"
+                        aria-label="{{ $accessibleLabel }}"
+                        title="{{ $accessibleLabel }}"
                         @if ($item['active']) aria-current="page" @endif
                         x-bind:class="sidebarOpen ? 'px-2.5 justify-start' : 'px-0 justify-center'"
                         class="btn-interactive flex min-h-[44px] items-center gap-3 rounded-xl py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:focus-visible:ring-sky-400 {{ $item['active'] ? 'bg-mnc-navy font-semibold text-white dark:bg-mnc-blue dark:text-white' : 'text-slate-700 hover:bg-ws-light-hover hover:text-mnc-navy dark:text-slate-300 dark:hover:bg-ws-hover dark:hover:text-slate-100' }}"
                     >
                         <span
-                            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg {{ $item['active'] ? 'bg-white/15 text-white' : $item['chip'] }}"
+                            class="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg {{ $item['active'] ? 'bg-white/15 text-white' : $item['chip'] }}"
                         >
                             @if ($item['icon'] === 'dashboard')
                                 <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
@@ -339,9 +375,31 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 9 2 2 4-4" />
                                 </svg>
                             @endif
+
+                            @if ($badgeCount > 0)
+                                <span
+                                    x-show="!sidebarOpen"
+                                    x-cloak
+                                    aria-hidden="true"
+                                    class="pointer-events-none absolute -right-1.5 -top-1.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 font-mono text-[10px] font-bold leading-none tabular-nums {{ $badgeColorClasses }} {{ $cornerRingClasses }}"
+                                >
+                                    {{ $badgeDisplay }}
+                                </span>
+                            @endif
                         </span>
 
                         <span x-show="sidebarOpen" class="flex-1 truncate">{{ $item['label'] }}</span>
+
+                        @if ($badgeCount > 0)
+                            <span
+                                x-show="sidebarOpen"
+                                data-nav-badge="{{ $badgeType }}"
+                                aria-hidden="true"
+                                class="ml-auto inline-flex h-5 min-w-[22px] shrink-0 items-center justify-center rounded-full px-1.5 font-mono text-[11px] font-semibold leading-none tabular-nums {{ $badgeColorClasses }}"
+                            >
+                                {{ $badgeDisplay }}
+                            </span>
+                        @endif
                     </a>
                 </li>
             @endforeach

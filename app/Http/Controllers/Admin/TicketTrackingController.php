@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\CompleteTicketRequest;
 use App\Http\Requests\UpdateTicketProgressRequest;
 use App\Models\Ticket;
+use App\Models\TicketNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -43,10 +44,14 @@ class TicketTrackingController extends Controller
                 ->with('status', "Ticket {$ticket->ticket_code} belum berstatus In Progress karena masih menunggu proses approval.");
         }
 
+        $progressNote = (string) $request->validated('progress_note');
+
         $ticket->update([
-            'progress_note' => $request->validated('progress_note'),
+            'progress_note' => $progressNote,
             'status' => Ticket::STATUS_IN_PROGRESS,
         ]);
+
+        TicketNotification::notifyProgressUpdated($ticket, $request->user(), $progressNote);
 
         return redirect()
             ->route('admin.tickets.tracking')
@@ -67,11 +72,16 @@ class TicketTrackingController extends Controller
                 ->with('status', "Ticket {$ticket->ticket_code} belum dapat diselesaikan sebelum disetujui hingga berstatus In Progress.");
         }
 
+        $completedAt = now();
+        $completionComment = (string) $request->validated('completion_comment');
+
         $ticket->update([
             'status' => Ticket::STATUS_SELESAI,
-            'completion_comment' => $request->validated('completion_comment'),
-            'completed_at' => now(),
+            'completion_comment' => $completionComment,
+            'completed_at' => $completedAt,
         ]);
+
+        TicketNotification::notifyCompleted($ticket, $request->user(), $completionComment, $completedAt);
 
         return redirect()
             ->route('admin.tickets.show', $ticket)

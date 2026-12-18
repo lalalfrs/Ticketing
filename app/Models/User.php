@@ -6,6 +6,7 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -64,6 +65,50 @@ class User extends Authenticatable
     public function isDewan(): bool
     {
         return ! $this->isAdmin() && ($this->role === self::ROLE_DEWAN || strtolower($this->username) === 'dewan');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeAdmins(Builder $query): Builder
+    {
+        return $query->where(function (Builder $builder): void {
+            $builder->where('role', self::ROLE_ADMIN)
+                ->orWhereRaw('LOWER(username) = ?', [self::ROLE_ADMIN]);
+        });
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeHeadOfIt(Builder $query): Builder
+    {
+        return $query->where(function (Builder $builder): void {
+            $builder->where('role', self::ROLE_HEAD_OF_IT)
+                ->orWhereRaw('LOWER(username) = ?', ['headofit']);
+        })->where(function (Builder $builder): void {
+            $builder->where(function (Builder $inner): void {
+                $inner->whereNull('role')->orWhere('role', '!=', self::ROLE_ADMIN);
+            })->whereRaw("LOWER(COALESCE(username, '')) != ?", [self::ROLE_ADMIN]);
+        });
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeDewan(Builder $query): Builder
+    {
+        return $query->where(function (Builder $builder): void {
+            $builder->where('role', self::ROLE_DEWAN)
+                ->orWhereRaw('LOWER(username) = ?', ['dewan']);
+        })->where(function (Builder $builder): void {
+            $builder->where(function (Builder $inner): void {
+                $inner->whereNull('role')->orWhere('role', '!=', self::ROLE_ADMIN);
+            })->whereRaw("LOWER(COALESCE(username, '')) != ?", [self::ROLE_ADMIN]);
+        });
     }
 
     public function roleLabel(): string

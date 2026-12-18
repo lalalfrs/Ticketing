@@ -11,14 +11,19 @@ class NotificationController extends Controller
 {
     public function index(Request $request): View
     {
+        $user = $request->user();
+
         $notifications = TicketNotification::query()
-            ->forUser($request->user())
+            ->forUser($user)
             ->with(['ticket', 'sender'])
             ->latest('sent_at')
             ->get();
 
+        $unreadNotificationIds = TicketNotification::markAllAsReadFor($user);
+
         return view('staff.notifications.index', [
             'notifications' => $notifications,
+            'unreadNotificationIds' => $unreadNotificationIds,
         ]);
     }
 }

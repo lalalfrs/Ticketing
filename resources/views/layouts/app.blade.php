@@ -49,6 +49,8 @@
             ? (array_key_exists($requestedModule, $moduleLabels) ? $requestedModule : 'dashboard')
             : '';
         $initialActiveLabel = $moduleLabels[$initialActiveMenu] ?? 'Dashboard Utama';
+        $mobileBadgeTotal = (int) (($sidebarBadges['approvals'] ?? 0) + ($sidebarBadges['notifications'] ?? 0));
+        $mobileBadgeDisplay = $mobileBadgeTotal > 99 ? '99+' : (string) $mobileBadgeTotal;
     @endphp
     <body
         class="font-sans text-slate-900 antialiased bg-ws-light-canvas dark:bg-ws-canvas dark:text-slate-100"
@@ -113,12 +115,20 @@
                             x-on:click="toggleSidebar()"
                             x-bind:aria-expanded="(window.innerWidth < 1024 ? mobileDrawerOpen : sidebarOpen).toString()"
                             aria-controls="erp-sidebar"
-                            aria-label="Buka atau tutup menu sidebar"
-                            class="btn-interactive inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-mnc-navy hover:bg-ws-light-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue lg:hidden dark:text-sky-300 dark:hover:bg-ws-hover dark:focus-visible:ring-sky-400"
+                            aria-label="{{ $mobileBadgeTotal > 0 ? 'Buka atau tutup menu sidebar ('.$mobileBadgeTotal.' pemberitahuan menunggu)' : 'Buka atau tutup menu sidebar' }}"
+                            class="btn-interactive relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-mnc-navy hover:bg-ws-light-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue lg:hidden dark:text-sky-300 dark:hover:bg-ws-hover dark:focus-visible:ring-sky-400"
                         >
                             <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                             </svg>
+                            @if ($mobileBadgeTotal > 0)
+                                <span
+                                    aria-hidden="true"
+                                    class="pointer-events-none absolute right-0.5 top-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-700 px-1 font-mono text-[10px] font-bold leading-none tabular-nums text-white ring-2 ring-white dark:bg-rose-500 dark:text-slate-950 dark:ring-ws-canvas"
+                                >
+                                    {{ $mobileBadgeDisplay }}
+                                </span>
+                            @endif
                         </button>
 
                         <a

@@ -175,11 +175,21 @@
                     @else
                         <div class="mt-3 space-y-2.5">
                             @foreach ($recentNotifications as $notification)
-                                <article class="flex flex-col gap-2.5 rounded-xl border border-ws-light-border bg-ws-light-canvas/60 p-3.5 sm:flex-row sm:items-center sm:justify-between dark:border-ws-border dark:bg-ws-canvas/60">
+                                @php
+                                    $isUnread = in_array((int) $notification->id, $unreadNotificationIds ?? [], true);
+                                @endphp
+                                <article class="flex flex-col gap-2.5 rounded-xl border bg-ws-light-canvas/60 p-3.5 sm:flex-row sm:items-center sm:justify-between dark:bg-ws-canvas/60 {{ $isUnread ? 'border-mnc-blue/70 dark:border-sky-400/70' : 'border-ws-light-border dark:border-ws-border' }}">
                                     <div class="min-w-0 space-y-0.5">
-                                        <span class="font-mono text-xs font-semibold text-mnc-navy dark:text-sky-300">
-                                            {{ $notification->ticket?->ticket_code ?? 'Notifikasi Umum' }}
-                                        </span>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="font-mono text-xs font-semibold text-mnc-navy dark:text-sky-300">
+                                                {{ $notification->ticket?->ticket_code ?? 'Notifikasi Umum' }}
+                                            </span>
+                                            @if ($isUnread)
+                                                <span class="inline-flex items-center rounded-full bg-rose-700 px-2 py-0.5 text-[10px] font-semibold text-white dark:bg-rose-500 dark:text-slate-950">
+                                                    Baru
+                                                </span>
+                                            @endif
+                                        </div>
                                         <p class="line-clamp-2 break-words text-xs text-slate-800 dark:text-slate-100">
                                             {{ $notification->message }}
                                         </p>
