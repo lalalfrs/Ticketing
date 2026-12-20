@@ -269,7 +269,7 @@ class DewanTicketingFeaturesTest extends TestCase
         $itHead = User::factory()->create(['username' => 'HeadOfIT', 'role' => User::ROLE_HEAD_OF_IT]);
         $dewan = $this->createDewan();
         $requesterA = User::factory()->create(['username' => 'staff_a', 'role' => User::ROLE_STAFF]);
-        $requesterB = User::factory()->create(['username' => 'user_b', 'role' => User::ROLE_USER]);
+        $requesterB = User::factory()->create(['username' => 'staff_b', 'role' => User::ROLE_STAFF]);
 
         $approvedTicket = Ticket::factory()->create([
             'user_id' => $requesterA->id,

@@ -45,13 +45,6 @@ class DatabaseSeeder extends Seeder
                 'role' => User::ROLE_DEWAN,
                 'password' => Hash::make('password123'),
             ],
-            [
-                'name' => 'User Demo',
-                'username' => 'user',
-                'email' => 'user@ticketing.test',
-                'role' => User::ROLE_USER,
-                'password' => Hash::make('password123'),
-            ],
         ];
 
         foreach ($dummyUsers as $userData) {

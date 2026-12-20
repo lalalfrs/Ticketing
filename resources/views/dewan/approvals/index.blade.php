@@ -116,37 +116,62 @@
                                     {{ $ticket->description }}
                                 </p>
                             @endif
+
+                            @if (filled($ticket->it_head_approval_comment))
+                                <div class="mt-2 rounded-xl border border-sky-300 bg-sky-50 px-3.5 py-2.5 dark:border-sky-800 dark:bg-sky-950/40">
+                                    <p class="text-[11px] font-semibold uppercase tracking-wider text-sky-900 dark:text-sky-300">
+                                        Komentar Persetujuan Kepala Staff IT
+                                    </p>
+                                    <p class="mt-1 whitespace-pre-line text-xs leading-relaxed text-sky-950 dark:text-sky-100">
+                                        {{ $ticket->it_head_approval_comment }}
+                                    </p>
+                                </div>
+                            @endif
                         </div>
 
                         <div class="mt-4 grid grid-cols-1 gap-4 border-t border-ws-light-border pt-4 lg:grid-cols-12 dark:border-ws-border">
                             {{-- Ya: Disetujui Kepala KSR --}}
-                            <div class="flex flex-col justify-between rounded-xl border border-ws-light-border bg-ws-light-canvas/60 p-4 lg:col-span-5 dark:border-ws-border dark:bg-ws-surface">
+                            <form
+                                method="POST"
+                                action="{{ route('dewan.approvals.approve', $ticket) }}"
+                                class="flex flex-col justify-between rounded-xl border border-ws-light-border bg-ws-light-canvas/60 p-4 lg:col-span-6 dark:border-ws-border dark:bg-ws-surface"
+                            >
+                                @csrf
+                                @method('PATCH')
+
                                 <div>
                                     <p class="text-xs font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
                                         Ya, Setujui Permintaan
                                     </p>
-                                    <p class="mt-1.5 text-xs text-slate-600 dark:text-slate-300">
+                                    <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">
                                         Ticket akan berstatus <strong>Ticket in progress</strong> dan siap dikerjakan.
                                     </p>
+                                    <label for="dewan_approval_comment_{{ $ticket->id }}" class="mt-2.5 block text-xs font-semibold text-slate-800 dark:text-slate-200">
+                                        Komentar Persetujuan <span class="font-normal text-slate-600 dark:text-slate-400">(Opsional)</span>
+                                    </label>
+                                    <textarea
+                                        id="dewan_approval_comment_{{ $ticket->id }}"
+                                        name="approval_comment"
+                                        rows="2"
+                                        maxlength="1000"
+                                        placeholder="Tambahkan catatan atau arahan persetujuan Kepala KSR jika diperlukan..."
+                                        class="mt-1.5 block w-full rounded-xl border border-[#758AA9] bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-500 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/30 dark:border-[#5271A3] dark:bg-ws-canvas dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-emerald-400 dark:focus:ring-emerald-400/30"
+                                    >{{ old('approval_comment') }}</textarea>
                                 </div>
 
-                                <form method="POST" action="{{ route('dewan.approvals.approve', $ticket) }}" class="mt-4">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button
-                                        type="submit"
-                                        class="btn-interactive inline-flex min-h-[42px] w-full items-center justify-center rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
-                                    >
-                                        Ya, Setujui (Ticket in progress)
-                                    </button>
-                                </form>
-                            </div>
+                                <button
+                                    type="submit"
+                                    class="btn-interactive mt-3 inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                                >
+                                    Ya, Setujui (Ticket in progress)
+                                </button>
+                            </form>
 
                             {{-- Tidak: Ditolak Kepala KSR --}}
                             <form
                                 method="POST"
                                 action="{{ route('dewan.approvals.reject', $ticket) }}"
-                                class="flex flex-col justify-between rounded-xl border border-ws-light-border bg-ws-light-canvas/60 p-4 lg:col-span-7 dark:border-ws-border dark:bg-ws-surface"
+                                class="flex flex-col justify-between rounded-xl border border-ws-light-border bg-ws-light-canvas/60 p-4 lg:col-span-6 dark:border-ws-border dark:bg-ws-surface"
                             >
                                 @csrf
                                 @method('PATCH')

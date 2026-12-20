@@ -276,12 +276,15 @@ class TicketNotification extends Model
         $timeLabel = $timestamp->locale('id')->translatedFormat('d F Y, H:i');
         $ticket->loadMissing('user');
         $requesterName = $ticket->user?->name ?? 'Pemohon';
+        $commentSuffix = filled($ticket->it_head_approval_comment)
+            ? " Catatan: {$ticket->it_head_approval_comment}"
+            : '';
 
         if ($ticket->user_id && (int) $ticket->user_id !== (int) $itHead->id) {
             self::notifyRequester(
                 $ticket,
                 $itHead,
-                "Ticket {$ticket->ticket_code} ({$ticket->title}) diterima oleh Kepala Staff IT pada {$timeLabel} dan diteruskan ke Kepala KSR. Estimasi: {$ticket->estimated_duration}, Urgensi: {$ticket->urgencyLabel()}, Complexity: {$ticket->complexityLabel()}.",
+                "Ticket {$ticket->ticket_code} ({$ticket->title}) diterima oleh Kepala Staff IT pada {$timeLabel} dan diteruskan ke Kepala KSR. Estimasi: {$ticket->estimated_duration}, Urgensi: {$ticket->urgencyLabel()}, Complexity: {$ticket->complexityLabel()}.{$commentSuffix}",
                 $timestamp,
             );
         }
@@ -295,7 +298,7 @@ class TicketNotification extends Model
             $ticket,
             $itHead,
             User::query()->dewan()->get(),
-            "Pengajuan ticket {$ticket->ticket_code} ({$ticket->title}) dari {$requesterName} telah disetujui Kepala Staff IT pada {$timeLabel} dan menunggu persetujuan Kepala KSR. Estimasi: {$ticket->estimated_duration}, Urgensi: {$ticket->urgencyLabel()}, Complexity: {$ticket->complexityLabel()}.",
+            "Pengajuan ticket {$ticket->ticket_code} ({$ticket->title}) dari {$requesterName} telah disetujui Kepala Staff IT pada {$timeLabel} dan menunggu persetujuan Kepala KSR. Estimasi: {$ticket->estimated_duration}, Urgensi: {$ticket->urgencyLabel()}, Complexity: {$ticket->complexityLabel()}.{$commentSuffix}",
             $timestamp,
             $excluded,
         );
@@ -327,12 +330,15 @@ class TicketNotification extends Model
     ): void {
         $timestamp = $decidedAt ?? now();
         $timeLabel = $timestamp->locale('id')->translatedFormat('d F Y, H:i');
+        $commentSuffix = filled($ticket->dewan_approval_comment)
+            ? " Catatan: {$ticket->dewan_approval_comment}"
+            : '';
 
         if ($ticket->user_id && (int) $ticket->user_id !== (int) $dewan->id) {
             self::notifyRequester(
                 $ticket,
                 $dewan,
-                "Ticket {$ticket->ticket_code} ({$ticket->title}) diterima oleh Kepala KSR pada {$timeLabel}. Status ticket kini sedang dikerjakan (In Progress).",
+                "Ticket {$ticket->ticket_code} ({$ticket->title}) diterima oleh Kepala KSR pada {$timeLabel}. Status ticket kini sedang dikerjakan (In Progress).{$commentSuffix}",
                 $timestamp,
             );
         }
@@ -346,7 +352,7 @@ class TicketNotification extends Model
             $ticket,
             $dewan,
             User::query()->headOfIt()->get(),
-            "Ticket {$ticket->ticket_code} ({$ticket->title}) diterima oleh Kepala KSR pada {$timeLabel}. Status ticket kini sedang dikerjakan (In Progress).",
+            "Ticket {$ticket->ticket_code} ({$ticket->title}) diterima oleh Kepala KSR pada {$timeLabel}. Status ticket kini sedang dikerjakan (In Progress).{$commentSuffix}",
             $timestamp,
             $excluded,
         );
@@ -355,7 +361,7 @@ class TicketNotification extends Model
             $ticket,
             $dewan,
             User::query()->admins()->get(),
-            "Ticket {$ticket->ticket_code} ({$ticket->title}) telah disetujui oleh Kepala KSR pada {$timeLabel} dan siap dikerjakan (In Progress).",
+            "Ticket {$ticket->ticket_code} ({$ticket->title}) telah disetujui oleh Kepala KSR pada {$timeLabel} dan siap dikerjakan (In Progress).{$commentSuffix}",
             $timestamp,
             $excluded,
         );

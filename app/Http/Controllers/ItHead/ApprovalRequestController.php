@@ -34,11 +34,13 @@ class ApprovalRequestController extends Controller
         }
 
         $decidedAt = now();
+        $approvalComment = trim((string) ($request->validated('approval_comment') ?? ''));
 
         $ticket->update([
             'estimated_duration' => $request->validated('estimated_duration'),
             'urgency' => $request->validated('urgency'),
             'complexity' => $request->validated('complexity'),
+            'it_head_approval_comment' => $approvalComment !== '' ? $approvalComment : null,
             'status' => Ticket::STATUS_PENDING_KSR,
             'progress_note' => 'Sedang diajukan kepada Kepala KSR',
             'it_head_decided_at' => $decidedAt,

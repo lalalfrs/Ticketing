@@ -12,9 +12,8 @@ class ActivityLogController extends Controller
     {
         $logs = ActivityLog::query()
             ->with('user')
-            ->whereIn('action', [ActivityLog::ACTION_LOGIN, ActivityLog::ACTION_LOGOUT])
             ->latest('created_at')
-            ->limit(100)
+            ->limit(250)
             ->get();
 
         return view('admin.activity-logs.index', [

@@ -33,11 +33,19 @@ class ApprovalRequestController extends Controller
                 ->with('status', "Ticket {$ticket->ticket_code} sudah diproses sebelumnya.");
         }
 
+        $validated = $request->validate([
+            'approval_comment' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'approval_comment.max' => 'Komentar persetujuan maksimal 1000 karakter.',
+        ]);
+
         $decidedAt = now();
+        $approvalComment = trim((string) ($validated['approval_comment'] ?? ''));
 
         $ticket->update([
             'status' => Ticket::STATUS_IN_PROGRESS,
             'progress_note' => 'Ticket in progress',
+            'dewan_approval_comment' => $approvalComment !== '' ? $approvalComment : null,
             'dewan_approved_at' => $decidedAt,
             'rejection_reason' => null,
         ]);

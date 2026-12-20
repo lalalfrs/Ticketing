@@ -41,12 +41,10 @@ class ApplicationCrudAndTicketFormTest extends TestCase
     public function test_ticket_creation_forms_render_three_categories_title_and_modal_application_picker_in_order(): void
     {
         $staff = User::factory()->create(['username' => 'staff', 'role' => User::ROLE_STAFF]);
-        $user = User::factory()->create(['username' => 'user', 'role' => User::ROLE_USER]);
         $itHead = User::factory()->create(['username' => 'HeadOfIT', 'role' => User::ROLE_HEAD_OF_IT]);
 
         $targets = [
             [$staff, '/staff/membuat-tiket'],
-            [$user, '/staff/membuat-tiket'],
             [$itHead, '/it-head/pembuatan-tiket'],
         ];
 
@@ -154,11 +152,10 @@ class ApplicationCrudAndTicketFormTest extends TestCase
     public function test_unauthorized_roles_cannot_manage_applications_but_can_list_for_picker(): void
     {
         $staff = User::factory()->create(['username' => 'staff', 'role' => User::ROLE_STAFF]);
-        $user = User::factory()->create(['username' => 'user', 'role' => User::ROLE_USER]);
         $dewan = User::factory()->create(['username' => 'dewan', 'role' => User::ROLE_DEWAN]);
         $sia = Application::query()->where('name', 'Sistem Informasi Akademik')->firstOrFail();
 
-        foreach ([$staff, $user, $dewan] as $actor) {
+        foreach ([$staff, $dewan] as $actor) {
             $this->actingAs($actor)->get('/manajemen-aplikasi')->assertForbidden();
             $this->actingAs($actor)->post('/manajemen-aplikasi', ['name' => 'App Baru'])->assertForbidden();
             $this->actingAs($actor)->patch("/manajemen-aplikasi/{$sia->id}", ['name' => 'SIA Ubah'])->assertForbidden();

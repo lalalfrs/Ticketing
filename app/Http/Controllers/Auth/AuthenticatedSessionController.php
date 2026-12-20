@@ -32,6 +32,10 @@ class AuthenticatedSessionController extends Controller
         ActivityLog::create([
             'user_id' => $request->user()?->id,
             'action' => ActivityLog::ACTION_LOGIN,
+            'method' => strtoupper($request->method()),
+            'route_name' => $request->route()?->getName() ?: 'login',
+            'path' => '/'.ltrim($request->path(), '/'),
+            'description' => 'Masuk ke portal ERP',
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
             'created_at' => now(),
@@ -51,6 +55,10 @@ class AuthenticatedSessionController extends Controller
             ActivityLog::create([
                 'user_id' => $userId,
                 'action' => ActivityLog::ACTION_LOGOUT,
+                'method' => strtoupper($request->method()),
+                'route_name' => $request->route()?->getName() ?: 'logout',
+                'path' => '/'.ltrim($request->path(), '/'),
+                'description' => 'Keluar dari portal ERP',
                 'ip_address' => $request->ip(),
                 'user_agent' => $request->userAgent(),
                 'created_at' => now(),

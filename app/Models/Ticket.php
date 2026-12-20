@@ -21,6 +21,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'estimated_duration',
     'urgency',
     'complexity',
+    'it_head_approval_comment',
+    'dewan_approval_comment',
     'rejection_reason',
     'it_head_decided_at',
     'dewan_approved_at',

@@ -82,11 +82,28 @@
                     </select>
                 </div>
             </div>
+
+            <div>
+                <label
+                    for="{{ $idPrefix }}_approval_comment_{{ $ticket->id }}"
+                    class="block text-xs font-semibold text-slate-800 dark:text-slate-200"
+                >
+                    Komentar Persetujuan <span class="font-normal text-slate-600 dark:text-slate-400">(Opsional)</span>
+                </label>
+                <textarea
+                    id="{{ $idPrefix }}_approval_comment_{{ $ticket->id }}"
+                    name="approval_comment"
+                    rows="2"
+                    maxlength="1000"
+                    placeholder="Tambahkan catatan teknis atau arahan persetujuan jika diperlukan..."
+                    class="mt-1.5 block w-full rounded-xl border border-[#758AA9] bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-500 focus:border-mnc-blue focus:outline-none focus:ring-2 focus:ring-mnc-blue/30 dark:border-[#5271A3] dark:bg-ws-canvas dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-sky-400 dark:focus:ring-sky-400/30"
+                >{{ old('approval_comment') }}</textarea>
+            </div>
         </div>
 
         <button
             type="submit"
-            class="btn-interactive inline-flex h-[42px] w-full items-center justify-center rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+            class="btn-interactive inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
         >
             Setujui &amp; Lanjut ke Kepala KSR
         </button>

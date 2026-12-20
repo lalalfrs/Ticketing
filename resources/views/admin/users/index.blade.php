@@ -101,7 +101,6 @@
                         <option value="{{ \App\Models\User::ROLE_HEAD_OF_IT }}" @selected(old('role') === \App\Models\User::ROLE_HEAD_OF_IT)>Kepala Staff IT</option>
                         <option value="{{ \App\Models\User::ROLE_DEWAN }}" @selected(old('role') === \App\Models\User::ROLE_DEWAN)>Kepala KSR</option>
                         <option value="{{ \App\Models\User::ROLE_STAFF }}" @selected(old('role') === \App\Models\User::ROLE_STAFF)>Staff</option>
-                        <option value="{{ \App\Models\User::ROLE_USER }}" @selected(old('role') === \App\Models\User::ROLE_USER)>User</option>
                     </select>
                     <x-input-error class="mt-2" :messages="$errors->get('role')" />
                 </div>
@@ -152,7 +151,7 @@
                                             {{ $managedUser->name }}
                                         </p>
                                         <span class="inline-flex rounded-full border border-ws-light-border bg-ws-light-canvas px-2.5 py-0.5 text-[11px] font-semibold text-mnc-navy dark:border-ws-border dark:bg-ws-surface dark:text-sky-300">
-                                            {{ $managedUser->isDewan() ? 'KEPALA KSR' : strtoupper($managedUser->role ?: ($managedUser->isAdmin() ? 'admin' : 'user')) }}
+                                            {{ $managedUser->roleBadgeLabel() }}
                                         </span>
                                     </div>
                                     <p class="mt-0.5 truncate font-mono text-xs text-slate-500 dark:text-slate-400">

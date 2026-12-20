@@ -214,6 +214,12 @@
                                     </p>
                                 @endif
 
+                                @if (filled($ticket->it_head_approval_comment) || filled($ticket->dewan_approval_comment))
+                                    <div class="pt-2">
+                                        <x-ticket-approval-comments :ticket="$ticket" />
+                                    </div>
+                                @endif
+
                                 <div class="max-w-md pt-1">
                                     <div class="mb-1 flex items-center justify-between text-[11px]">
                                         <span class="font-medium text-slate-600 dark:text-slate-400">{{ $stage['step'] }}</span>

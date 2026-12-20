@@ -77,6 +77,8 @@
                 </p>
             </div>
 
+            <x-ticket-approval-comments :ticket="$ticket" />
+
             @if ($ticket->completion_comment)
                 <div class="rounded-xl border border-emerald-300 bg-emerald-50 p-4 dark:border-emerald-800 dark:bg-emerald-950/40">
                     <p class="text-xs font-semibold uppercase tracking-wider text-emerald-900 dark:text-emerald-300">Komentar Penyelesaian</p>

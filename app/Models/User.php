@@ -27,7 +27,13 @@ class User extends Authenticatable
 
     public const ROLE_DEWAN = 'dewan';
 
-    public const ROLE_USER = 'user';
+    /** @var list<string> */
+    public const ROLES = [
+        self::ROLE_ADMIN,
+        self::ROLE_HEAD_OF_IT,
+        self::ROLE_DEWAN,
+        self::ROLE_STAFF,
+    ];
 
     /**
      * Get the attributes that should be cast.
@@ -53,8 +59,9 @@ class User extends Authenticatable
             return false;
         }
 
-        return in_array($this->role, [self::ROLE_STAFF, self::ROLE_USER], true)
-            || in_array(strtolower((string) $this->username), [self::ROLE_STAFF, self::ROLE_USER], true);
+        return $this->role === self::ROLE_STAFF
+            || strtolower((string) $this->username) === self::ROLE_STAFF
+            || ! in_array($this->role, self::ROLES, true);
     }
 
     public function isHeadOfIt(): bool
@@ -111,18 +118,40 @@ class User extends Authenticatable
         });
     }
 
+    public function resolvedRole(): string
+    {
+        if ($this->isAdmin()) {
+            return self::ROLE_ADMIN;
+        }
+
+        if ($this->isHeadOfIt()) {
+            return self::ROLE_HEAD_OF_IT;
+        }
+
+        if ($this->isDewan()) {
+            return self::ROLE_DEWAN;
+        }
+
+        return self::ROLE_STAFF;
+    }
+
+    public function roleBadgeLabel(): string
+    {
+        return match ($this->resolvedRole()) {
+            self::ROLE_ADMIN => 'ADMIN',
+            self::ROLE_HEAD_OF_IT => 'KEPALA STAFF IT',
+            self::ROLE_DEWAN => 'KEPALA KSR',
+            default => 'STAFF',
+        };
+    }
+
     public function roleLabel(): string
     {
-        $resolvedRole = $this->isAdmin()
-            ? self::ROLE_ADMIN
-            : ($this->role ?: ($this->username === self::ROLE_STAFF ? self::ROLE_STAFF : self::ROLE_USER));
-
-        return match ($resolvedRole) {
+        return match ($this->resolvedRole()) {
             self::ROLE_ADMIN => 'Administrator Sistem',
             self::ROLE_HEAD_OF_IT => 'Kepala Staff IT',
             self::ROLE_DEWAN => 'Kepala KSR',
-            self::ROLE_STAFF => 'Staf Ticketing & Akademik',
-            default => 'Pengguna Internal',
+            default => 'Staf Ticketing & Akademik',
         };
     }
 }

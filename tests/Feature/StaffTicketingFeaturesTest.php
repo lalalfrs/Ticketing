@@ -268,54 +268,24 @@ class StaffTicketingFeaturesTest extends TestCase
         $this->assertNotNull($ownInProgress->completed_at);
     }
 
-    public function test_user_role_has_identical_functionality_to_staff(): void
+    public function test_system_only_allows_four_user_roles(): void
     {
-        $user = User::factory()->create([
-            'name' => 'User Demo',
-            'username' => 'user',
-            'role' => User::ROLE_USER,
-        ]);
+        $this->assertEqualsCanonicalizing(
+            [User::ROLE_ADMIN, User::ROLE_STAFF, User::ROLE_HEAD_OF_IT, User::ROLE_DEWAN],
+            User::ROLES,
+        );
+        $this->assertCount(4, User::ROLES);
 
-        $this->actingAs($user)
-            ->get('/dashboard')
-            ->assertOk()
-            ->assertSee('Membuat Ticket')
-            ->assertDontSee('Service Katalog')
-            ->assertSee('History Ticket')
-            ->assertSee('Pusat Bantuan')
-            ->assertSee('Akun')
-            ->assertSee('Manajemen Notifikasi');
+        $admin = User::factory()->create(['username' => 'admin', 'role' => User::ROLE_ADMIN]);
 
-        $this->actingAs($user)->get('/staff/membuat-tiket')->assertOk();
-        $this->actingAs($user)->get('/staff/history-ticket')->assertOk();
-        $this->actingAs($user)->get('/staff/pusat-bantuan')->assertOk();
-        $this->actingAs($user)->get('/staff/akun')->assertOk();
-        $this->actingAs($user)->get('/staff/notifikasi')->assertOk();
-
-        $sik = Application::query()->where('name', 'Sistem Informasi Keuangan')->firstOrFail();
-
-        $this->actingAs($user)
-            ->post('/staff/membuat-tiket', [
-                'service_category' => Ticket::CATEGORY_PENAMBAHAN_FITUR,
-                'title' => 'Ekspor laporan transaksi bulanan SIK',
-                'application_id' => $sik->id,
-                'description' => 'Mohon tambahkan tombol ekspor CSV untuk laporan transaksi.',
+        $this->actingAs($admin)
+            ->post('/admin/manajemen-pengguna', [
+                'username' => 'legacy_user',
+                'password' => 'password123',
+                'role' => 'user',
             ])
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/staff/membuat-tiket');
+            ->assertSessionHasErrors('role');
 
-        $ticket = Ticket::query()->where('user_id', $user->id)->firstOrFail();
-        $this->assertSame(Ticket::STATUS_PENDING_APPROVAL, $ticket->status);
-
-        $ticket->update(['status' => Ticket::STATUS_IN_PROGRESS]);
-
-        $this->actingAs($user)
-            ->patch("/staff/tiket/{$ticket->id}/complete", [
-                'completion_comment' => 'Fitur ekspor sudah berfungsi dengan baik.',
-            ])
-            ->assertRedirect('/staff/membuat-tiket');
-
-        $this->assertSame(Ticket::STATUS_SELESAI, $ticket->refresh()->status);
-        $this->assertSame('Fitur ekspor sudah berfungsi dengan baik.', $ticket->completion_comment);
+        $this->assertDatabaseMissing('users', ['username' => 'legacy_user']);
     }
 }

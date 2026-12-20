@@ -152,11 +152,11 @@
                     </div>
                 </section>
 
-                {{-- Aktivitas Login & Logout Terbaru --}}
+                {{-- Aktivitas Pengguna Terbaru --}}
                 <section aria-labelledby="admin-logs-heading" class="rounded-2xl border border-ws-light-border bg-white p-5 dark:border-ws-border dark:bg-ws-surface">
                     <div class="flex items-center justify-between gap-3 border-b border-ws-light-border pb-3.5 dark:border-ws-border">
                         <h2 id="admin-logs-heading" class="text-sm font-semibold text-mnc-navy dark:text-slate-100">
-                            Aktivitas Login &amp; Logout Terbaru
+                            Aktivitas Pengguna Terbaru
                         </h2>
                         <a
                             href="{{ route('admin.activity-logs.index') }}"
@@ -168,22 +168,30 @@
 
                     @if (($recentLogs ?? collect())->isEmpty())
                         <p class="mt-4 rounded-xl border border-ws-light-border bg-ws-light-canvas/60 p-4 text-center text-xs text-slate-600 dark:border-ws-border dark:bg-ws-canvas/60 dark:text-slate-400">
-                            Belum ada catatan aktivitas login atau logout user.
+                            Belum ada catatan aktivitas pengguna.
                         </p>
                     @else
                         <ul class="mt-2 divide-y divide-ws-light-border dark:divide-ws-border">
                             @foreach ($recentLogs as $log)
-                                <li class="flex items-center justify-between gap-3 py-3">
+                                <li class="flex items-start justify-between gap-3 py-3">
                                     <div class="min-w-0">
-                                        <p class="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
-                                            {{ $log->user?->name ?? 'Pengguna Terhapus' }}
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <p class="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+                                                {{ $log->user?->name ?? 'Pengguna Terhapus' }}
+                                            </p>
+                                            <span class="rounded-full border border-ws-light-border bg-ws-light-canvas px-2 py-0.5 text-[10px] font-semibold uppercase text-mnc-navy dark:border-ws-border dark:bg-ws-canvas dark:text-sky-300">
+                                                {{ $log->user?->roleBadgeLabel() ?? 'USER' }}
+                                            </span>
+                                        </div>
+                                        <p class="mt-0.5 truncate text-xs text-slate-700 dark:text-slate-300">
+                                            {{ $log->resolvedDescription() }}
                                         </p>
-                                        <p class="mt-0.5 font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
-                                            {{ $log->created_at?->locale('id')->translatedFormat('d M Y, H:i') }}
+                                        <p class="mt-0.5 truncate font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+                                            {{ $log->resolvedPath() }} · {{ $log->created_at?->locale('id')->translatedFormat('d M Y, H:i') }}
                                         </p>
                                     </div>
-                                    <span class="shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold {{ $log->action === \App\Models\ActivityLog::ACTION_LOGIN ? 'border-emerald-600/40 bg-emerald-50 text-emerald-900 dark:border-emerald-500/50 dark:bg-emerald-950/60 dark:text-emerald-200' : 'border-slate-300 bg-slate-100 text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200' }}">
-                                        {{ $log->action === \App\Models\ActivityLog::ACTION_LOGIN ? 'Login' : 'Logout' }}
+                                    <span class="shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold {{ $log->actionBadgeClass() }}">
+                                        {{ $log->actionLabel() }}
                                     </span>
                                 </li>
                             @endforeach
@@ -405,7 +413,7 @@
                         </a>
                         <a href="{{ route('admin.activity-logs.index') }}" class="btn-interactive flex min-h-[68px] flex-col justify-center rounded-xl border border-ws-light-border bg-ws-light-canvas/60 p-3.5 hover:border-mnc-blue hover:bg-ws-light-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:border-ws-border dark:bg-ws-canvas/60 dark:hover:border-sky-400 dark:hover:bg-ws-hover">
                             <span class="text-sm font-semibold text-mnc-navy dark:text-sky-300">Activity Logs</span>
-                            <span class="mt-0.5 text-xs text-slate-600 dark:text-slate-400">Log login &amp; logout user</span>
+                            <span class="mt-0.5 text-xs text-slate-600 dark:text-slate-400">Pantau aktivitas semua role &amp; route</span>
                         </a>
                         <a href="{{ route('admin.tickets.history') }}" class="btn-interactive flex min-h-[68px] flex-col justify-center rounded-xl border border-ws-light-border bg-ws-light-canvas/60 p-3.5 hover:border-mnc-blue hover:bg-ws-light-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:border-ws-border dark:bg-ws-canvas/60 dark:hover:border-sky-400 dark:hover:bg-ws-hover">
                             <span class="text-sm font-semibold text-mnc-navy dark:text-sky-300">History Ticket</span>

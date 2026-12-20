@@ -27,6 +27,7 @@ class ApproveTicketRequest extends FormRequest
                 Ticket::COMPLEXITY_MEDIUM,
                 Ticket::COMPLEXITY_COMPLEX,
             ])],
+            'approval_comment' => ['nullable', 'string', 'max:1000'],
         ];
     }
 
@@ -41,6 +42,7 @@ class ApproveTicketRequest extends FormRequest
             'urgency.in' => 'Status urgensi tidak valid.',
             'complexity.required' => 'Level complexity wajib dipilih.',
             'complexity.in' => 'Level complexity tidak valid.',
+            'approval_comment.max' => 'Komentar persetujuan maksimal 1000 karakter.',
         ];
     }
 }
