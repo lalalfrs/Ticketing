@@ -37,7 +37,7 @@ class TicketCreationController extends Controller
     public function store(StoreItHeadTicketRequest $request): RedirectResponse
     {
         $ticketCode = $this->generateTicketCode();
-        $application = Application::query()->findOrFail($request->validated('application_id'));
+        $targetApplication = $request->resolvedApplicationAttributes();
 
         $submittedAt = now();
 
@@ -46,8 +46,8 @@ class TicketCreationController extends Controller
             'ticket_code' => $ticketCode,
             'service_category' => $request->validated('service_category'),
             'title' => $request->validated('title'),
-            'application_id' => $application->id,
-            'application_name' => $application->name,
+            'application_id' => $targetApplication['application_id'],
+            'application_name' => $targetApplication['application_name'],
             'description' => $request->validated('description'),
             'progress_note' => 'Sedang diajukan kepada Kepala KSR',
             'it_head_decided_at' => $submittedAt,

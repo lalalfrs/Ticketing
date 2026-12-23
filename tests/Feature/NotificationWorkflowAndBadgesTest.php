@@ -45,7 +45,7 @@ class NotificationWorkflowAndBadgesTest extends TestCase
 
         $this->actingAs($staff)
             ->post(route('staff.tickets.store'), [
-                'service_category' => Ticket::CATEGORY_BANTUAN_ERP,
+                'service_category' => Ticket::CATEGORY_PENAMBAHAN_FITUR,
                 'title' => 'Kendala sinkronisasi jadwal SIA',
                 'application_id' => $sia->id,
                 'description' => 'Jadwal kelas tidak muncul pada halaman dosen.',
@@ -118,7 +118,7 @@ class NotificationWorkflowAndBadgesTest extends TestCase
         $sia = Application::query()->where('name', 'Sistem Informasi Akademik')->firstOrFail();
 
         $this->actingAs($staff)->post(route('staff.tickets.store'), [
-            'service_category' => Ticket::CATEGORY_BANTUAN_ERP,
+            'service_category' => Ticket::CATEGORY_PENAMBAHAN_FITUR,
             'title' => 'Perbaikan portal nilai',
             'application_id' => $sia->id,
             'description' => 'Nilai tidak tersimpan otomatis.',
@@ -136,7 +136,7 @@ class NotificationWorkflowAndBadgesTest extends TestCase
 
         $this->actingAs($itHead)
             ->patch(route('it-head.approvals.approve', $tickets[0]), [
-                'estimated_duration' => '2 hari kerja',
+                'estimated_duration' => 2,
                 'urgency' => Ticket::URGENCY_URGEN,
                 'complexity' => Ticket::COMPLEXITY_MEDIUM,
             ])
@@ -147,7 +147,7 @@ class NotificationWorkflowAndBadgesTest extends TestCase
 
         $this->actingAs($itHead)
             ->patch(route('it-head.tickets.approve', $tickets[1]), [
-                'estimated_duration' => '3 hari kerja',
+                'estimated_duration' => 3,
                 'urgency' => Ticket::URGENCY_NON_URGEN,
                 'complexity' => Ticket::COMPLEXITY_EASY,
             ])
@@ -193,7 +193,7 @@ class NotificationWorkflowAndBadgesTest extends TestCase
         $sia = Application::query()->where('name', 'Sistem Informasi Akademik')->firstOrFail();
 
         $this->actingAs($staff)->post(route('staff.tickets.store'), [
-            'service_category' => Ticket::CATEGORY_BANTUAN_ERP,
+            'service_category' => Ticket::CATEGORY_PENAMBAHAN_FITUR,
             'title' => 'Pengajuan belum lengkap',
             'application_id' => $sia->id,
             'description' => 'Mohon bantuannya.',

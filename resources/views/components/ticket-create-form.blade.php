@@ -4,35 +4,49 @@
     'applications',
     'selectedCategory' => '',
     'idPrefix' => 'ticket',
-    'titlePlaceholder' => 'Contoh: Kendala akses modul akademik SIA',
-    'descriptionPlaceholder' => 'Jelaskan detail kendala, fitur, atau kebutuhan aplikasi yang diajukan...',
+    'titlePlaceholder' => 'Contoh: Penambahan fitur ekspor laporan pada SIA',
+    'descriptionPlaceholder' => 'Jelaskan detail penambahan fitur atau pengajuan sistem/website baru...',
 ])
 
 @php
     $resolvedCategory = old('service_category', $selectedCategory);
     $resolvedApplicationId = old('application_id');
+    $resolvedSelectedAppValue = $resolvedApplicationId !== null && $resolvedApplicationId !== ''
+        ? ($resolvedApplicationId === \App\Models\Ticket::NEW_SYSTEM_APPLICATION_VALUE
+            ? \App\Models\Ticket::NEW_SYSTEM_APPLICATION_VALUE
+            : (int) $resolvedApplicationId)
+        : null;
     $applicationsPayload = $applications
         ->values()
         ->map(fn ($app, int $idx): array => [
             'id' => (int) $app->id,
             'number' => $idx + 1,
+            'isNewSystem' => false,
             'name' => (string) $app->name,
             'description' => (string) ($app->description ?? ''),
         ])
         ->all();
     $canManageApplications = Auth::user()?->isAdmin() || Auth::user()?->isHeadOfIt();
     $categoryDescriptions = [
-        \App\Models\Ticket::CATEGORY_BANTUAN_ERP => 'Kendala operasional, error, atau permintaan bantuan pada sistem yang berjalan.',
         \App\Models\Ticket::CATEGORY_PENAMBAHAN_FITUR => 'Usulan fitur baru, pengembangan modul, atau penyesuaian alur pada aplikasi yang sudah ada.',
-        \App\Models\Ticket::CATEGORY_PENAMBAHAN_APLIKASI => 'Pengajuan pembangunan atau pengadaan aplikasi maupun sistem baru.',
+        \App\Models\Ticket::CATEGORY_PENAMBAHAN_APLIKASI => 'Pengajuan pembangunan atau pengadaan aplikasi, sistem, maupun website baru.',
     ];
 @endphp
 
-<form method="POST" action="{{ $action }}" class="mt-5 space-y-5">
+<form
+    method="POST"
+    action="{{ $action }}"
+    class="mt-5 space-y-5"
+    x-data="{
+        selectedCategory: @js($resolvedCategory),
+        newSystemCategory: @js(\App\Models\Ticket::CATEGORY_PENAMBAHAN_APLIKASI),
+        newSystemValue: @js(\App\Models\Ticket::NEW_SYSTEM_APPLICATION_VALUE),
+    }"
+>
     @csrf
 
-    {{-- 1. Kategori Ticket (3 pilihan tetap) --}}
-    <fieldset x-data="{ selectedCategory: @js($resolvedCategory) }">
+    {{-- 1. Kategori Ticket (2 pilihan) --}}
+    <fieldset>
         <legend class="block text-xs font-semibold uppercase tracking-wider text-mnc-navy dark:text-sky-300">
             1. Kategori Ticket <span class="text-rose-700 dark:text-rose-400" aria-hidden="true">*</span>
         </legend>
@@ -96,7 +110,7 @@
         <x-input-error class="mt-2" :messages="$errors->get('title')" />
     </div>
 
-    {{-- 3. Pilihan Aplikasi via Modal + Search Bar --}}
+    {{-- 3. Pilihan Aplikasi / Web & Sistem yang Dituju via Modal + Search Bar --}}
     <div
         x-data="{
             open: false,
@@ -105,16 +119,42 @@
             query: '',
             endpoint: @js(route('applications.list')),
             applications: @js($applicationsPayload),
-            selectedId: @js($resolvedApplicationId !== null && $resolvedApplicationId !== '' ? (int) $resolvedApplicationId : null),
+            newSystemOption: {
+                id: @js(\App\Models\Ticket::NEW_SYSTEM_APPLICATION_VALUE),
+                number: '+',
+                isNewSystem: true,
+                name: @js(\App\Models\Ticket::NEW_SYSTEM_APPLICATION_NAME),
+                description: 'Khusus pengajuan pembuatan aplikasi, sistem, atau website baru yang belum terdaftar.',
+            },
+            selectedId: @js($resolvedSelectedAppValue),
+            init() {
+                this.$watch('selectedCategory', (category) => {
+                    if (category !== this.newSystemCategory && String(this.selectedId ?? '') === String(this.newSystemValue)) {
+                        this.selectedId = null;
+                    }
+                });
+            },
+            get allowsNewSystemOption() {
+                return this.selectedCategory === this.newSystemCategory || this.selectedCategory === '';
+            },
+            get availableApplications() {
+                if (this.allowsNewSystemOption) {
+                    return [this.newSystemOption, ...this.applications];
+                }
+                return this.applications;
+            },
             get selectedApp() {
-                return this.applications.find((item) => Number(item.id) === Number(this.selectedId)) || null;
+                if (this.selectedId === null || this.selectedId === '') {
+                    return null;
+                }
+                return this.availableApplications.find((item) => String(item.id) === String(this.selectedId)) || null;
             },
             get filteredApplications() {
                 const keyword = this.query.trim().toLowerCase();
                 if (!keyword) {
-                    return this.applications;
+                    return this.availableApplications;
                 }
-                return this.applications.filter((item) => {
+                return this.availableApplications.filter((item) => {
                     const haystack = (item.name + ' ' + (item.description || '')).toLowerCase();
                     return haystack.includes(keyword);
                 });
@@ -140,7 +180,10 @@
                 });
             },
             selectApplication(app) {
-                this.selectedId = Number(app.id);
+                this.selectedId = app.id;
+                if (app.isNewSystem && this.selectedCategory === '') {
+                    this.selectedCategory = this.newSystemCategory;
+                }
                 this.closeModal();
             },
             trapFocus(event) {
@@ -184,6 +227,7 @@
                         this.applications = payload.applications.map((item, idx) => ({
                             id: Number(item.id),
                             number: idx + 1,
+                            isNewSystem: false,
                             name: String(item.name || ''),
                             description: String(item.description || ''),
                         }));
@@ -285,7 +329,7 @@
                                 Pilih Aplikasi Terkait
                             </h3>
                             <p class="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-                                Cari berdasarkan nama singkat atau keterangan aplikasi, lalu klik untuk memilih.
+                                Cari web/sistem yang dituju berdasarkan nama atau keterangan, atau pilih <span x-show="allowsNewSystemOption" class="font-semibold text-mnc-navy dark:text-sky-300">{{ \App\Models\Ticket::NEW_SYSTEM_APPLICATION_NAME }}</span><span x-show="!allowsNewSystemOption">aplikasi yang terdaftar</span>.
                             </p>
                         </div>
 
@@ -365,7 +409,7 @@
                         </div>
 
                         <div
-                            x-show="!loading && applications.length === 0"
+                            x-show="!loading && availableApplications.length === 0"
                             class="rounded-xl border border-ws-light-border bg-ws-light-canvas/60 p-6 text-center dark:border-ws-border dark:bg-ws-canvas/60"
                         >
                             <p class="text-sm font-semibold text-slate-900 dark:text-white">
@@ -385,7 +429,7 @@
                         </div>
 
                         <div
-                            x-show="!loading && applications.length > 0 && filteredApplications.length === 0"
+                            x-show="!loading && availableApplications.length > 0 && filteredApplications.length === 0"
                             class="rounded-xl border border-ws-light-border bg-ws-light-canvas/60 p-6 text-center dark:border-ws-border dark:bg-ws-canvas/60"
                         >
                             <p class="text-sm font-semibold text-slate-900 dark:text-white">
@@ -409,21 +453,26 @@
                             aria-label="Daftar aplikasi"
                             class="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
                         >
-                            <template x-for="(app, idx) in filteredApplications" :key="app.id">
-                                <li>
+                            <template x-for="(app, idx) in filteredApplications" :key="String(app.id)">
+                                <li x-bind:class="app.isNewSystem ? 'sm:col-span-2' : ''">
                                     <button
                                         type="button"
                                         role="option"
-                                        x-bind:aria-selected="(Number(selectedId) === Number(app.id)).toString()"
+                                        x-bind:aria-selected="(String(selectedId ?? '') === String(app.id)).toString()"
                                         x-on:click="selectApplication(app)"
-                                        x-bind:class="Number(selectedId) === Number(app.id)
+                                        x-bind:class="String(selectedId ?? '') === String(app.id)
                                             ? 'border-mnc-navy bg-ws-light-hover ring-1 ring-mnc-navy dark:border-sky-400 dark:bg-[#172554]/50 dark:ring-sky-400'
-                                            : 'border-ws-light-border bg-ws-light-canvas/60 hover:border-mnc-blue hover:bg-ws-light-hover dark:border-ws-border dark:bg-ws-canvas/60 dark:hover:border-sky-400 dark:hover:bg-ws-hover'"
+                                            : (app.isNewSystem
+                                                ? 'border-amber-600/60 bg-amber-50/70 hover:border-amber-600 hover:bg-amber-50 dark:border-amber-400/50 dark:bg-amber-950/30 dark:hover:border-amber-400 dark:hover:bg-amber-950/50'
+                                                : 'border-ws-light-border bg-ws-light-canvas/60 hover:border-mnc-blue hover:bg-ws-light-hover dark:border-ws-border dark:bg-ws-canvas/60 dark:hover:border-sky-400 dark:hover:bg-ws-hover')"
                                         class="btn-interactive flex h-full min-h-[64px] w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-mnc-blue dark:focus-visible:ring-sky-400"
                                     >
                                         <span
                                             aria-hidden="true"
-                                            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mnc-navy font-mono text-xs font-semibold tabular-nums text-white dark:bg-mnc-blue"
+                                            x-bind:class="app.isNewSystem
+                                                ? 'bg-amber-500 text-slate-950'
+                                                : 'bg-mnc-navy text-white dark:bg-mnc-blue'"
+                                            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold tabular-nums"
                                             x-text="app.number ?? (idx + 1)"
                                         ></span>
 
@@ -437,7 +486,7 @@
                                         </span>
 
                                         <span
-                                            x-show="Number(selectedId) === Number(app.id)"
+                                            x-show="String(selectedId ?? '') === String(app.id)"
                                             class="inline-flex shrink-0 items-center gap-1 rounded-lg bg-amber-400 px-2 py-1 text-[11px] font-semibold text-slate-950"
                                         >
                                             <svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
@@ -454,7 +503,7 @@
                     {{-- Footer Modal --}}
                     <div class="flex flex-wrap items-center justify-between gap-3 border-t border-ws-light-border bg-ws-light-canvas/60 px-5 py-3 dark:border-ws-border dark:bg-ws-canvas/60">
                         <p class="text-xs text-slate-600 dark:text-slate-400">
-                            Menampilkan <span class="font-mono font-semibold text-slate-900 dark:text-slate-100" x-text="filteredApplications.length"></span> dari <span class="font-mono font-semibold text-slate-900 dark:text-slate-100" x-text="applications.length"></span> aplikasi
+                            Menampilkan <span class="font-mono font-semibold text-slate-900 dark:text-slate-100" x-text="filteredApplications.length"></span> dari <span class="font-mono font-semibold text-slate-900 dark:text-slate-100" x-text="availableApplications.length"></span> pilihan
                         </p>
 
                         <button

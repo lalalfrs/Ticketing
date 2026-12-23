@@ -119,6 +119,18 @@
         display: none;
     }
 
+    /* Hide tiny native number spin arrows when paired with explicit 44x44px stepper buttons. */
+    .no-native-spinner {
+        -moz-appearance: textfield;
+        appearance: textfield;
+    }
+
+    .no-native-spinner::-webkit-outer-spin-button,
+    .no-native-spinner::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
     /*
      * MOTION 1 (internal work tool): hover and press states only, no entrance choreography.
      * People open this app dozens of times a day; motion on every load slows reading the ticket list.

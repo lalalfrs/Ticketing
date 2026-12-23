@@ -61,7 +61,7 @@ class TicketManagementController extends Controller
         $approvalComment = trim((string) ($request->validated('approval_comment') ?? ''));
 
         $ticket->update([
-            'estimated_duration' => $request->validated('estimated_duration'),
+            'estimated_duration' => $request->formattedEstimatedDuration(),
             'urgency' => $request->validated('urgency'),
             'complexity' => $request->validated('complexity'),
             'it_head_approval_comment' => $approvalComment !== '' ? $approvalComment : null,

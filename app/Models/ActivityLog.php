@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 #[Fillable([
     'user_id',
@@ -43,6 +45,36 @@ class ActivityLog extends Model
     public const ACTION_COMPLETE = 'complete';
 
     public $timestamps = false;
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function recordSafe(array $attributes): ?self
+    {
+        try {
+            return self::create($attributes);
+        } catch (Throwable $firstException) {
+            try {
+                $fallback = array_intersect_key($attributes, array_flip([
+                    'user_id',
+                    'action',
+                    'ip_address',
+                    'user_agent',
+                    'created_at',
+                ]));
+
+                return self::create($fallback);
+            } catch (Throwable $fallbackException) {
+                Log::warning('ActivityLog recording skipped due to database issue.', [
+                    'action' => $attributes['action'] ?? null,
+                    'error' => $firstException->getMessage(),
+                    'fallback_error' => $fallbackException->getMessage(),
+                ]);
+
+                return null;
+            }
+        }
+    }
 
     /**
      * @return array<string, string>

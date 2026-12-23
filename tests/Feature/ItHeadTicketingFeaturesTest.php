@@ -105,10 +105,21 @@ class ItHeadTicketingFeaturesTest extends TestCase
 
         $this->assertSame(Ticket::STATUS_PENDING_APPROVAL, $ticketToApprove->refresh()->status);
 
-        // Approve dengan estimasi, urgensi, & complexity -> lanjut ke persetujuan kepala KSR.
+        // Approve dengan input selain angka bulat positif harus gagal validasi.
+        foreach (['3 hari kerja', 'abc', '0', '-2', '2.5'] as $invalidDuration) {
+            $this->actingAs($itHead)
+                ->patch("/it-head/manajemen-tiket/{$ticketToApprove->id}/approve", [
+                    'estimated_duration' => $invalidDuration,
+                    'urgency' => Ticket::URGENCY_NON_URGEN,
+                    'complexity' => Ticket::COMPLEXITY_COMPLEX,
+                ])
+                ->assertSessionHasErrors(['estimated_duration']);
+        }
+
+        // Approve dengan angka jumlah hari, urgensi, & complexity -> otomatis tersimpan "<angka> hari" dan lanjut ke Kepala KSR.
         $this->actingAs($itHead)
             ->patch("/it-head/manajemen-tiket/{$ticketToApprove->id}/approve", [
-                'estimated_duration' => '3 hari kerja',
+                'estimated_duration' => 3,
                 'urgency' => Ticket::URGENCY_NON_URGEN,
                 'complexity' => Ticket::COMPLEXITY_COMPLEX,
             ])
@@ -117,7 +128,7 @@ class ItHeadTicketingFeaturesTest extends TestCase
 
         $ticketToApprove->refresh();
         $this->assertSame(Ticket::STATUS_PENDING_KSR, $ticketToApprove->status);
-        $this->assertSame('3 hari kerja', $ticketToApprove->estimated_duration);
+        $this->assertSame('3 hari', $ticketToApprove->estimated_duration);
         $this->assertSame(Ticket::URGENCY_NON_URGEN, $ticketToApprove->urgency);
         $this->assertSame('Non Urgen', $ticketToApprove->urgencyLabel());
         $this->assertSame(Ticket::COMPLEXITY_COMPLEX, $ticketToApprove->complexity);
@@ -225,12 +236,16 @@ class ItHeadTicketingFeaturesTest extends TestCase
             ->assertOk()
             ->assertSee('TKT-0601')
             ->assertSee('TKT-0602')
+            ->assertSee('data-duration-stepper="decrement"', false)
+            ->assertSee('data-duration-stepper="increment"', false)
+            ->assertSee('Kurangi jumlah hari pengerjaan')
+            ->assertSee('Tambah jumlah hari pengerjaan')
             ->assertSee('Level Complexity')
             ->assertSee('Complex');
 
         $this->actingAs($itHead)
             ->patch("/it-head/persetujuan-permintaan/{$ticketApprove->id}/approve", [
-                'estimated_duration' => '2 hari kerja',
+                'estimated_duration' => '2',
                 'urgency' => Ticket::URGENCY_URGEN,
                 'complexity' => Ticket::COMPLEXITY_MEDIUM,
             ])
@@ -239,7 +254,7 @@ class ItHeadTicketingFeaturesTest extends TestCase
 
         $ticketApprove->refresh();
         $this->assertSame(Ticket::STATUS_PENDING_KSR, $ticketApprove->status);
-        $this->assertSame('2 hari kerja', $ticketApprove->estimated_duration);
+        $this->assertSame('2 hari', $ticketApprove->estimated_duration);
         $this->assertSame(Ticket::URGENCY_URGEN, $ticketApprove->urgency);
         $this->assertSame(Ticket::COMPLEXITY_MEDIUM, $ticketApprove->complexity);
 

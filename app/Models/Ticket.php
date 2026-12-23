@@ -34,18 +34,19 @@ class Ticket extends Model
     /** @use HasFactory<TicketFactory> */
     use HasFactory;
 
-    public const CATEGORY_BANTUAN_ERP = 'Bantuan ERP';
-
     public const CATEGORY_PENAMBAHAN_FITUR = 'Penambahan Fitur Aplikasi/Sistem';
 
     public const CATEGORY_PENAMBAHAN_APLIKASI = 'Penambahan Aplikasi/Sistem Baru';
 
     /** @var list<string> */
     public const CATEGORIES = [
-        self::CATEGORY_BANTUAN_ERP,
         self::CATEGORY_PENAMBAHAN_FITUR,
         self::CATEGORY_PENAMBAHAN_APLIKASI,
     ];
+
+    public const NEW_SYSTEM_APPLICATION_VALUE = 'new_system';
+
+    public const NEW_SYSTEM_APPLICATION_NAME = 'Pengajuan Sistem/Website Baru';
 
     public const STATUS_PENDING_APPROVAL = 'menunggu_approval';
 

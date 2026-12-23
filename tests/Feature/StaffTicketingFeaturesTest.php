@@ -35,7 +35,7 @@ class StaffTicketingFeaturesTest extends TestCase
         Ticket::factory()->create([
             'user_id' => $staff->id,
             'ticket_code' => 'TKT-9001',
-            'service_category' => Ticket::CATEGORY_BANTUAN_ERP,
+            'service_category' => Ticket::CATEGORY_PENAMBAHAN_FITUR,
             'title' => 'Integrasi data presensi SIA',
             'status' => Ticket::STATUS_IN_PROGRESS,
         ]);
@@ -80,10 +80,10 @@ class StaffTicketingFeaturesTest extends TestCase
 
         $this->actingAs($staff)
             ->post('/staff/membuat-tiket', [
-                'service_category' => Ticket::CATEGORY_BANTUAN_ERP,
-                'title' => 'Kendala akses jadwal kuliah di SIA',
+                'service_category' => Ticket::CATEGORY_PENAMBAHAN_FITUR,
+                'title' => 'Penambahan ekspor jadwal kuliah di SIA',
                 'application_id' => $sia->id,
-                'description' => 'Halaman jadwal kuliah gagal dimuat saat jam sibuk.',
+                'description' => 'Tambahkan fitur unduh jadwal kuliah dalam format PDF.',
             ])
             ->assertSessionHasNoErrors()
             ->assertRedirect('/staff/membuat-tiket');
@@ -92,15 +92,16 @@ class StaffTicketingFeaturesTest extends TestCase
 
         $this->assertSame(Ticket::STATUS_PENDING_APPROVAL, $ticket->status);
         $this->assertSame('Sedang diajukan kepada Kepala Staff IT', $ticket->progress_note);
-        $this->assertSame(Ticket::CATEGORY_BANTUAN_ERP, $ticket->service_category);
+        $this->assertSame(Ticket::CATEGORY_PENAMBAHAN_FITUR, $ticket->service_category);
         $this->assertSame($sia->id, $ticket->application_id);
         $this->assertSame('Sistem Informasi Akademik', $ticket->application_name);
 
         $this->actingAs($staff)
             ->get('/staff/membuat-tiket')
             ->assertOk()
-            ->assertSee('Kendala akses jadwal kuliah di SIA')
-            ->assertSee('Bantuan ERP')
+            ->assertDontSee('Bantuan ERP')
+            ->assertSee('Penambahan ekspor jadwal kuliah di SIA')
+            ->assertSee(Ticket::CATEGORY_PENAMBAHAN_FITUR)
             ->assertSee('Aplikasi: Sistem Informasi Akademik')
             ->assertSee('Sedang Diajukan kepada Kepala Staff IT');
     }

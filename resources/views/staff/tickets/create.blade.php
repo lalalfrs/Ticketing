@@ -46,7 +46,7 @@
                     Formulir Permintaan Ticket
                 </h2>
                 <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                    Lengkapi rincian kebutuhan atau kendala yang ingin diajukan.
+                    Lengkapi rincian penambahan fitur atau pengajuan aplikasi/sistem baru yang dibutuhkan.
                 </p>
             </div>
 
@@ -56,8 +56,8 @@
                 :applications="$applications"
                 :selected-category="$selectedCategory"
                 id-prefix="staff_ticket"
-                title-placeholder="Contoh: Kendala input nilai pada SIA"
-                description-placeholder="Jelaskan detail kendala, penambahan fitur, atau kebutuhan aplikasi baru..."
+                title-placeholder="Contoh: Penambahan ekspor rekap nilai pada SIA"
+                description-placeholder="Jelaskan detail penambahan fitur atau kebutuhan aplikasi/sistem baru..."
             />
         </section>
 

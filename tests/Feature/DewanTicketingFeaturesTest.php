@@ -288,7 +288,7 @@ class DewanTicketingFeaturesTest extends TestCase
         // 1. Kepala Staff IT menyetujui ticket A -> notifikasi #1 untuk requester A.
         $this->actingAs($itHead)
             ->patch(route('it-head.approvals.approve', $approvedTicket), [
-                'estimated_duration' => '1 hari kerja',
+                'estimated_duration' => 1,
                 'urgency' => Ticket::URGENCY_URGEN,
                 'complexity' => Ticket::COMPLEXITY_EASY,
             ])

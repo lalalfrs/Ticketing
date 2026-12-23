@@ -156,6 +156,10 @@
                 @endisset
 
                 <main class="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+                    @if (session()->has('db_warning'))
+                        <x-database-warning-alert class="mb-5" />
+                    @endif
+
                     {{ $slot }}
                 </main>
 

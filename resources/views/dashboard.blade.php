@@ -740,7 +740,7 @@
                             Belum ada ticket yang Anda ajukan.
                         </p>
                         <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                            Buat ticket baru untuk mengajukan bantuan ERP, penambahan fitur, atau aplikasi baru.
+                            Buat ticket baru untuk mengajukan penambahan fitur atau aplikasi/sistem baru.
                         </p>
                         <a
                             href="{{ route('staff.tickets.create') }}"

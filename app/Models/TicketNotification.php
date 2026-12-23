@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 #[Fillable(['ticket_id', 'sent_by', 'recipient_id', 'message', 'sent_at'])]
 class TicketNotification extends Model
@@ -112,11 +114,18 @@ class TicketNotification extends Model
             return;
         }
 
-        DB::table('ticket_notification_reads')->insertOrIgnore([
-            'ticket_notification_id' => $this->id,
-            'user_id' => $user->id,
-            'read_at' => now(),
-        ]);
+        try {
+            DB::table('ticket_notification_reads')->insertOrIgnore([
+                'ticket_notification_id' => $this->id,
+                'user_id' => $user->id,
+                'read_at' => now(),
+            ]);
+        } catch (Throwable $exception) {
+            Log::warning('Notification read state could not be saved.', [
+                'notification_id' => $this->id,
+                'error' => $exception->getMessage(),
+            ]);
+        }
     }
 
     /**
@@ -128,12 +137,20 @@ class TicketNotification extends Model
             return [];
         }
 
-        return self::query()
-            ->forUser($user)
-            ->unreadFor($user)
-            ->pluck('id')
-            ->map(static fn (mixed $id): int => (int) $id)
-            ->all();
+        try {
+            return self::query()
+                ->forUser($user)
+                ->unreadFor($user)
+                ->pluck('id')
+                ->map(static fn (mixed $id): int => (int) $id)
+                ->all();
+        } catch (Throwable $exception) {
+            Log::warning('Unread notifications lookup skipped due to database issue.', [
+                'error' => $exception->getMessage(),
+            ]);
+
+            return [];
+        }
     }
 
     /**
@@ -163,7 +180,13 @@ class TicketNotification extends Model
             $unreadIds,
         );
 
-        DB::table('ticket_notification_reads')->insertOrIgnore($rows);
+        try {
+            DB::table('ticket_notification_reads')->insertOrIgnore($rows);
+        } catch (Throwable $exception) {
+            Log::warning('Bulk notification read update skipped due to database issue.', [
+                'error' => $exception->getMessage(),
+            ]);
+        }
 
         return $unreadIds;
     }

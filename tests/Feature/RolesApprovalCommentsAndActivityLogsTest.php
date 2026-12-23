@@ -53,7 +53,7 @@ class RolesApprovalCommentsAndActivityLogsTest extends TestCase
         // 1. Kepala Staff IT menyetujui dengan komentar opsional.
         $this->actingAs($itHead)
             ->patch(route('it-head.approvals.approve', $ticketWithComments), [
-                'estimated_duration' => '3 hari kerja',
+                'estimated_duration' => 3,
                 'urgency' => Ticket::URGENCY_URGEN,
                 'complexity' => Ticket::COMPLEXITY_MEDIUM,
                 'approval_comment' => 'Pastikan kompatibel dengan API keuangan versi terbaru.',
@@ -119,7 +119,7 @@ class RolesApprovalCommentsAndActivityLogsTest extends TestCase
         // 3. Persetujuan tanpa komentar tetap valid dan menyimpan null.
         $this->actingAs($itHead)
             ->patch(route('it-head.tickets.approve', $ticketWithoutComments), [
-                'estimated_duration' => '1 hari kerja',
+                'estimated_duration' => 1,
                 'urgency' => Ticket::URGENCY_NON_URGEN,
                 'complexity' => Ticket::COMPLEXITY_EASY,
                 'approval_comment' => '   ',
@@ -147,7 +147,7 @@ class RolesApprovalCommentsAndActivityLogsTest extends TestCase
         // Staff membuka halaman dan mengajukan ticket.
         $this->actingAs($staff)->get('/staff/membuat-tiket')->assertOk();
         $this->actingAs($staff)->post('/staff/membuat-tiket', [
-            'service_category' => Ticket::CATEGORY_BANTUAN_ERP,
+            'service_category' => Ticket::CATEGORY_PENAMBAHAN_FITUR,
             'title' => 'Pengajuan audit log semua role',
             'application_id' => $application->id,
             'description' => 'Memastikan semua aktivitas tercatat.',
@@ -158,7 +158,7 @@ class RolesApprovalCommentsAndActivityLogsTest extends TestCase
         // Kepala Staff IT membuka halaman dan menyetujui ticket.
         $this->actingAs($itHead)->get('/it-head/persetujuan-permintaan')->assertOk();
         $this->actingAs($itHead)->patch(route('it-head.approvals.approve', $ticket), [
-            'estimated_duration' => '2 hari kerja',
+            'estimated_duration' => 2,
             'urgency' => Ticket::URGENCY_URGEN,
             'complexity' => Ticket::COMPLEXITY_EASY,
             'approval_comment' => 'Lanjut ke Kepala KSR.',

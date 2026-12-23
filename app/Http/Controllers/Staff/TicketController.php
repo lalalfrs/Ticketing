@@ -41,15 +41,15 @@ class TicketController extends Controller
     public function store(StoreStaffTicketRequest $request): RedirectResponse
     {
         $ticketCode = $this->generateTicketCode();
-        $application = Application::query()->findOrFail($request->validated('application_id'));
+        $targetApplication = $request->resolvedApplicationAttributes();
 
         $ticket = Ticket::create([
             'user_id' => $request->user()->id,
             'ticket_code' => $ticketCode,
             'service_category' => $request->validated('service_category'),
             'title' => $request->validated('title'),
-            'application_id' => $application->id,
-            'application_name' => $application->name,
+            'application_id' => $targetApplication['application_id'],
+            'application_name' => $targetApplication['application_name'],
             'description' => $request->validated('description'),
             'progress_note' => 'Sedang diajukan kepada Kepala Staff IT',
             'status' => Ticket::STATUS_PENDING_APPROVAL,

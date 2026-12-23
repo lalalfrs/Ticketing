@@ -52,9 +52,9 @@ class ApplicationCrudAndTicketFormTest extends TestCase
             $response = $this->actingAs($actor)->get($url);
             $response->assertOk();
 
+            $response->assertDontSee('Bantuan ERP');
             $response->assertSeeInOrder([
                 'Kategori Ticket',
-                Ticket::CATEGORY_BANTUAN_ERP,
                 Ticket::CATEGORY_PENAMBAHAN_FITUR,
                 Ticket::CATEGORY_PENAMBAHAN_APLIKASI,
                 'Judul Permintaan Ticket',
@@ -63,6 +63,7 @@ class ApplicationCrudAndTicketFormTest extends TestCase
                 'Deskripsi Permintaan',
             ]);
 
+            $response->assertSee(Ticket::NEW_SYSTEM_APPLICATION_NAME);
             $response->assertSee('aria-haspopup="dialog"', false);
             $response->assertSee('type="search"', false);
             $response->assertDontSee('<select', false);
@@ -76,12 +77,21 @@ class ApplicationCrudAndTicketFormTest extends TestCase
 
         $this->actingAs($staff)
             ->post('/staff/membuat-tiket', [
-                'service_category' => 'Kategori Tidak Valid',
-                'title' => 'Judul uji validasi',
+                'service_category' => 'Bantuan ERP',
+                'title' => 'Judul kategori lama dihapus',
                 'application_id' => 999999,
                 'description' => 'Deskripsi uji validasi.',
             ])
             ->assertSessionHasErrors(['service_category', 'application_id']);
+
+        $this->actingAs($staff)
+            ->post('/staff/membuat-tiket', [
+                'service_category' => Ticket::CATEGORY_PENAMBAHAN_FITUR,
+                'title' => 'Fitur pada opsi sistem baru tidak boleh',
+                'application_id' => Ticket::NEW_SYSTEM_APPLICATION_VALUE,
+                'description' => 'Opsi sistem baru hanya untuk kategori penambahan aplikasi baru.',
+            ])
+            ->assertSessionHasErrors(['application_id']);
 
         $this->actingAs($itHead)
             ->post('/it-head/pembuatan-tiket', [
@@ -112,7 +122,7 @@ class ApplicationCrudAndTicketFormTest extends TestCase
         // Create a ticket linked to SIMPEG.
         $ticket = Ticket::factory()->create([
             'user_id' => $itHead->id,
-            'service_category' => Ticket::CATEGORY_BANTUAN_ERP,
+            'service_category' => Ticket::CATEGORY_PENAMBAHAN_FITUR,
             'application_id' => $app->id,
             'application_name' => $app->name,
         ]);
@@ -176,18 +186,27 @@ class ApplicationCrudAndTicketFormTest extends TestCase
         $sia = Application::query()->where('name', 'Sistem Informasi Akademik')->firstOrFail();
 
         $this->actingAs($staff)->post('/staff/membuat-tiket', [
-            'service_category' => Ticket::CATEGORY_BANTUAN_ERP,
-            'title' => 'Tiket baru dari staff',
-            'application_id' => $sia->id,
-            'description' => 'Permintaan baru dari staff.',
+            'service_category' => Ticket::CATEGORY_PENAMBAHAN_APLIKASI,
+            'title' => 'Portal layanan magang kampus baru',
+            'application_id' => Ticket::NEW_SYSTEM_APPLICATION_VALUE,
+            'description' => 'Pengajuan pembuatan website portal magang mahasiswa baru.',
         ])->assertSessionHasNoErrors();
 
+        $newSystemTicket = Ticket::query()->where('user_id', $staff->id)->firstOrFail();
+        $this->assertNull($newSystemTicket->application_id);
+        $this->assertSame(Ticket::NEW_SYSTEM_APPLICATION_NAME, $newSystemTicket->application_name);
+        $this->assertSame(Ticket::NEW_SYSTEM_APPLICATION_NAME, $newSystemTicket->resolvedApplicationName());
+
         $this->actingAs($itHead)->post('/it-head/pembuatan-tiket', [
-            'service_category' => Ticket::CATEGORY_PENAMBAHAN_FITUR,
-            'title' => 'Tiket baru dari IT Head',
-            'application_id' => $sia->id,
-            'description' => 'Permintaan baru dari Kepala Staff IT.',
+            'service_category' => Ticket::CATEGORY_PENAMBAHAN_APLIKASI,
+            'title' => 'Sistem repositori dokumen terpusat',
+            'application_id' => Ticket::NEW_SYSTEM_APPLICATION_VALUE,
+            'description' => 'Permintaan pembangunan sistem baru dari Kepala Staff IT.',
         ])->assertSessionHasNoErrors();
+
+        $itHeadNewSystemTicket = Ticket::query()->where('user_id', $itHead->id)->firstOrFail();
+        $this->assertNull($itHeadNewSystemTicket->application_id);
+        $this->assertSame(Ticket::NEW_SYSTEM_APPLICATION_NAME, $itHeadNewSystemTicket->resolvedApplicationName());
 
         $this->actingAs($admin)
             ->get('/admin/tiket-tracking')
@@ -219,7 +238,7 @@ class ApplicationCrudAndTicketFormTest extends TestCase
         $ownTicket = Ticket::factory()->create([
             'user_id' => $staff->id,
             'ticket_code' => 'TKT-STF-01',
-            'service_category' => Ticket::CATEGORY_BANTUAN_ERP,
+            'service_category' => Ticket::CATEGORY_PENAMBAHAN_FITUR,
             'title' => 'Detail tiket milik staff',
             'application_id' => $sia->id,
             'application_name' => $sia->name,
@@ -299,7 +318,7 @@ class ApplicationCrudAndTicketFormTest extends TestCase
         // Approve directly from Detail Tugas page.
         $this->actingAs($itHead)
             ->patch(route('it-head.tickets.approve', $ticketForApprove), [
-                'estimated_duration' => '5 hari kerja',
+                'estimated_duration' => 5,
                 'urgency' => Ticket::URGENCY_URGEN,
                 'complexity' => Ticket::COMPLEXITY_COMPLEX,
                 'redirect_to' => 'detail',
@@ -309,6 +328,7 @@ class ApplicationCrudAndTicketFormTest extends TestCase
 
         $ticketForApprove->refresh();
         $this->assertSame(Ticket::STATUS_PENDING_KSR, $ticketForApprove->status);
+        $this->assertSame('5 hari', $ticketForApprove->estimated_duration);
         $this->assertSame(Ticket::COMPLEXITY_COMPLEX, $ticketForApprove->complexity);
 
         // Reject directly from Detail Tugas page.

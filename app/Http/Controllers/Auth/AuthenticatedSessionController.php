@@ -29,7 +29,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        ActivityLog::create([
+        ActivityLog::recordSafe([
             'user_id' => $request->user()?->id,
             'action' => ActivityLog::ACTION_LOGIN,
             'method' => strtoupper($request->method()),
@@ -52,7 +52,7 @@ class AuthenticatedSessionController extends Controller
         $userId = $request->user()?->id;
 
         if ($userId !== null) {
-            ActivityLog::create([
+            ActivityLog::recordSafe([
                 'user_id' => $userId,
                 'action' => ActivityLog::ACTION_LOGOUT,
                 'method' => strtoupper($request->method()),

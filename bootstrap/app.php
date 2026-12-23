@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\RecordUserActivity;
+use App\Support\DatabaseErrorWarning;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -28,4 +29,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->render(function (Throwable $exception, Request $request) {
+            return DatabaseErrorWarning::render($exception, $request);
+        });
     })->create();

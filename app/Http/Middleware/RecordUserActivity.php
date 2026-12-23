@@ -52,7 +52,7 @@ class RecordUserActivity
 
         [$action, $description] = $this->describeActivity($request, $routeName, $method, $basePath);
 
-        ActivityLog::create([
+        ActivityLog::recordSafe([
             'user_id' => $userAfter->id,
             'action' => $action,
             'method' => $method,

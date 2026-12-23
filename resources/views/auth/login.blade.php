@@ -39,6 +39,7 @@
         <section aria-label="Form Login" class="w-full lg:col-span-5">
             <div class="auth-glass mx-auto w-full max-w-[420px] rounded-lg px-6 py-7 sm:px-8 sm:py-9 lg:ml-auto lg:mr-0">
                 <x-auth-session-status class="mb-4" :status="session('status')" />
+                <x-database-warning-alert class="mb-4" />
 
                 <form
                     method="POST"
